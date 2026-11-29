@@ -36,7 +36,8 @@ const suites = [
   'qa/phase2-decoupling-check.cjs',
   'qa/phase3-ui-check.cjs',
   'qa/fan-examples-check.cjs',
-  'qa/seo-check.cjs'
+  'qa/seo-check.cjs',
+  'qa/phase4-efficiency-check.cjs'
 ];
 
 let passed = 0;

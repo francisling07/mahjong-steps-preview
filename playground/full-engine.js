@@ -47,7 +47,7 @@
     if(!modes.includes(mode)||!Number.isInteger(seed)||seed<0||seed>4294967295)return null;
     const dealt=Deck.deal(mode,seed);if(!dealt)return null;
     const openingTile=dealt.hands[0][13];
-    const opt={scExchange:!!options?.scExchange,amSecondCharleston:!!options?.amSecondCharleston};
+    const opt={scExchange:!!options?.scExchange,amSecondCharleston:!!options?.amSecondCharleston,hkSevenPairs:!!options?.hkSevenPairs};
     const s={version:1,mode,seed,options:opt,hands:dealt.hands.map(sortHand),wall:dealt.wall,
       melds:[[],[],[],[]],discards:[[],[],[],[]],flowers:[[],[],[],[]],active:[true,true,true,true],
       missingSuit:[null,null,null,null],points:[0,0,0,0],phase:mode==='sc'?(opt.scExchange?'exchange':'missing'):mode==='am'?'charleston':'turn',

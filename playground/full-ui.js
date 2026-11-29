@@ -28,6 +28,8 @@
       back: '返回首页',
       short: '单次关键决策局',
       scExchange: '开启换三张',
+      hkSevenPairs: '开启七对子（4 番桌规）',
+      hkSevenPairsBadge: '七对',
       amSecond: '再进行第二轮 Charleston',
       you: '你 · 东',
       seats: ['你 · 东', '南家', '西家', '北家'],
@@ -69,7 +71,10 @@
       roots: '根',
       pass: '过牌',
       hint: '局面提示',
-      advice: '出牌建议',
+      advice: 'AI 建议',
+      adviceSuffix: '建议',
+      aiPick: 'AI 推荐',
+      afterCut: '鸣牌后切',
       pool: '牌池总览',
       poolTitle: '完整牌河与剩余张数',
       poolDiscards: '四家完整出牌',
@@ -117,6 +122,13 @@
       tenpaiLabel: '打出后听牌',
       tenpaiTotal: '共剩 {n} 张',
       tenpaiFanNote: '牌型听牌，注意起胡番数',
+      shantenTenpai: '已听牌',
+      shantenN: '{n} 向听',
+      effUkeire: '有效进张 {n} 张',
+      effRoute: '目标路线',
+      effWinBoth: '点炮/自摸均满番',
+      effWinSelf: '需自摸满番',
+      effCompare: '候选对比',
       hkLowFan: '牌型已成，但番数不足：当前 {n} 番{detail}，香港麻将需 {min} 番起胡',
       mcrLowFan: '牌型已成，系统已识别 {n} 番{detail}，国标需 {min} 番起和（可点「自主核分」补充）',
       keysHint: '快捷键：←/→ 选牌 · Enter 出牌 · Space 过牌'
@@ -132,6 +144,8 @@
       back: '返回首頁',
       short: '單次關鍵決策局',
       scExchange: '開啟換三張',
+      hkSevenPairs: '開啟七對子（4 番桌規）',
+      hkSevenPairsBadge: '七對',
       amSecond: '再進行第二輪 Charleston',
       you: '你 · 東',
       seats: ['你 · 東', '南家', '西家', '北家'],
@@ -173,7 +187,10 @@
       roots: '根',
       pass: '過牌',
       hint: '局面提示',
-      advice: '出牌建議',
+      advice: 'AI 建議',
+      adviceSuffix: '建議',
+      aiPick: 'AI 推薦',
+      afterCut: '鳴牌後切',
       pool: '牌池總覽',
       poolTitle: '完整牌河與剩餘張數',
       poolDiscards: '四家完整出牌',
@@ -221,6 +238,13 @@
       tenpaiLabel: '打出後聽牌',
       tenpaiTotal: '共剩 {n} 張',
       tenpaiFanNote: '牌型聽牌，注意起胡番數',
+      shantenTenpai: '已聽牌',
+      shantenN: '{n} 向聽',
+      effUkeire: '有效進張 {n} 張',
+      effRoute: '目標路線',
+      effWinBoth: '放銃/自摸均滿番',
+      effWinSelf: '需自摸滿番',
+      effCompare: '候選對比',
       hkLowFan: '牌型已成，但番數不足：當前 {n} 番{detail}，香港麻雀需 {min} 番起胡',
       mcrLowFan: '牌型已成，系統已識別 {n} 番{detail}，國標需 {min} 番起和（可點「自主核分」補充）',
       keysHint: '快捷鍵：←/→ 選牌 · Enter 出牌 · Space 過牌'
@@ -236,6 +260,8 @@
       back: 'Back home',
       short: 'One-decision scenes',
       scExchange: 'Exchange three tiles',
+      hkSevenPairs: 'Allow Seven Pairs (4-faan house rule)',
+      hkSevenPairsBadge: '7 Pairs',
       amSecond: 'Add second Charleston',
       you: 'You · East',
       seats: ['You · East', 'South', 'West', 'North'],
@@ -277,7 +303,10 @@
       roots: 'roots',
       pass: 'Pass',
       hint: 'Situation hint',
-      advice: 'Discard suggestion',
+      advice: 'AI advice',
+      adviceSuffix: 'advice',
+      aiPick: 'AI pick',
+      afterCut: 'then discard',
       pool: 'Discard pool',
       poolTitle: 'All discards & visible counts',
       poolDiscards: 'Complete discard rivers',
@@ -325,6 +354,13 @@
       tenpaiLabel: 'Waits after discard',
       tenpaiTotal: '{n} visible outs',
       tenpaiFanNote: 'Shape ready — verify min score',
+      shantenTenpai: 'Tenpai',
+      shantenN: '{n}-shanten',
+      effUkeire: '{n} improving draws',
+      effRoute: 'Target route',
+      effWinBoth: 'Discard & self-draw legal',
+      effWinSelf: 'Self-draw for min score',
+      effCompare: 'Top options',
       hkLowFan: 'Winning shape, but score too low: {n} faan{detail} ({min} faan minimum)',
       mcrLowFan: 'Winning shape · {n} pts recognized{detail} ({min} pts minimum — use Self review to add patterns)',
       keysHint: 'Keys: ←/→ select · Enter discard · Space pass'
@@ -348,11 +384,13 @@
   let onAsyncUpdate = null;
   let tenpaiCacheState = null;
   let tenpaiCache = Object.create(null);
+  let adviceCacheKey = null;
+  let adviceCache = null;
 
   // Partial DOM patch cache (real browser only)
   let patchMeta = null;
 
-  const options = { scExchange: false, amSecondCharleston: false };
+  const options = { scExchange: false, amSecondCharleston: false, hkSevenPairs: false };
 
   function readPace() {
     const saved = Utils ? Utils.storage.get(PACE_KEY) : (() => { try { return g.localStorage?.getItem(PACE_KEY); } catch (_) { return null; } })();
@@ -426,12 +464,33 @@
 
   function getTenpaiMap() {
     if (!state || state.phase !== 'turn' || state.turn !== 0 || state.mode === 'am') return Object.create(null);
-    const key = `${state.mode}|${state.hands[0].join(',')}|${state.melds[0].length}|${state.discards.reduce((n, d) => n + d.length, 0)}|${state.missingSuit?.[0] || ''}`;
+    const key = `${state.mode}|${state.options?.hkSevenPairs ? '7p' : ''}|${state.hands[0].join(',')}|${state.melds[0].length}|${state.discards.reduce((n, d) => n + d.length, 0)}|${state.missingSuit?.[0] || ''}`;
     if (tenpaiCacheState !== key) {
       tenpaiCacheState = key;
       tenpaiCache = A && typeof A.tenpaiMap === 'function' ? A.tenpaiMap(state) : Object.create(null);
     }
     return tenpaiCache;
+  }
+
+  function getCachedAdvice() {
+    if (!state || !A || typeof A.advice !== 'function') return null;
+    const key = `${state.mode}|${state.phase}|${state.turn}|${state.options?.hkSevenPairs ? '7p' : ''}|${state.hands[0].join(',')}|${state.melds[0].length}|${state.discards.reduce((n, d) => n + d.length, 0)}|${state.pending ? `${state.pending.discarder}:${state.pending.tile}:${state.pending.robKong}` : ''}|${state.missingSuit?.[0] || ''}`;
+    if (adviceCacheKey !== key) {
+      adviceCacheKey = key;
+      adviceCache = A.advice(state);
+    }
+    return adviceCache;
+  }
+
+  function canShowAdvice(a) {
+    if (!state || !a) return false;
+    if (a.phase === 'turn' && state.turn === 0) {
+      return a.discards.length > 0 || a.canWin || a.kongs.length > 0;
+    }
+    if (a.phase === 'claim') {
+      return a.actions.length > 1;
+    }
+    return false;
   }
 
   function activeSeatIndex() {
@@ -463,6 +522,7 @@
       <div class="pg-tabs">${choices()}</div>
       <div class="fp-setup">
         <h2>${c().modes[mode]}</h2>
+        ${mode === 'hk' ? `<button class="fp-toggle" data-full-option="hkSevenPairs" aria-pressed="${options.hkSevenPairs}">${options.hkSevenPairs ? '✓ ' : '○ '}${c().hkSevenPairs}</button>` : ''}
         ${mode === 'sc' ? `<button class="fp-toggle" data-full-option="scExchange" aria-pressed="${options.scExchange}">${options.scExchange ? '✓ ' : '○ '}${c().scExchange}</button>` : ''}
         ${mode === 'am' ? `<button class="fp-toggle" data-full-option="amSecondCharleston" aria-pressed="${options.amSecondCharleston}">${options.amSecondCharleston ? '✓ ' : '○ '}${c().amSecond}</button><p class="pg-scope">${c().amScope} ${c().flower}</p>` : ''}
         ${mode === 'mcr' ? `<p class="pg-scope">${c().mcrScope}</p>` : ''}
@@ -616,6 +676,7 @@
       roundWind: ['圈风', '圈風', 'Round wind'],
       concealed: ['门清', '門清', 'Concealed'],
       selfDraw: ['自摸', '自摸', 'Self draw'],
+      sevenPairs: ['七对子', '七對子', 'Seven pairs'],
       orphans: ['十三幺', '十三么', 'Thirteen orphans']
     };
     const k = lang === 'zh' ? 0 : lang === 'tw' ? 1 : 2;
@@ -682,14 +743,22 @@
     }
     if (a.phase === 'turn') {
       lead = c().selectToDiscard;
+      const turnRec = (a.canWin || a.kongs.length > 0) ? getCachedAdvice() : null;
+      const aiBadge = `<span class="fp-ai-badge">${c().aiPick}</span>`;
+      const winScoreText = a.canWin ? formatWinScore(a.win) : '';
       buttons = `<button class="btn" data-full-discard ${selected.length !== 1 ? 'disabled' : ''}>${c().submit}${selected.length === 1 ? ' · ' + esc(tileName(state.hands[0][selected[0]])) : ''}</button>`
-        + (a.canWin ? `<button class="btn fp-win-button" data-full-win>${c().win} · ${a.win.fan ?? a.win.base ?? a.win.value ?? a.win.totalFan}</button>` : '')
+        + (a.canWin ? `<button class="btn fp-win-button${turnRec?.kind === 'win' ? ' fp-ai-rec' : ''}" data-full-win>${c().win}${winScoreText ? ' · ' + esc(winScoreText) : ''}${turnRec?.kind === 'win' ? aiBadge : ''}</button>` : '')
         + (a.reviewWin ? `<button class="btn alt" data-full-mcr-review>${c().mcrReview}</button>` : '')
-        + a.kongs.map((k, i) => `<button class="btn alt" data-full-kong="${i}">${k.kind === 'added' ? c().addedKong : c().concealedKong} ${esc(tileName(k.tile))}</button>`).join('')
+        + a.kongs.map((k, i) => {
+          const isRec = turnRec?.kind === 'kong' && turnRec.kongIndex === i;
+          return `<button class="btn alt${isRec ? ' fp-ai-rec' : ''}" data-full-kong="${i}">${k.kind === 'added' ? c().addedKong : c().concealedKong} ${esc(tileName(k.tile))}${isRec ? aiBadge : ''}</button>`;
+        }).join('')
         + a.exchanges.map((x, i) => `<button class="btn alt" data-full-joker="${i}">Joker ↔ ${esc(tileName(x.tile))}</button>`).join('');
     }
     if (a.phase === 'claim') {
       const autoHint = isAutoPassEligible(state) ? `<span class="fp-auto-tag">${c().autoAdvancing}</span>` : '';
+      const claimRec = a.actions.length > 1 ? getCachedAdvice() : null;
+      const aiBadge = `<span class="fp-ai-badge">${c().aiPick}</span>`;
       lead = `${c().seats[a.from]} ${a.robKong ? c().addedKong : c().justDiscarded} ${tile(a.discard)} <strong>${esc(tileName(a.discard))}</strong>${autoHint}`;
       buttons = a.actions.map(x => {
         const label = x.kind === 'pass' ? c().continue
@@ -698,7 +767,8 @@
               : x.kind === 'chow' ? c().chow
                 : x.kind === 'pung' ? c().pung
                   : c().kong;
-        return `<button class="btn ${x.kind === 'pass' ? 'fp-continue' : 'fp-call'}" data-full-claim="${esc(x.id)}">${label}${x.used.length ? ' · ' + x.used.map(tileName).join(' ') : ''}</button>`;
+        const isRec = !!(claimRec && claimRec.kind === 'claim' && claimRec.actionId === x.id);
+        return `<button class="btn ${x.kind === 'pass' ? 'fp-continue' : 'fp-call'}${isRec ? ' fp-ai-rec' : ''}" data-full-claim="${esc(x.id)}">${label}${x.used.length ? ' · ' + x.used.map(tileName).join(' ') : ''}${isRec ? aiBadge : ''}</button>`;
       }).join('');
     }
     return `<section class="fp-decision-bar${a.phase === 'claim' ? ' is-claim' : ''}" aria-label="${esc(a.phase === 'claim' ? c().claim : c().choose)}">
@@ -711,14 +781,74 @@
     </section>`;
   }
 
+  function formatShanten(n) {
+    return n <= 0 ? c().shantenTenpai : c().shantenN.replace('{n}', String(n));
+  }
+
+  function claimOptionLabel(opt) {
+    const base = opt.kind === 'pass' ? c().pass
+      : opt.kind === 'win' ? c().win
+        : opt.kind === 'review' ? c().mcrReview
+          : opt.kind === 'chow' ? c().chow
+            : opt.kind === 'pung' ? c().pung
+              : c().kong;
+    const usedText = opt.used && opt.used.length ? ` ${opt.used.map(tileName).join(' ')}` : '';
+    const metric = typeof opt.shanten === 'number'
+      ? ` (${formatShanten(opt.shanten)} · ${opt.ukeire}${opt.afterDiscard ? ` · ${c().afterCut} ${tileName(opt.afterDiscard)}` : ''})`
+      : '';
+    return base + usedText + metric;
+  }
+
+  function adviceEfficiencyHtml(ad) {
+    if (!ad) return '';
+    if (ad.kind === 'claim' && Array.isArray(ad.claimOptions) && ad.claimOptions.length) {
+      const hasSh = typeof ad.shanten === 'number';
+      const badges = hasSh
+        ? `<div class="fp-eff-badges">
+            <span class="fp-eff-badge">${esc(formatShanten(ad.shanten))}</span>
+            <span class="fp-eff-badge alt">${esc(c().effUkeire.replace('{n}', String(ad.ukeire)))}</span>
+            ${ad.afterDiscard ? `<span class="fp-eff-badge alt">${esc(c().afterCut)} ${esc(tileName(ad.afterDiscard))}</span>` : ''}
+          </div>`
+        : '';
+      const optsHtml = `<div class="fp-eff-cands"><small>${c().effCompare}:</small>${ad.claimOptions.map(opt => `<span class="fp-eff-cand${opt.recommended ? ' best' : ''}">${esc(claimOptionLabel(opt))}</span>`).join('')}</div>`;
+      return `<div class="fp-eff-box">${badges}${optsHtml}</div>`;
+    }
+    if (typeof ad.shanten !== 'number') return '';
+    const colon = lang === 'en' ? ': ' : '：';
+    const routeHtml = ad.route?.label?.[lang]
+      ? `<div class="fp-eff-route"><span>${esc(c().effRoute)}${colon}<strong>${esc(ad.route.label[lang])}</strong></span>${ad.route.legalWinMode === 'both' ? `<em>${esc(c().effWinBoth)}</em>` : ad.route.legalWinMode === 'selfDraw' ? `<em class="warn">${esc(c().effWinSelf)}</em>` : ''}</div>`
+      : '';
+    const draws = Array.isArray(ad.ukeireTiles) ? ad.ukeireTiles.filter(x => x.remaining > 0) : [];
+    const drawsHtml = draws.length
+      ? `<div class="fp-eff-draws">${draws.slice(0, 8).map(x => `<span class="fp-eff-tile">${tile(x.tile)}<em>${x.remaining}</em></span>`).join('')}${draws.length > 8 ? `<span class="fp-eff-more">+${draws.length - 8}</span>` : ''}</div>`
+      : '';
+    const candsHtml = Array.isArray(ad.candidates) && ad.candidates.length > 1
+      ? `<div class="fp-eff-cands"><small>${c().effCompare}:</small>${ad.candidates.map((x, idx) => `<span class="fp-eff-cand${idx === 0 && ad.kind === 'discard' ? ' best' : ''}">${esc(tileName(x.tile))} (${esc(formatShanten(x.shanten))} · ${x.ukeire})</span>`).join('')}</div>`
+      : '';
+    return `<div class="fp-eff-box">
+      ${routeHtml}
+      <div class="fp-eff-badges">
+        <span class="fp-eff-badge">${esc(formatShanten(ad.shanten))}</span>
+        <span class="fp-eff-badge alt">${esc(c().effUkeire.replace('{n}', String(ad.ukeire)))}</span>
+      </div>
+      ${drawsHtml}
+      ${candsHtml}
+    </div>`;
+  }
+
   function guidance() {
     if (!showHint && !showAdvice) return '';
     const h = showHint ? A.hint(state) : null;
-    const ad = showAdvice ? A.advice(state) : null;
+    const ad = showAdvice ? getCachedAdvice() : null;
+    const headline = ad
+      ? (ad.kind === 'discard'
+        ? `${tile(ad.tile)} ${esc(tileName(ad.tile))}`
+        : `${ad.tile ? tile(ad.tile) + ' ' : ''}${esc(ad.title?.[lang] || '')}${ad.used?.length ? ` · ${esc(ad.used.map(tileName).join(' '))}` : ''}${ad.kind === 'kong' ? ` · ${esc(tileName(ad.tile))}` : ''}`)
+      : '';
     return `<aside class="fp-guide-panel">
       <button class="fp-guide-close" data-full-close-guide aria-label="${esc(c().close)}">×</button>
       ${showHint ? `<h2>${c().hint}</h2><p>${esc(h?.[lang] || '')}</p>` : ''}
-      ${showAdvice && ad ? `<div class="fp-advice"><h2>${c().advice}</h2><b>${tile(ad.tile)} ${esc(tileName(ad.tile))}</b><p>${esc(ad.reason[lang])}</p>${ad.keep.length ? `<small>${c().keep}: ${ad.keep.map(group => group.map(tileName).join(' + ')).join(' / ')}</small>` : ''}${ad.waitNote ? `<small>${esc(ad.waitNote[lang])}</small>` : ''}<small>${c().visible}</small></div>` : ''}
+      ${showAdvice && ad ? `<div class="fp-advice"><h2>${c().advice}</h2><b>${headline}</b>${adviceEfficiencyHtml(ad)}<p>${esc(ad.reason[lang])}</p>${ad.keep?.length ? `<small>${c().keep}: ${ad.keep.map(group => group.map(tileName).join(' + ')).join(' / ')}</small>` : ''}${ad.waitNote ? `<small>${esc(ad.waitNote[lang])}</small>` : ''}<small>${c().visible}</small></div>` : ''}
     </aside>`;
   }
 
@@ -755,13 +885,33 @@
     </section>`;
   }
 
+  function scBaseName(base) {
+    const names = {
+      ordinary: ['平胡', '平胡', 'Basic win'],
+      sevenPairs: ['七对', '七對', 'Seven pairs'],
+      fullFlush: ['清一色', '清一色', 'Full flush'],
+      allTriplets: ['大对子', '大對子', 'All triplets']
+    };
+    const k = lang === 'zh' ? 0 : lang === 'tw' ? 1 : 2;
+    return names[base]?.[k] || String(base || '');
+  }
+
+  function formatWinScore(judged) {
+    if (!judged) return '';
+    if (judged.totalFan !== undefined) return judged.totalFan + (lang === 'en' ? ' pts' : ' 分');
+    if (judged.fan !== undefined) return judged.fan + (lang === 'en' ? ' faan' : ' 番');
+    if (judged.base !== undefined && state.mode === 'sc') return scBaseName(judged.base);
+    if (judged.value !== undefined) return judged.value + (lang === 'en' ? ' pts' : ' 分');
+    return '';
+  }
+
   function winDetails(w) {
     const j = w.judged || {};
     if (state.mode === 'am') return esc(j.lineTitle?.[lang] || j.lineId || '');
     if (state.mode === 'mcr') {
       return esc((j.breakdown || []).map(x => `${x.name?.[lang] || x.no} ${x.fan}`).join(' · ') + (j.coverage === 'self-reviewed' ? ' · ' + c().mcrReview : ''));
     }
-    if (state.mode === 'sc') return esc(`${j.base || ''}${j.roots ? ` · ${j.roots} ${c().roots}` : ''}`);
+    if (state.mode === 'sc') return esc(`${scBaseName(j.base)}${j.roots ? ` · ${j.roots} ${c().roots}` : ''}`);
     const names = {
       allSequences: ['平胡', '平胡', 'All sequences'],
       allTriplets: ['对对胡', '對對胡', 'All triplets'],
@@ -773,6 +923,7 @@
       roundWind: ['圈风', '圈風', 'Round wind'],
       concealed: ['门清', '門清', 'Concealed'],
       selfDraw: ['自摸', '自摸', 'Self draw'],
+      sevenPairs: ['七对子', '七對子', 'Seven pairs'],
       orphans: ['十三幺', '十三么', 'Thirteen orphans']
     };
     const k = lang === 'zh' ? 0 : lang === 'tw' ? 1 : 2;
@@ -853,13 +1004,7 @@
       <button class="fp-result-close" data-full-result-close aria-label="${esc(c().close)}">×</button>
       <h2>${title}</h2>
       ${state.winners.map(w => {
-        const scoreLabel = w.judged?.totalFan !== undefined
-          ? w.judged.totalFan + (lang === 'en' ? ' points' : ' 分')
-          : w.judged?.fan !== undefined
-            ? w.judged.fan + ' 番'
-            : w.judged?.base !== undefined
-              ? String(w.judged.base)
-              : (w.judged?.value ?? '');
+        const scoreLabel = formatWinScore(w.judged);
         return `<div class="fp-winner-card">
           <p class="fp-winner-head"><strong>${c().seats[w.seat]}</strong> · ${w.source === 'selfDraw' ? c().selfDraw : c().discardWin} · <b>${scoreLabel}</b><br><small>${winDetails(w)}</small></p>
           ${winningHandVisual(w)}
@@ -917,7 +1062,7 @@
       <button class="fp-result-close" data-full-mcr-cancel aria-label="${esc(c().mcrCancel)}">×</button>
       <h2>${c().mcrReview}</h2>
       <p>${c().mcrExplain}</p>
-      ${assessed?.breakdown?.length ? `<p class="fp-mcr-auto">${c().mcrAuto}: ${assessed.baseFan} ${unit} · ${assessed.breakdown.map(x => esc(x.name?.[lang] || x.no)).join('、')}</p>` : ''}
+      ${assessed?.breakdown?.length ? `<p class="fp-mcr-auto">${c().mcrAuto}: ${assessed.baseFan} ${unit} · ${assessed.breakdown.map(x => esc(x.name?.[lang] || x.no)).join(lang === 'en' ? ', ' : '、')}</p>` : ''}
       <p><strong>${c().mcrSelected}: ${total} ${unit}</strong> · ${c().mcrFlower}: ${state.flowers[0].length}</p>
       <div class="fp-mcr-fans">`;
     for (const group of MCRF.groupByPoints()) {
@@ -941,25 +1086,25 @@
   function game() {
     const focus = latestVisibleEvent();
     const animate = !!motion && motion === focus;
-    const canAdvice = state.phase === 'turn' && state.turn === 0 && E.available(state)?.discards?.length > 0;
+    const canAdvice = canShowAdvice(E.available(state));
     motion = null;
     const scopeText = c().scope + (state.mode === 'am' ? ' ' + c().amScope + ' ' + c().flower : state.mode === 'mcr' ? ' ' + c().mcrScope : '');
     const soundOn = Sound ? Sound.isEnabled() : false;
     return `<div class="fp-game fp-page" data-fp-seed="${state.seed}" data-fp-mode="${state.mode}" data-fp-lang="${lang}">
       <div class="fp-game-head">
         <button class="fp-game-back" data-full-back>${c().back}</button>
-        <div class="fp-game-title"><strong>${c().modes[state.mode]} · ${c().liveTable}</strong><small>${c().seed} ${state.seed}</small></div>
+        <div class="fp-game-title"><strong>${c().modes[state.mode]} · ${c().liveTable}${state.mode === 'hk' && state.options?.hkSevenPairs ? ` · ${c().hkSevenPairsBadge}` : ''}</strong><small>${c().seed} ${state.seed}</small></div>
         <div class="fp-game-tools">
-          <button data-full-pace aria-pressed="${pace !== 'manual'}">${c().paceLabels[pace]}</button>
-          ${Sound ? `<button data-full-sound aria-pressed="${soundOn}">${soundLabel()}</button>` : ''}
-          <button data-full-pool aria-pressed="${showPool}">${c().pool}</button>
+          <button class="fp-advice-btn" data-full-advice aria-pressed="${showAdvice}" aria-label="${esc(c().advice)}"${canAdvice ? '' : ' hidden'}><span class="fp-ai-chip">AI</span>${esc(c().adviceSuffix)}</button>
           <button data-full-hint aria-pressed="${showHint}">${c().hint}</button>
-          <button data-full-advice aria-pressed="${showAdvice}"${canAdvice ? '' : ' hidden'}>${c().advice}</button>
+          <button data-full-pool aria-pressed="${showPool}">${c().pool}</button>
           <button data-full-result-open${state.phase === 'ended' && !showResult ? '' : ' hidden'}>${c().resultLabel}</button>
           ${history()}
           <details class="fp-scope-menu"><summary>${c().scopeLabel}</summary><p>${scopeText}</p></details>
           <button data-full-restart>${c().restart}</button>
           <button data-full-new>${c().new}</button>
+          <button data-full-pace aria-pressed="${pace !== 'manual'}">${c().paceLabels[pace]}</button>
+          ${Sound ? `<button data-full-sound aria-pressed="${soundOn}">${soundLabel()}</button>` : ''}
         </div>
       </div>
       <div class="fp-table-frame">
@@ -1029,7 +1174,7 @@
     if (hintBtn) hintBtn.setAttribute('aria-pressed', String(showHint));
     const advBtn = root.querySelector('[data-full-advice]');
     if (advBtn) {
-      const canAdvice = state.phase === 'turn' && state.turn === 0 && E.available(state)?.discards?.length > 0;
+      const canAdvice = canShowAdvice(E.available(state));
       advBtn.hidden = !canAdvice;
       advBtn.setAttribute('aria-pressed', String(showAdvice));
     }

@@ -42,31 +42,45 @@
     const required=['m1','m9','p1','p9','s1','s9','z1','z2','z3','z4','z5','z6','z7'];
     const c=count(hand);return Object.keys(c).length===13&&required.every(x=>c[x]>=1)&&Object.values(c).filter(n=>n===2).length===1;
   }
-  function hkScore(hand,melds,seat,source,roundWind){
-    if(!HK.isWinning(hand,melds))return null;
-    if(isOrphans(hand,melds)){
+  function hkScore(hand,melds,seat,source,roundWind,options){
+    const allowSevenPairs=!!options?.hkSevenPairs;
+    const standardWin=HK.isWinning(hand,melds);
+    const spWin=allowSevenPairs&&sevenPairs(hand,melds);
+    if(!standardWin&&!spWin)return null;
+    if(standardWin&&isOrphans(hand,melds)){
       const fan=10,settlement=HK.settlement(fan,source);
       return {legal:true,fan,breakdown:[{id:'orphans',fan:10}],settlement,limited:true};
     }
     const all=hand.concat(meldTiles(melds)),suits=new Set(all.filter(x=>/^[mps]/.test(x)).map(x=>x[0])),hasHonor=all.some(x=>x[0]==='z');
     let best=null;
-    for(const layout of decompose(hand,melds)){
-      const details=[];const add=(id,fan)=>details.push({id,fan});
-      if(layout.groups.every(x=>x.type==='chow'))add('allSequences',1);
-      if(layout.groups.every(x=>x.type==='pung'||x.type==='kong'))add('allTriplets',3);
-      if(suits.size===0&&hasHonor)add('allHonors',10);
-      else if(suits.size===1&&!hasHonor)add('fullFlush',7);
-      else if(suits.size===1&&hasHonor)add('halfFlush',3);
-      for(const group of layout.groups){
-        if(group.type==='chow')continue;
-        const tile=group.tiles[0];
-        if(['z5','z6','z7'].includes(tile))add('dragon',1);
-        if(tile===seats[seat])add('seatWind',1);
-        if(tile===(roundWind||'z1'))add('roundWind',1);
+    if(standardWin){
+      for(const layout of decompose(hand,melds)){
+        const details=[];const add=(id,fan)=>details.push({id,fan});
+        if(layout.groups.every(x=>x.type==='chow'))add('allSequences',1);
+        if(layout.groups.every(x=>x.type==='pung'||x.type==='kong'))add('allTriplets',3);
+        if(suits.size===0&&hasHonor)add('allHonors',10);
+        else if(suits.size===1&&!hasHonor)add('fullFlush',7);
+        else if(suits.size===1&&hasHonor)add('halfFlush',3);
+        for(const group of layout.groups){
+          if(group.type==='chow')continue;
+          const tile=group.tiles[0];
+          if(['z5','z6','z7'].includes(tile))add('dragon',1);
+          if(tile===seats[seat])add('seatWind',1);
+          if(tile===(roundWind||'z1'))add('roundWind',1);
+        }
+        if(melds.every(m=>!!m.concealed))add('concealed',1);
+        if(source==='selfDraw')add('selfDraw',1);
+        const fan=details.reduce((n,x)=>n+x.fan,0);
+        if(!best||fan>best.fan)best={fan,breakdown:details};
       }
-      if(melds.every(m=>!!m.concealed))add('concealed',1);
-      if(source==='selfDraw')add('selfDraw',1);
-      const fan=details.reduce((n,x)=>n+x.fan,0);
+    }
+    if(spWin){
+      const details=[{id:'sevenPairs',fan:4}];
+      if(suits.size===0&&hasHonor)details.push({id:'allHonors',fan:10});
+      else if(suits.size===1&&!hasHonor)details.push({id:'fullFlush',fan:7});
+      else if(suits.size===1&&hasHonor)details.push({id:'halfFlush',fan:3});
+      if(source==='selfDraw')details.push({id:'selfDraw',fan:1});
+      const fan=Math.min(10,details.reduce((n,x)=>n+x.fan,0));
       if(!best||fan>best.fan)best={fan,breakdown:details};
     }
     if(!best)return null;
@@ -135,7 +149,7 @@
   function judge(mode,state,seat,source,discardTile){
     if(!state||!Array.isArray(state.hands)||!Array.isArray(state.melds)||!Array.isArray(state.hands[seat])||!Array.isArray(state.melds[seat]))return null;
     const hand=discardTile?state.hands[seat].concat([discardTile]):state.hands[seat].slice(),melds=state.melds[seat];
-    if(mode==='hk')return hkScore(hand,melds,seat,source,state.roundWind);
+    if(mode==='hk')return hkScore(hand,melds,seat,source,state.roundWind,state.options);
     if(mode==='sc')return scScore(hand,melds,state.missingSuit?.[seat],source,state.active.filter((x,i)=>x&&i!==seat).length,state.wall.length===0);
     if(mode==='am')return americanScore(hand,melds,source);
     if(mode==='mcr'){
@@ -146,7 +160,7 @@
     }
     return null;
   }
-  const api={judge,hkScore,scScore,americanScore,americanLines,decompose,fitGroups};
+  const api={judge,hkScore,scScore,americanScore,americanLines,decompose,fitGroups,sevenPairs};
   g.MahjongPlaygroundJudges=api;
   if(isNode)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);

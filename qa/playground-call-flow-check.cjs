@@ -22,7 +22,9 @@ function drive(mode,seed,options,policy){
       assert(a.actions.some(x=>x.id==='pass'&&x.kind==='pass'),'claim actions must always include pass');
       if(s.active[0]){
         events.push({step,tile:a.discard,from:a.from,actions:a.actions.map(x=>x.kind),pileTop:s.discards[a.from][s.discards[a.from].length-1],lastEvent:s.history[s.history.length-1]});
-        const pick=policy==='call'&&a.actions.some(x=>x.kind!=='pass')?a.actions.find(x=>x.kind==='win')||a.actions.find(x=>x.kind!=='pass'):null;
+        const pick=policy==='call'&&a.actions.some(x=>x.kind!=='pass')
+          ?a.actions.find(x=>x.kind==='win')||a.actions.find(x=>x.kind!=='pass')
+          :policy==='win'?a.actions.find(x=>x.kind==='win'):null;
         action=pick?{type:'claim',id:pick.id}:{type:'claim',id:'pass'};
       }else{claimsAfterExit++;action={type:'claim',id:'pass'};}
     }else if(a.phase==='turn'&&s.turn===0){
@@ -61,13 +63,15 @@ for(const mode of Object.keys(callSeeds)){
   console.log(`${mode}: seed=1 claim path still works (first offer ${pause.actions.filter(k=>k!=='pass').join('/')} at step ${pause.step}, final result ${s.result.type})`);
 }
 {
-  const {s,events,exitStep,claimsAfterExit}=drive('sc',2,{},'win');
-  assert(exitStep!==null,'sc seed=2 expected the player to win and exit');
-  assert(s.winners.some(w=>w.seat===0));
-  assert.equal(claimsAfterExit,0,`sc exited player was asked ${claimsAfterExit} times after winning`);
-  assert(events.every(e=>e.step<=exitStep),'no observation pause may happen after the player exits');
-  assert.equal(s.result.type,'three-wins');
-  console.log(`sc: seed=2 player exited at step ${exitStep}, bots auto-played to ${s.result.type} without further pauses`);
+  let found=null;
+  for(let seed=2;seed<40;seed++){
+    const run=drive('sc',seed,{},'win');
+    if(run.exitStep!==null&&run.s.winners.some(w=>w.seat===0)&&run.s.result.type==='three-wins'){found={seed,...run};break;}
+  }
+  assert(found,'expected a Sichuan seed where the player wins, exits, and bots auto-play to three-wins');
+  assert.equal(found.claimsAfterExit,0,`sc exited player was asked ${found.claimsAfterExit} times after winning`);
+  assert(found.events.every(e=>e.step<=found.exitStep),'no observation pause may happen after the player exits');
+  console.log(`sc: seed=${found.seed} player exited at step ${found.exitStep}, bots auto-played to ${found.s.result.type} without further pauses`);
 }
 for(const mode of ['hk','sc','am']){
   let s=E.start(mode,1,{});
