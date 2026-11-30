@@ -6,6 +6,8 @@
 
 <https://mahjongsteps.com/>
 
+<https://francisling07.github.io/mahjong-steps-preview/>
+
 本仓库使用 GitHub Pages：`main` 分支的仓库根目录为网站目录。推送到 `main` 后，GitHub 自动重新发布。网站是静态页面，无需构建或服务器。
 
 ## 本地开发
