@@ -218,7 +218,19 @@ function lsSet(k, v) {
   try { localStorage.setItem(k, v); } catch (_) {}
 }
 
-let lang = lsGet('mj-language') || 'zh';
+function readUrlLang() {
+  try {
+    const search = typeof location !== 'undefined' && location && typeof location.search === 'string' ? location.search : '';
+    const m = search.match(/[?&]lang=(zh|tw|en)(?:&|$)/i);
+    return m ? m[1].toLowerCase() : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+const urlLang = readUrlLang();
+let lang = urlLang || lsGet('mj-language') || 'zh';
+if (urlLang && copy[urlLang]) lsSet('mj-language', urlLang);
 let page = 'home';
 let mode = 'begin';
 let step = 0;
@@ -259,7 +271,7 @@ const seoMeta = {
     faqs: [
       ['雀步是免费的吗？需要下载或注册吗？', '完全免费，免下载、免注册。直接打开网页就能进入牌桌操练场或零基础互动课程，支持简体中文、繁體中文与 English。'],
       ['支持哪些麻将规则与番种查询？', '内置香港、中国国标（MCR）、四川血战到底与美式麻将四套完整玩法，每套玩法均附带静态牌型示例与番种积分速查表。'],
-      ['零基础新手怎么最快上手？', '推荐从「我是完全新手」进入 40 课香港麻将路径，先认识万筒条字牌与顺子刻子，再开启牌桌实时听牌提示与「逐步观察」模式实战练习。'],
+      ['零基础新手怎么最快上手？', '推荐先花 5 分钟看完一页式图文互动指南，点击底部「AI 教练陪打第一局」即可边打边学目标番型与切牌思路，还能免费拆牌桌桌布盲盒并收集 SSR 番种闪卡。'],
       ['手机浏览器能看清全部手牌吗？', '支持。手机端采用双排完整手牌布局与全览牌河视图，点选一张牌可实时预览听牌与场上余张，再次点击即可出牌。']
     ]
   },
@@ -286,7 +298,7 @@ const seoMeta = {
     faqs: [
       ['雀步是免費的嗎？需要下載或註冊嗎？', '完全免費，免下載、免註冊。直接打開網頁即可進入牌桌操練場或零基礎互動課程，支援簡體中文、繁體中文與 English。'],
       ['支援哪些麻雀規則與番種查詢？', '內置香港、中國國標（MCR）、四川血戰到底與美式麻將四套完整玩法，每套玩法均附帶靜態牌型示例與番種積分速查表。'],
-      ['零基礎新手怎麼最快上手？', '推薦從「我是完全新手」進入 40 課香港麻雀路徑，先認識萬筒索字牌與順子刻子，再開啟牌桌即時聽牌提示實戰練習。'],
+      ['零基礎新手怎麼最快上手？', '推薦先花 5 分鐘看完一頁式圖文互動指南，點擊底部「AI 教練陪打第一局」即可邊打邊學目標番型與切牌思路，還能免費拆牌桌桌布盲盒並收集 SSR 番種閃卡。'],
       ['手機瀏覽器能看清全部手牌嗎？', '支援。手機端採用雙排完整手牌佈局與全覽牌河視圖，點選一張牌可即時預覽聽牌與場上餘張，再次點擊即可出牌。']
     ]
   },
@@ -313,7 +325,7 @@ const seoMeta = {
     faqs: [
       ['Is Mahjong Steps free to play with no download?', 'Yes — completely free with no app install or account required. Open it in any desktop or mobile browser to play immediately.'],
       ['Which Mahjong rulesets are included?', 'Four full rulesets are built in: Hong Kong Mahjong, Chinese Official (MCR), Sichuan Blood Battle, and American Mahjong, each with visual scoring examples.'],
-      ['Can a complete beginner learn here?', 'Yes. Start with the 40-lesson guided course to learn tiles, melds, and winning shapes, then turn on live tenpai wait hints at the table.'],
+      ['Can a complete beginner learn here?', 'Yes! Read the 5-Minute Visual Guide, then launch your first live hand with our AI Target-Route coach in slow pace and collect free table themes & SSR pattern cards.'],
       ['Does it work smoothly on mobile phones?', 'Yes. The mobile table uses a two-row full-hand view, tap-twice-to-discard controls, and a complete discard pool layout.']
     ]
   }
@@ -339,11 +351,53 @@ function updateDocumentMeta() {
 function renderSeoOverview() {
   const m = seoMeta[lang] || seoMeta.zh;
   const label = lang === 'en' ? 'About Mahjong Steps' : lang === 'tw' ? '關於雀步線上麻雀網頁版' : '关于雀步在线麻将网页版';
+  const prefix = lang === 'zh' ? '' : `${lang}/`;
+  const dirTitle = lang === 'en' ? 'Mahjong Guides, Scoring Charts & Free Tables' : lang === 'tw' ? '麻雀學習與實戰專題導覽' : '麻将学习与实战专题导航';
+  const langLabel = lang === 'en' ? 'Language editions:' : lang === 'tw' ? '切換語言版本：' : '切换语言版本：';
+  const dirItems = lang === 'en'
+    ? [
+        ['guide/', 'Learn Mahjong in 5 Minutes'],
+        ['play/', 'Free Online Mahjong Table'],
+        ['hong-kong-mahjong/', 'Hong Kong Mahjong Scoring Chart'],
+        ['mcr-mahjong-81-fans/', 'Chinese Official MCR 81 Patterns'],
+        ['sichuan-mahjong/', 'Sichuan Blood Battle Rules'],
+        ['american-mahjong/', 'American Mahjong Guide'],
+        ['mahjong-tiles/', 'All 43 Mahjong Tiles Explained']
+      ]
+    : lang === 'tw'
+      ? [
+          ['guide/', '5 分鐘學會麻雀入門指南'],
+          ['play/', '免費線上麻雀網頁版牌桌'],
+          ['hong-kong-mahjong/', '香港麻雀規則與 30 組番數表'],
+          ['mcr-mahjong-81-fans/', '中國國標麻將 MCR 81 番圖解'],
+          ['sichuan-mahjong/', '四川麻將血戰到底規則與算番'],
+          ['american-mahjong/', '美式麻將 Charleston 與 Joker 指南'],
+          ['mahjong-tiles/', '麻雀 43 張牌圖鑑與名稱含義']
+        ]
+      : [
+          ['guide/', '5 分钟学会麻将入门指南'],
+          ['play/', '免费在线麻将网页版牌桌'],
+          ['hong-kong-mahjong/', '香港麻将规则与 30 组番数表'],
+          ['mcr-mahjong-81-fans/', '中国国标麻将 MCR 81 番图解'],
+          ['sichuan-mahjong/', '四川麻将血战到底规则与算番'],
+          ['american-mahjong/', '美式麻将 Charleston 与 Joker 指南'],
+          ['mahjong-tiles/', '麻将 43 张牌图鉴与名称含义']
+        ];
   return `<section class="seo-overview" aria-label="${label}">
     <div class="eyebrow">${m.overviewEyebrow}</div>
     <h2>${m.overviewTitle}</h2>
     <p>${m.overviewBody}</p>
     <div class="seo-faq">${m.faqs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+    <nav class="seo-links" aria-label="${dirTitle}">
+      <div class="seo-links-title">${dirTitle}</div>
+      <div class="seo-links-grid">${dirItems.map(([slug, txt]) => `<a href="${prefix}${slug}">${txt}</a>`).join('')}</div>
+      <div class="seo-links-langs">
+        <span>${langLabel}</span>
+        <a href="./" hreflang="zh-Hans">简体中文</a>
+        <a href="tw/" hreflang="zh-Hant">繁體中文</a>
+        <a href="en/" hreflang="en">English</a>
+      </div>
+    </nav>
   </section>`;
 }
 const hand = ['m1', 'm2', 'm3', 'p1', 'p2', 'p3', 's1', 's2', 's3', 'm7', 'm8', 'm9', 'p5'];
@@ -441,6 +495,17 @@ function applyHash(rawHash, shouldRender) {
     page = 'fullplay';
     if (window.MahjongFullPlayUI) {
       MahjongFullPlayUI.enter(['hk', 'sc', 'am', 'mcr'].includes(subMode) ? subMode : undefined);
+    }
+  } else if (clean === 'coach' || clean.startsWith('coach/')) {
+    const subMode = clean.split('/')[1];
+    const targetMode = ['hk', 'sc', 'am', 'mcr'].includes(subMode) ? subMode : 'hk';
+    if (window.MahjongVault && typeof MahjongVault.claimGuideBonus === 'function') {
+      MahjongVault.claimGuideBonus();
+    }
+    page = 'fullplay';
+    if (window.MahjongFullPlayUI) {
+      if (typeof MahjongFullPlayUI.enterCoached === 'function') MahjongFullPlayUI.enterCoached(targetMode);
+      else MahjongFullPlayUI.enter(targetMode);
     }
   } else if (clean.startsWith('bridge/')) {
     const track = clean.split('/')[1] === 'foundation' ? 'foundation' : 'sichuan';

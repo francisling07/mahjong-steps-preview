@@ -1,0 +1,138 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+
+const ROOT = path.resolve(__dirname, '..');
+const ORIGIN = 'https://mahjongsteps.com';
+
+// 1. Parse sitemap.xml and validate 24 indexable URLs
+const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+assert.equal(locs.length, 24, `sitemap.xml must list exactly 24 URLs (found ${locs.length})`);
+const locSet = new Set(locs);
+assert.equal(locSet.size, 24, 'All sitemap URLs must be unique');
+
+function urlToFile(url) {
+  assert.ok(url.startsWith(ORIGIN + '/'), `Sitemap URL must start with ${ORIGIN}/: ${url}`);
+  const rel = url.slice(ORIGIN.length + 1);
+  return path.join(ROOT, rel, 'index.html');
+}
+
+// 2. Audit every single one of the 24 pages
+let checkedAssets = 0;
+let checkedLinks = 0;
+
+for (const url of locs) {
+  const file = urlToFile(url);
+  assert.ok(fs.existsSync(file), `Missing HTML file for sitemap URL ${url}: ${file}`);
+  const html = fs.readFileSync(file, 'utf8');
+  const pageDir = path.dirname(file);
+  const relPath = path.relative(ROOT, file);
+
+  // Canonical & 4-way hreflang
+  assert.ok(html.includes(`<link rel="canonical" href="${url}">`), `${relPath}: canonical must equal ${url}`);
+  for (const hl of ['zh-Hans', 'zh-Hant', 'en', 'x-default']) {
+    const m = html.match(new RegExp(`<link rel="alternate" hreflang="${hl}" href="([^"]+)">`));
+    assert.ok(m, `${relPath}: missing hreflang="${hl}"`);
+    assert.ok(locSet.has(m[1]), `${relPath}: hreflang="${hl}" target not in sitemap: ${m[1]}`);
+  }
+
+  // Core metadata + JSON-LD
+  assert.ok(/<title>[^<]{12,}<\/title>/.test(html), `${relPath}: missing or too short <title>`);
+  assert.ok(/<meta name="description" content="[^"]{40,}">/.test(html), `${relPath}: missing or too short description`);
+  assert.ok(html.includes('property="og:image"') && html.includes('name="twitter:card"'), `${relPath}: missing OG/Twitter tags`);
+  const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ldMatch, `${relPath}: missing JSON-LD`);
+  const parsedLd = JSON.parse(ldMatch[1]);
+  assert.ok(parsedLd['@context'] === 'https://schema.org', `${relPath}: invalid JSON-LD @context`);
+
+  // Verify every relative CSS/img asset & internal HTML link resolves on disk
+  for (const [, src] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    if (/^(?:https?:|mailto:|tel:|#|data:)/i.test(src)) continue;
+    const clean = src.split('#')[0].split('?')[0];
+    if (!clean) continue;
+    const resolved = path.resolve(pageDir, clean);
+    const exists = fs.existsSync(resolved) || fs.existsSync(path.join(resolved, 'index.html'));
+    assert.ok(exists, `${relPath}: broken relative reference "${src}" -> ${resolved}`);
+    if (clean.endsWith('.svg') || clean.endsWith('.css') || clean.endsWith('.png')) checkedAssets++;
+    else checkedLinks++;
+  }
+
+  // Content completeness for topic hubs
+  if (url.includes('/hong-kong-mahjong/')) {
+    assert.equal((html.match(/class="sp-fan-card"/g) || []).length, 30, `${relPath}: must render all 30 HK faan cards`);
+  }
+  if (url.includes('/mcr-mahjong-81-fans/')) {
+    assert.equal((html.match(/class="sp-fan-card"/g) || []).length, 81, `${relPath}: must render all 81 MCR fan cards`);
+  }
+  if (url.includes('/sichuan-mahjong/')) {
+    assert.equal((html.match(/class="sp-fan-card"/g) || []).length, 9, `${relPath}: must render all 9 Sichuan pattern cards`);
+  }
+  if (url.includes('/american-mahjong/')) {
+    assert.equal((html.match(/class="sp-fan-card"/g) || []).length, 5, `${relPath}: must render all 5 American pattern cards`);
+  }
+  if (url.includes('/mahjong-tiles/')) {
+    assert.equal((html.match(/class="sp-tile-fig"/g) || []).length, 43, `${relPath}: must render all 43 Mahjong tiles`);
+  }
+
+  // Strict zero-Chinese leak audit on all /en/ pages (excluding explicit language switcher buttons)
+  if (url.startsWith(`${ORIGIN}/en/`)) {
+    assert.ok(html.includes('<html lang="en">'), `${relPath}: must declare lang="en"`);
+    const cleaned = html
+      .replace(/<div class="sp-lang"[\s\S]*?<\/div>/g, ' ')
+      .replace(/<div class="seo-links-langs"[\s\S]*?<\/div>/g, ' ')
+      .replace(/<[^>]+>/g, ' ');
+    const leak = cleaned.match(/[\u4e00-\u9fff].{0,15}/);
+    assert.ok(!leak, `${relPath}: English SEO page leaked Chinese text: ${leak ? leak[0] : ''}`);
+  }
+}
+
+// 3. Verify app.js ?lang=en#coach/hk deep-link handoff from static SEO pages
+{
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const store = new Map();
+  let appHtml = '';
+  const mk = id => ({
+    id, value: 'zh', textContent: '', dataset: {}, children: [],
+    get innerHTML() { return id === 'app' ? appHtml : ''; },
+    set innerHTML(v) { if (id === 'app') appHtml = v; },
+    addEventListener() {},
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
+    scrollIntoView() {}
+  });
+  const nodes = { app: mk('app'), lang: mk('lang'), homeBtn: mk('homeBtn'), guideBtn: mk('guideBtn'), vaultBtn: mk('vaultBtn'), learnBtn: mk('learnBtn'), foot: mk('foot') };
+  const ctx = vm.createContext({
+    window: null,
+    document: {
+      title: '',
+      documentElement: { lang: 'zh-Hans' },
+      querySelector: sel => sel.startsWith('#') ? nodes[sel.slice(1)] || null : mk('other'),
+      getElementById: () => ({ scrollIntoView() {} })
+    },
+    location: { search: '?lang=en', hash: '#coach/hk' },
+    localStorage: {
+      getItem: k => store.has(k) ? store.get(k) : null,
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: k => store.delete(k)
+    },
+    console, Math, Date,
+    addEventListener() {},
+    scrollTo() {}
+  });
+  ctx.window = ctx;
+  for (const [, src] of indexHtml.matchAll(/<script src="([^"]+)"/g)) {
+    vm.runInContext(fs.readFileSync(path.join(ROOT, src), 'utf8'), ctx, { filename: src });
+  }
+  assert.equal(nodes.lang.value, 'en', '?lang=en must switch app language to English');
+  assert.equal(ctx.document.documentElement.lang, 'en', 'document lang must update to en');
+  const st = ctx.MahjongFullPlayUI.getState();
+  assert.ok(st && st.mode === 'hk' && st.phase === 'turn', '#coach/hk must immediately start a live HK hand');
+  assert.equal(ctx.MahjongFullPlayUI.getPace(), 'slow', '#coach/hk must enable beginner slow pace');
+  assert.equal(ctx.MahjongVault.getSnapshot().tickets, 2, '#coach/hk must award the +1 guide bonus ticket');
+}
+
+console.log(`PASS SEO multi-page matrix: 24 URLs, 4-way hreflang, ${checkedAssets} assets & ${checkedLinks} internal links verified, zero English leaks, ?lang=en#coach/hk handoff OK`);

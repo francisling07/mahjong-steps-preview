@@ -39,7 +39,8 @@ const suites = [
   'qa/seo-check.cjs',
   'qa/phase4-efficiency-check.cjs',
   'qa/quick-guide-check.cjs',
-  'qa/vault-check.cjs'
+  'qa/vault-check.cjs',
+  'qa/seo-pages-check.cjs'
 ];
 
 let passed = 0;

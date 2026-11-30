@@ -1,0 +1,1228 @@
+'use strict';
+
+/* Offline static SEO page & sitemap generator for Mahjong Steps (mahjongsteps.com).
+   Zero external dependencies. Reads real trilingual course/pattern data and generates
+   23 static HTML landing pages (/tw/, /en/, and 7 topic hubs x 3 languages) + sitemap.xml. */
+
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const ROOT = path.resolve(__dirname, '..');
+const ORIGIN = 'https://mahjongsteps.com';
+const LASTMOD = '2026-11-30';
+
+// Load project data modules safely in a minimal sandbox
+function loadDataModules() {
+  const ctx = vm.createContext({ console, Math, Object, Array, Set, Map, JSON });
+  ctx.window = ctx;
+  ctx.globalThis = ctx;
+  for (const rel of [
+    'tile-utils.js',
+    'tile-art.js',
+    'course/reference-data.js',
+    'course/mcr-fans.js',
+    'course/fan-examples-data.js'
+  ]) {
+    vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), ctx, { filename: rel });
+  }
+  return {
+    Utils: ctx.MahjongUtils,
+    Art: ctx.MahjongTileArt,
+    HKRef: ctx.MahjongHKReference || [],
+    MCRFans: ctx.MahjongMCRFans,
+    Examples: ctx.MahjongFanExamples
+  };
+}
+
+const { Utils, Art, HKRef, MCRFans, Examples } = loadDataModules();
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+const L = (zh, tw, en) => ({ zh, tw, en });
+const pick = (obj, lang) => (obj ? (obj[lang] || obj.zh || obj.en || '') : '');
+
+const HONORS = ['04-east-wind', '05-south-wind', '06-west-wind', '07-north-wind', '03-red-dragon', '02-green-dragon', '01-white-dragon'];
+const FLOWERS = ['35-spring', '36-summer', '37-autumn', '38-winter', '39-plum', '40-orchid', '41-chrysanthemum', '42-bamboo'];
+
+function tileAssetPath(id) {
+  if (!id || id === 'j1') return null;
+  const s = id[0];
+  const n = Number(id[1]);
+  if (s === 'z') return `assets/hongkong/${HONORS[n - 1]}.svg`;
+  if (s === 'f') return `assets/hongkong/${FLOWERS[n - 1]}.svg`;
+  const base = { m: 7, p: 16, s: 25 }[s];
+  const suit = { m: 'characters', p: 'circles', s: 'bamboos' }[s];
+  if (!base || !suit) return null;
+  return `assets/hongkong/${String(base + n).padStart(2, '0')}-${suit}-${n}.svg`;
+}
+
+function tileHtml(id, lang, rootRel, isWin, size) {
+  const name = Utils.tileName(id, lang, 'default');
+  if (id === 'j1') {
+    return `<span class="sp-tile is-joker${isWin ? ' is-win' : ''}" title="${esc(name)}"><span class="sp-joker-txt">J</span></span>`;
+  }
+  const rel = tileAssetPath(id);
+  const w = size === 'lg' ? 40 : 24;
+  const h = size === 'lg' ? 56 : 34;
+  return `<span class="sp-tile${isWin ? ' is-win' : ''}" title="${esc(name)}"><img src="${rootRel}${rel}" alt="${esc(name)}" loading="lazy" decoding="async" width="${w}" height="${h}"></span>`;
+}
+
+function renderHand(example, lang, rootRel) {
+  if (!example || !Array.isArray(example.groups)) return '';
+  let marked = false;
+  const groups = example.groups.map(grp =>
+    `<span class="sp-group">${grp.map(id => {
+      const isWin = !marked && example.winTile && id === example.winTile;
+      if (isWin) marked = true;
+      return tileHtml(id, lang, rootRel, isWin, 'sm');
+    }).join('')}</span>`
+  ).join('');
+  const note = example.tag ? pick(example.tag, lang) : '';
+  return `<div class="sp-hand" aria-label="${esc(lang === 'en' ? 'Example hand tiles' : '示例牌型')}">${groups}</div>${note ? `<p class="sp-fan-note">${esc(note)}</p>` : ''}`;
+}
+
+const TOPICS = [
+  {
+    slug: 'guide',
+    nav: L('5 分钟入门', '5 分鐘入門', '5-Min Guide'),
+    dir: L('5 分钟学会麻将入门指南', '5 分鐘學會麻雀入門指南', 'Learn Mahjong in 5 Minutes'),
+    priority: '0.9'
+  },
+  {
+    slug: 'play',
+    nav: L('在线牌桌', '線上牌桌', 'Play Online'),
+    dir: L('免费在线麻将网页版牌桌', '免費線上麻雀網頁版牌桌', 'Free Online Mahjong Table'),
+    priority: '0.9'
+  },
+  {
+    slug: 'hong-kong-mahjong',
+    nav: L('香港麻将', '香港麻雀', 'Hong Kong'),
+    dir: L('香港麻将规则与 30 组番数表', '香港麻雀規則與 30 組番數表', 'Hong Kong Mahjong Scoring Chart'),
+    priority: '0.9'
+  },
+  {
+    slug: 'mcr-mahjong-81-fans',
+    nav: L('国标 81 番', '國標 81 番', 'MCR 81 Fans'),
+    dir: L('中国国标麻将 MCR 81 番图解', '中國國標麻將 MCR 81 番圖解', 'Chinese Official MCR 81 Patterns'),
+    priority: '0.9'
+  },
+  {
+    slug: 'sichuan-mahjong',
+    nav: L('四川血战', '四川血戰', 'Sichuan'),
+    dir: L('四川麻将血战到底规则与算番', '四川麻將血戰到底規則與算番', 'Sichuan Blood Battle Rules'),
+    priority: '0.8'
+  },
+  {
+    slug: 'american-mahjong',
+    nav: L('美式麻将', '美式麻將', 'American'),
+    dir: L('美式麻将 Charleston 与 Joker 指南', '美式麻將 Charleston 與 Joker 指南', 'American Mahjong Guide'),
+    priority: '0.8'
+  },
+  {
+    slug: 'mahjong-tiles',
+    nav: L('麻将牌图鉴', '麻雀牌圖鑑', 'Tile Library'),
+    dir: L('麻将 43 张牌图鉴与名称含义', '麻雀 43 張牌圖鑑與名稱含義', 'All 43 Mahjong Tiles Explained'),
+    priority: '0.8'
+  }
+];
+
+function urlPath(slug, lang) {
+  const prefix = lang === 'zh' ? '' : `${lang}/`;
+  return slug ? `/${prefix}${slug}/` : `/${prefix}`;
+}
+
+function absUrl(slug, lang) {
+  return `${ORIGIN}${urlPath(slug, lang)}`;
+}
+
+function relHref(targetSlug, targetLang, rootRel) {
+  const p = urlPath(targetSlug, targetLang).replace(/^\//, '');
+  return p ? `${rootRel}${p}` : rootRel;
+}
+
+function appHref(lang, hash, rootRel) {
+  return `${rootRel}?lang=${lang}#${hash}`;
+}
+
+const SITE_UI = {
+  zh: {
+    htmlLang: 'zh-Hans',
+    ogLocale: 'zh_CN',
+    siteName: '雀步 · Mahjong Steps',
+    brandMark: '雀',
+    brandMain: '雀步',
+    brandSub: 'MAHJONG STEPS',
+    homeLabel: '首页',
+    dirTitle: '麻将学习与实战专题导航',
+    langLabel: '切换语言：',
+    foot: '雀步 · MAHJONG STEPS — 免下载、免注册的免费在线麻将网页版与教学练习场',
+    ctaPlay: '立即进入实战牌桌 →',
+    ctaCoach: 'AI 教练陪打第一局 →',
+    ctaVault: '免费盲盒与 SSR 闪卡 →'
+  },
+  tw: {
+    htmlLang: 'zh-Hant',
+    ogLocale: 'zh_TW',
+    siteName: '雀步 · Mahjong Steps',
+    brandMark: '雀',
+    brandMain: '雀步',
+    brandSub: 'MAHJONG STEPS',
+    homeLabel: '首頁',
+    dirTitle: '麻雀學習與實戰專題導覽',
+    langLabel: '切換語言：',
+    foot: '雀步 · MAHJONG STEPS — 免下載、免註冊的免費線上麻雀網頁版與教學練習場',
+    ctaPlay: '立即進入實戰牌桌 →',
+    ctaCoach: 'AI 教練陪打第一局 →',
+    ctaVault: '免費盲盒與 SSR 閃卡 →'
+  },
+  en: {
+    htmlLang: 'en',
+    ogLocale: 'en_US',
+    siteName: 'Mahjong Steps',
+    brandMark: 'M',
+    brandMain: 'Mahjong Steps',
+    brandSub: 'PLAY & LEARN',
+    homeLabel: 'Home',
+    dirTitle: 'Mahjong Guides, Scoring Charts & Free Tables',
+    langLabel: 'Language:',
+    foot: 'Mahjong Steps — Free browser Mahjong practice table, 5-minute guide & 125 visual scoring patterns',
+    ctaPlay: 'Open Free Live Table →',
+    ctaCoach: 'Play First Hand with AI Coach →',
+    ctaVault: 'Free Blind Box & SSR Cards →'
+  }
+};
+
+function renderDirectory(lang, rootRel) {
+  const ui = SITE_UI[lang];
+  const links = TOPICS.map(tp =>
+    `<a href="${relHref(tp.slug, lang, rootRel)}">${esc(pick(tp.dir, lang))}</a>`
+  ).join('');
+  return `<nav class="seo-links" aria-label="${esc(ui.dirTitle)}">
+    <div class="seo-links-title">${esc(ui.dirTitle)}</div>
+    <div class="seo-links-grid">${links}<a href="${appHref(lang, 'vault', rootRel)}">${esc(ui.ctaVault)}</a></div>
+    <div class="seo-links-langs">
+      <span>${esc(ui.langLabel)}</span>
+      <a href="${relHref('', 'zh', rootRel)}" hreflang="zh-Hans">简体中文</a>
+      <a href="${relHref('', 'tw', rootRel)}" hreflang="zh-Hant">繁體中文</a>
+      <a href="${relHref('', 'en', rootRel)}" hreflang="en">English</a>
+    </div>
+  </nav>`;
+}
+
+function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml }) {
+  const ui = SITE_UI[lang];
+  const depth = (lang === 'zh' ? 0 : 1) + (slug ? 1 : 0);
+  const rootRel = depth === 0 ? './' : '../'.repeat(depth);
+  const canonical = absUrl(slug, lang);
+
+  const hreflangs = [
+    `<link rel="alternate" hreflang="zh-Hans" href="${absUrl(slug, 'zh')}">`,
+    `<link rel="alternate" hreflang="zh-Hant" href="${absUrl(slug, 'tw')}">`,
+    `<link rel="alternate" hreflang="en" href="${absUrl(slug, 'en')}">`,
+    `<link rel="alternate" hreflang="x-default" href="${absUrl(slug, 'en')}">`
+  ].join('\n  ');
+
+  const navLinks = [
+    `<a href="${relHref('', lang, rootRel)}"${slug === '' ? ' aria-current="page"' : ''}>${esc(ui.homeLabel)}</a>`,
+    ...TOPICS.slice(0, 6).map(tp =>
+      `<a href="${relHref(tp.slug, lang, rootRel)}"${slug === tp.slug ? ' aria-current="page"' : ''}>${esc(pick(tp.nav, lang))}</a>`
+    )
+  ].join('');
+
+  const langSwitch = ['zh', 'tw', 'en'].map(l => {
+    const label = l === 'zh' ? '简' : l === 'tw' ? '繁' : 'EN';
+    const hl = l === 'zh' ? 'zh-Hans' : l === 'tw' ? 'zh-Hant' : 'en';
+    return `<a href="${relHref(slug, l, rootRel)}" hreflang="${hl}"${l === lang ? ' aria-current="true"' : ''}>${label}</a>`;
+  }).join('');
+
+  return `<!doctype html>
+<html lang="${ui.htmlLang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(desc)}">
+  ${keywords ? `<meta name="keywords" content="${esc(keywords)}">` : ''}
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#263c1f">
+  <link rel="canonical" href="${canonical}">
+  ${hreflangs}
+  <link rel="icon" type="image/svg+xml" href="${rootRel}assets/favicon.svg">
+  <link rel="apple-touch-icon" href="${rootRel}assets/og-cover.png">
+  <meta property="og:type" content="${slug ? 'article' : 'website'}">
+  <meta property="og:site_name" content="${esc(ui.siteName)}">
+  <meta property="og:url" content="${canonical}">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(desc)}">
+  <meta property="og:image" content="${ORIGIN}/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="${ui.ogLocale}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(desc)}">
+  <meta name="twitter:image" content="${ORIGIN}/assets/og-cover.png">
+  <link rel="stylesheet" href="${rootRel}style.css">
+  <link rel="stylesheet" href="${rootRel}seo-pages.css">
+  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="${relHref('', lang, rootRel)}" aria-label="${esc(ui.siteName)}">
+        <span class="brandmark">${esc(ui.brandMark)}</span>
+        <span>${esc(ui.brandMain)} <small>${esc(ui.brandSub)}</small></span>
+      </a>
+      <nav class="sp-nav" aria-label="${esc(lang === 'en' ? 'Primary navigation' : '主导航')}">
+        ${navLinks}
+      </nav>
+      <div class="sp-lang" aria-label="Language">
+        ${langSwitch}
+      </div>
+    </header>
+    <main>
+      ${bodyHtml}
+      ${renderDirectory(lang, rootRel)}
+    </main>
+    <footer>
+      <span>${esc(ui.foot)}</span>
+    </footer>
+  </div>
+</body>
+</html>
+`;
+}
+
+function breadcrumbLd(slug, lang, pageName) {
+  const ui = SITE_UI[lang];
+  const items = [{
+    '@type': 'ListItem',
+    position: 1,
+    name: ui.homeLabel,
+    item: absUrl('', lang)
+  }];
+  if (slug) {
+    items.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: pageName,
+      item: absUrl(slug, lang)
+    });
+  }
+  return { '@type': 'BreadcrumbList', itemListElement: items };
+}
+
+function breadcrumbHtml(lang, rootRel, pageName) {
+  const ui = SITE_UI[lang];
+  return `<nav class="sp-crumb" aria-label="Breadcrumb"><a href="${relHref('', lang, rootRel)}">${esc(ui.homeLabel)}</a><span>/</span><span>${esc(pageName)}</span></nav>`;
+}
+
+// === Page Builders ===
+
+function buildLocalizedHome(lang) {
+  const rootRel = '../';
+  const copy = {
+    tw: {
+      title: '免費線上麻雀網頁版 - 免下載即開即玩 | 雀步 Mahjong Steps',
+      desc: '免費線上麻雀網頁版，免下載、免註冊即開即玩！提供香港麻雀（三番起胡）、中國國標麻將 MCR（81 番圖解）、四川血戰到底與美式麻將四套牌桌實戰、5 分鐘新手入門指南與 AI 教練陪打。',
+      keywords: '免費線上麻雀,香港麻雀,香港麻雀計番,國標麻將,四川血戰到底,美式麻將,麻雀教學,雀步',
+      eyebrow: 'FREE ONLINE MAHJONG · PLAY & LEARN',
+      h1: '免費線上麻雀網頁版：5 分鐘學會麻雀，四套玩法即開即玩',
+      lead: '免下載 App、免註冊帳號，打開手機或電腦瀏覽器即可開始。內建 5 分鐘零基礎圖文互動指南、AI 目標路線教練、125 組真實牌面番種速查表，以及免費牌桌皮膚盲盒與 SSR 番種閃卡收藏。',
+      sec1: '四套主流麻雀玩法一站精通',
+      styles: [
+        ['hong-kong-mahjong', '香港麻雀（三番起胡 · 十番封頂）', '包含 30 組番種圖解速查、40 課零基礎互動練習，牌桌支援可選七對子（4 番）與 AI 達標路線建議。', '查看 30 組番數表 →'],
+        ['mcr-mahjong-81-fans', '中國國標麻將 MCR（8 分起和 · 81 番全集）', '完整收錄官方 81 番種真實牌型示例、12 檔分值分類與 8 分起和 AI 策略提示。', '查閱 81 番完整圖解 →'],
+        ['sichuan-mahjong', '四川麻將血戰到底（定缺 · 血戰 · 換三張）', '互動掌握定缺一門、不可吃牌、一家胡牌後其餘繼續血戰到底與帶根槓分規則。', '查看四川血戰規則 →'],
+        ['american-mahjong', '美式麻將（Charleston 換牌 · Joker 規則）', '圖解 Charleston 三張換牌流程、Joker 替代與場上換回機制，附原創教學牌型卡。', '查看美式麻將指南 →']
+      ],
+      sec2: '為什麼新手更喜歡在雀步學麻雀？',
+      feats: [
+        ['5 分鐘一頁看懂', '不啃厚重課本：一頁圖文看懂認牌、4 組 1 對胡牌公式、摸打節奏與吃碰槓胡，底部一鍵開啟 AI 教練陪打第一局。'],
+        ['AI 目標路線教練', '出牌、吃、碰、槓全程提供牌效向聽與「起胡達標路線」分析，主動攔截不夠番的死聽陷阱。'],
+        ['免費盲盒與 SSR 閃卡', '純免費玩牌養成：胡出清一色、滿貫十番、十三么等稀有牌型點亮全息 SSR 閃卡，攢星火拆 8 款牌桌桌布盲盒。']
+      ],
+      faqTitle: '常見問題 FAQ',
+      faqs: [
+        ['雀步是免費的嗎？需要下載或註冊嗎？', '完全免費，免下載、免註冊。電腦與手機瀏覽器打開即可開始 5 分鐘圖文教學或直接開局打牌。'],
+        ['支援香港麻雀計番查詢嗎？', '支援！內建 30 組香港麻雀番種真實牌面示例與積分對照表，對局中也會即時拆解番種。'],
+        ['完全沒打過麻雀能學會嗎？', '可以。從「5 分鐘快速入門」看懂基本概念後，點一下即可進入慢節奏 AI 教練陪打第一局。']
+      ],
+      bannerTitle: '準備好坐上牌桌了嗎？',
+      bannerDesc: '進站即贈 1 張免費盲盒券，從 5 分鐘指南開局再贈 1 張，現在就開啟你的第一局！'
+    },
+    en: {
+      title: 'Free Online Mahjong Web Game & 5-Minute Beginner Guide | Mahjong Steps',
+      desc: 'Play free online Mahjong directly in your browser with no download or sign-up. Learn in 5 minutes and practise Hong Kong, Chinese Official (MCR 81 fans), Sichuan Blood Battle, and American Mahjong with an AI Target-Route coach.',
+      keywords: 'free online mahjong, learn mahjong, how to play mahjong, hong kong mahjong scoring, mcr mahjong 81 fans, sichuan mahjong rules, american mahjong guide, mahjong practice AI',
+      eyebrow: 'FREE ONLINE MAHJONG · PLAY & LEARN',
+      h1: 'Learn Mahjong in 5 Minutes & Practise Free Online with an AI Coach',
+      lead: 'No app download, no account required. Open your browser on desktop or mobile to master tiles, winning hands, and four complete Mahjong rulesets — backed by 125 visual scoring charts, an AI Target-Route coach, and free collectible table themes.',
+      sec1: 'Four Complete Mahjong Rulesets in One Place',
+      styles: [
+        ['hong-kong-mahjong', 'Hong Kong Mahjong (3-Faan Min · 10-Faan Cap)', 'Explore all 30 visual faan scoring patterns, a 40-lesson course, and a live table with optional 4-faan Seven Pairs and AI coaching.', 'View 30-Faan Scoring Chart →'],
+        ['mcr-mahjong-81-fans', 'Chinese Official MCR (8-Point Min · All 81 Patterns)', 'Browse visual 14-tile hand examples for all 81 official scoring patterns grouped from 88 pts down to 1 pt.', 'Explore All 81 MCR Patterns →'],
+        ['sichuan-mahjong', 'Sichuan Blood Battle (Missing Suit · Continuous Play)', 'Master choosing your missing suit, no-chow fast pacing, root multipliers, and Blood Battle play that continues after the first win.', 'Read Sichuan Rules & Patterns →'],
+        ['american-mahjong', 'American Mah Jongg (Charleston & Jokers)', 'Learn the Charleston pass, Joker substitutions, on-table Joker swaps, and original teaching card lines.', 'Read American Mahjong Guide →']
+      ],
+      sec2: 'Why Beginners Learn Faster with Mahjong Steps',
+      feats: [
+        ['5-Minute Visual Guide', 'Skip intimidating rulebooks: learn the 4 sets + 1 pair formula, turn flow, and Chow/Pung/Kong calls on one interactive page, then jump straight into an AI-coached first hand.'],
+        ['AI Target-Route Coach', 'Live Shanten & Ukeire efficiency hints plus minimum-score route planning for discards, Chows, Pungs, and Kongs — so you never build a dead hand below minimum faan.'],
+        ['Free Blind Box & SSR Cards', '100% free play-to-earn progression: unlock 20 holographic R/SR/SSR pattern cards at the table and open blind boxes for 8 custom table felts and tile backs.']
+      ],
+      faqTitle: 'Frequently Asked Questions',
+      faqs: [
+        ['Is Mahjong Steps really free with no download or sign-up?', 'Yes — 100% free in your browser on mobile and desktop with zero registration or paywalls.'],
+        ['Which Mahjong variants are included?', 'Hong Kong (3-faan minimum), Chinese Official MCR (8-point minimum, all 81 patterns), Sichuan Blood Battle, and American Mah Jongg.'],
+        ['Can a complete beginner learn from scratch here?', 'Absolutely. Start with the 5-Minute Visual Guide, then launch your first live hand in slow pace with step-by-step AI Coach recommendations.']
+      ],
+      bannerTitle: 'Ready for Your First Hand?',
+      bannerDesc: 'Every new player gets 1 free blind-box ticket on arrival — plus a bonus ticket when launching from the 5-Minute Guide!'
+    }
+  }[lang];
+
+  const ui = SITE_UI[lang];
+  const bodyHtml = `
+    <section class="sp-hero">
+      <div class="eyebrow">${esc(copy.eyebrow)}</div>
+      <h1>${esc(copy.h1)}</h1>
+      <p class="sp-lead">${esc(copy.lead)}</p>
+      <div class="sp-cta-row">
+        <a class="btn" href="${appHref(lang, 'guide', rootRel)}">${esc(pick(TOPICS[0].dir, lang))} →</a>
+        <a class="btn alt" href="${appHref(lang, 'play', rootRel)}">${esc(ui.ctaPlay)}</a>
+        <a class="btn alt" href="${appHref(lang, 'vault', rootRel)}">${esc(ui.ctaVault)}</a>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(copy.sec1)}</h2>
+      <div class="sp-grid">
+        ${copy.styles.map(([slug, h3, p, link]) => `<article class="sp-card">
+          <h3>${esc(h3)}</h3>
+          <p>${esc(p)}</p>
+          <a class="sp-card-link" href="${relHref(slug, lang, rootRel)}">${esc(link)}</a>
+        </article>`).join('')}
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(copy.sec2)}</h2>
+      <div class="sp-grid">
+        ${copy.feats.map(([h3, p]) => `<article class="sp-card"><h3>${esc(h3)}</h3><p>${esc(p)}</p></article>`).join('')}
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(copy.faqTitle)}</h2>
+      <div class="seo-faq">
+        ${copy.faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+      </div>
+    </section>
+    <section class="sp-banner">
+      <div><h2>${esc(copy.bannerTitle)}</h2><p>${esc(copy.bannerDesc)}</p></div>
+      <a class="btn" href="${appHref(lang, 'coach/hk', rootRel)}">${esc(ui.ctaCoach)}</a>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebApplication',
+        name: ui.siteName,
+        url: absUrl('', lang),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (Web Browser)',
+        inLanguage: ui.htmlLang,
+        image: `${ORIGIN}/assets/og-cover.png`,
+        description: copy.desc,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: copy.faqs.map(([q, a]) => ({
+          '@type': 'Question',
+          name: q,
+          acceptedAnswer: { '@type': 'Answer', text: a }
+        }))
+      }
+    ]
+  };
+
+  return wrapPage({ slug: '', lang, title: copy.title, desc: copy.desc, keywords: copy.keywords, jsonLd, bodyHtml });
+}
+
+function buildGuidePage(lang) {
+  const depth = lang === 'zh' ? 1 : 2;
+  const rootRel = '../'.repeat(depth);
+  const ui = SITE_UI[lang];
+  const c = {
+    zh: {
+      crumb: '5 分钟学会麻将',
+      title: '5 分钟学会麻将：零基础图文入门指南（认牌、胡牌公式、吃碰杠） | 雀步',
+      desc: '零基础怎么快速学会打麻将？一页看懂麻将牌分类、4 组 1 对万能胡牌公式、摸打流程、吃碰杠胡区别与四大主流规则，看完立刻用 AI 教练免费陪打第一局。',
+      keywords: '怎么打麻将,麻将怎么玩,麻将新手教学,5分钟学会麻将,麻将胡牌公式,吃碰杠规则',
+      h1: '5 分钟学会打麻将：零基础一页图文入门',
+      lead: '把复杂的规则先放一边。像朋友面对面教你一样，记住 4 个核心概念就能上桌开打，剩下的在 AI 教练陪打中边玩边懂。',
+      openInteractive: '打开互动练习版指南 →',
+      steps: [
+        ['01 · 认识麻将牌（3 门数字牌 + 字牌）', '标准麻将的核心只有 34 种基础牌（每种 4 张，共 136 张）：万子（一万到九万）、筒子（一筒到九筒）、条子（一条到九条），外加风牌（东、南、西、北）与三元牌（红中、发财、白板）。', [['m1', 'm5', 'm9'], ['p2', 'p5', 'p8'], ['s1', 's5', 's9'], ['z1', 'z2', 'z5', 'z6', 'z7']]],
+        ['02 · 万能胡牌公式：4 组牌 + 1 对将（共 14 张）', '手里平时有 13 张牌，摸进或胡到第 14 张时，只要能正好拆成「4 组面子（每组 3 张）+ 1 对将牌（2 张相同）」就成胡！面子只有两种：顺子（同花色 3 张连号，如四五六筒）或刻子（3 张完全相同，如三张红中）。', [['m1', 'm2', 'm3'], ['p4', 'p5', 'p6'], ['s7', 's8', 's9'], ['z5', 'z5', 'z5'], ['p8', 'p8']]],
+        ['03 · 每回合只做一件事：摸 1 张，打 1 张', '轮到你时，先从牌墙摸 1 张（手牌变 14 张），再打出 1 张最没用的孤张（变回 13 张）。新手口诀：优先留顺子、刻子和相邻搭子，先打单张字牌和孤立边张。', [['m2', 'm3', 'm4'], ['p3', 'p4', 'p5'], ['s6', 's7', 's8'], ['p8', 'p8'], ['s3', 's4'], ['z4']]],
+        ['04 · 吃、碰、杠、胡的区别', '吃（只能吃上家的牌凑顺子，四川麻将不能吃）；碰（任意三家打出的牌，手里有 2 张相同就能碰成刻子）；杠（4 张相同，开杠后补摸 1 张）；胡（差最后 1 张就能凑齐 4 组 1 对并满足起胡番数）。', [['m3', 'm4', 'm5'], ['z5', 'z5', 'z5'], ['p6', 'p6', 'p6', 'p6']]],
+        ['05 · 选一套你想先玩的规则', '香港麻将（3 番起胡，最经典）、四川血战到底（去掉字牌、定缺一门、节奏超快）、中国国标 MCR（8 分起和、81 番竞技）、美式麻将（含 Joker 与开局换牌）。新手强烈建议先从香港麻将或四川血战开始！', null]
+      ],
+      bannerTitle: '看懂公式了？现在让 AI 教练陪你打第一局！',
+      bannerDesc: '自动开启慢速节奏与常驻「目标路线 AI 建议」，每步告诉你该打哪张、为什么打，开局还送 +1 张免费盲盒券！'
+    },
+    tw: {
+      crumb: '5 分鐘學會麻雀',
+      title: '5 分鐘學會打麻雀：零基礎圖文入門指南（認牌、胡牌公式、吃碰槓） | 雀步',
+      desc: '零基礎怎麼快速學會打麻雀？一頁看懂麻雀牌分類、4 組 1 對萬能胡牌公式、摸打流程、上碰槓胡區別與四大主流規則，看完立刻開啟 AI 教練免費陪打第一局。',
+      keywords: '怎麼打麻雀,麻雀新手教學,香港麻雀入門,5分鐘學會麻雀,麻雀胡牌公式',
+      h1: '5 分鐘學會打麻雀：零基礎一頁圖文入門',
+      lead: '把複雜的番數表先放一邊。像朋友面對面教你一樣，記住這 4 個核心概念就能直接上桌，剩下的在 AI 教練陪打中邊玩邊懂。',
+      openInteractive: '打開互動練習版指南 →',
+      steps: [
+        ['01 · 認識麻雀牌（3 門數字牌 + 字牌）', '標準麻雀核心只有 34 種基礎牌（每種 4 張，共 136 張）：萬子（一萬到九萬）、筒子（一筒到九筒）、索子（一索到九索），外加風牌（東、南、西、北）與三元牌（紅中、發財、白板）。', [['m1', 'm5', 'm9'], ['p2', 'p5', 'p8'], ['s1', 's5', 's9'], ['z1', 'z2', 'z5', 'z6', 'z7']]],
+        ['02 · 萬能胡牌公式：4 組牌 + 1 對眼（共 14 張）', '手裡平時有 13 張牌，摸進或食出第 14 張時，只要能正好拆成「4 組面子（每組 3 張）+ 1 對眼（2 張相同）」就成胡！面子只有兩種：順子（同花色 3 張連號）或刻子（3 張完全相同）。', [['m1', 'm2', 'm3'], ['p4', 'p5', 'p6'], ['s7', 's8', 's9'], ['z5', 'z5', 'z5'], ['p8', 'p8']]],
+        ['03 · 每回合只做一件事：摸 1 張，打 1 張', '輪到你時，先從牌牆摸 1 張（變 14 張），再打出 1 張最孤立的牌（變回 13 張）。新手口訣：優先留順子、刻子與相鄰搭子，先打單張字牌與孤立邊張。', [['m2', 'm3', 'm4'], ['p3', 'p4', 'p5'], ['s6', 's7', 's8'], ['p8', 'p8'], ['s3', 's4'], ['z4']]],
+        ['04 · 吃（上）、碰、槓、胡的區別', '吃／上（只能吃上家的牌湊順子，四川麻將不能吃）；碰（任意三家打出的牌，手裡有 2 張相同即可碰）；槓（4 張相同，開槓後補摸 1 張）；胡（湊齊 4 組 1 對並達起胡番數）。', [['m3', 'm4', 'm5'], ['z5', 'z5', 'z5'], ['p6', 'p6', 'p6', 'p6']]],
+        ['05 · 選一套你想先玩的規則', '香港麻雀（3 番起胡，最經典）、四川血戰到底（定缺一門、節奏最快）、中國國標 MCR（8 分起和、81 番競技）、美式麻將（含 Joker 與 Charleston 換牌）。', null]
+      ],
+      bannerTitle: '看懂公式了？現在讓 AI 教練陪你打第一局！',
+      bannerDesc: '自動開啟慢節奏與常駐「目標路線 AI 建議」，每步解釋該打哪張、為什麼打，開局還送 +1 張免費盲盒券！'
+    },
+    en: {
+      crumb: '5-Minute Guide',
+      title: 'How to Play Mahjong in 5 Minutes — Visual Beginner Guide | Mahjong Steps',
+      desc: 'Learn how to play Mahjong in 5 minutes with clear tile visuals: the 34 base tiles, the 4 sets + 1 pair winning formula, turn flow, Chow/Pung/Kong calls, and an instant AI-coached practice table.',
+      keywords: 'how to play mahjong, learn mahjong in 5 minutes, mahjong beginner guide, mahjong rules explained, chow pung kong mahjong',
+      h1: 'Learn Mahjong in 5 Minutes: The Visual Beginner Guide',
+      lead: 'Forget dense rulebooks. Learn the 4 core ideas the way a friend teaches you across a real table — then play your very first hand with a live AI coach.',
+      openInteractive: 'Open Interactive Guide with Mini-Puzzles →',
+      steps: [
+        ['01 · Meet the Tiles (3 Numbered Suits + Honours)', 'Standard Mahjong uses 34 unique tile types (4 copies each = 136 tiles): Characters (1–9), Dots (1–9), Bamboo (1–9), plus 4 Winds (East, South, West, North) and 3 Dragons (Red, Green, White).', [['m1', 'm5', 'm9'], ['p2', 'p5', 'p8'], ['s1', 's5', 's9'], ['z1', 'z2', 'z5', 'z6', 'z7']]],
+        ['02 · The Universal Winning Formula: 4 Sets + 1 Pair (14 Tiles)', 'You hold 13 tiles and draw or claim a 14th to win. Your 14 tiles must split cleanly into 4 sets of 3 tiles (either a Sequence like 4-5-6 Dots or a Triplet of 3 identical tiles) plus 1 Pair of 2 identical tiles.', [['m1', 'm2', 'm3'], ['p4', 'p5', 'p6'], ['s7', 's8', 's9'], ['z5', 'z5', 'z5'], ['p8', 'p8']]],
+        ['03 · Turn Flow: Draw 1, Discard 1', 'On your turn, draw 1 tile from the wall (14 tiles), then discard 1 unwanted tile face-up into your river (back to 13). Beginner rule of thumb: keep completed sets and adjacent connectors; discard lone honours first.', [['m2', 'm3', 'm4'], ['p3', 'p4', 'p5'], ['s6', 's7', 's8'], ['p8', 'p8'], ['s3', 's4'], ['z4']]],
+        ['04 · Calling Tiles: Chow, Pung, Kong & Win', 'Chow completes a 3-tile sequence using only the player to your left’s discard (disabled in Sichuan). Pung completes a triplet from any opponent’s discard. Kong declares 4 identical tiles and draws a replacement tile. Win completes your 14-tile hand!', [['m3', 'm4', 'm5'], ['z5', 'z5', 'z5'], ['p6', 'p6', 'p6', 'p6']]],
+        ['05 · Pick Your Ruleset', 'Hong Kong (3-faan minimum, classic & friendly), Sichuan Blood Battle (no honours, missing suit, blazing fast), Chinese Official MCR (8-point minimum, 81 tournament patterns), or American Mah Jongg (Charleston pass & Jokers).', null]
+      ],
+      bannerTitle: 'Got the Basics? Play Your First Hand with an AI Coach!',
+      bannerDesc: 'Starts in beginner slow pace with live AI Target-Route advice explaining every discard and claim — plus a bonus free blind-box ticket!'
+    }
+  }[lang];
+
+  const bodyHtml = `
+    ${breadcrumbHtml(lang, rootRel, c.crumb)}
+    <section class="sp-hero">
+      <div class="eyebrow">5-MINUTE VISUAL GUIDE</div>
+      <h1>${esc(c.h1)}</h1>
+      <p class="sp-lead">${esc(c.lead)}</p>
+      <div class="sp-cta-row">
+        <a class="btn" href="${appHref(lang, 'guide', rootRel)}">${esc(c.openInteractive)}</a>
+        <a class="btn alt" href="${appHref(lang, 'coach/hk', rootRel)}">${esc(ui.ctaCoach)}</a>
+      </div>
+    </section>
+    ${c.steps.map(([h2, p, groups], i) => `<section class="sp-sec" id="step-${i + 1}">
+      <h2>${esc(h2)}</h2>
+      <p>${esc(p)}</p>
+      ${groups ? renderHand({ groups }, lang, rootRel) : ''}
+    </section>`).join('')}
+    <section class="sp-banner">
+      <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
+      <a class="btn" href="${appHref(lang, 'coach/hk', rootRel)}">${esc(ui.ctaCoach)}</a>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd('guide', lang, c.crumb),
+      {
+        '@type': 'HowTo',
+        name: c.h1,
+        description: c.desc,
+        totalTime: 'PT5M',
+        inLanguage: ui.htmlLang,
+        step: c.steps.map(([name, text], idx) => ({
+          '@type': 'HowToStep',
+          position: idx + 1,
+          name,
+          text
+        }))
+      }
+    ]
+  };
+
+  return wrapPage({ slug: 'guide', lang, title: c.title, desc: c.desc, keywords: c.keywords, jsonLd, bodyHtml });
+}
+
+function buildHKPage(lang) {
+  const depth = lang === 'zh' ? 1 : 2;
+  const rootRel = '../'.repeat(depth);
+  const c = {
+    zh: {
+      crumb: '香港麻将规则与番数表',
+      title: '香港麻将规则与 30 组番数表（三番起胡、十番封顶图解） | 雀步',
+      desc: '最清晰的香港麻将计番速查表：完整收录平胡、对对胡、混一色、清一色、大小三元、大小四喜、十三幺等 30 组番种真实牌面图解与三番起胡规则，支持免费在线 AI 实战练习。',
+      keywords: '香港麻将,香港麻将规则,香港麻将番数表,香港麻将算番,三番起胡,混一色几番,清一色几番',
+      h1: '香港麻将规则与 30 组番数表完整图解',
+      lead: '本页采用香港麻雀总会（HKMA）经典无花路线：3 番起胡、10 番封顶满贯。下方完整列出全部 30 组番种名称、番数与真实牌面示例；在雀步实战牌桌中还可选开启「七对子（4 番）」桌规。',
+      cta1: '立即开打香港麻将（AI 陪打） →',
+      cta2: '进入 40 课香港麻将课程 →',
+      secRules: '核心规则速览',
+      rules: [
+        ['3 番起胡，10 番封顶', '单局胡牌番数合计至少 3 番才可宣告胡牌；超过 10 番按 10 番满贯封顶结算。'],
+        ['常见达标路线', '新手最常用三条 3 番快车道：① 混一色（3 番）；② 对对胡（3 番）；③ 番牌（三元/门风/圈风）+ 平胡/门清/自摸凑足 3 番。'],
+        ['可选七对子桌规', '传统清章香港麻将不含七对，雀步牌桌提供「开启七对子（4 番桌规）」开关，满足不同朋友圈习惯。']
+      ],
+      secChart: '香港麻将 30 组番种图解速查表',
+      fanSuffix: ' 番',
+      bannerTitle: '边查番数表，边在免费牌桌实战演练！',
+      bannerDesc: '雀步 AI 教练会实时帮你规划「3 番达标目标路线」，自动避开不够番死听陷阱。'
+    },
+    tw: {
+      crumb: '香港麻雀規則與番數表',
+      title: '香港麻雀規則與 30 組番數計番表（三番起胡、十番封頂圖解） | 雀步',
+      desc: '最清晰的香港麻雀計番速查表：完整收錄平胡、對對胡、混一色、清一色、大小三元、大小四喜、十三么等 30 組番種真實牌面圖解與三番起胡規則，附免費線上實戰牌桌。',
+      keywords: '香港麻雀,香港麻雀計番,香港麻雀番數表,三番起胡,混一色幾番,清一色幾番',
+      h1: '香港麻雀規則與 30 組番數表完整圖解',
+      lead: '採用香港麻雀總會（HKMA）經典無花基準：3 番起胡、10 番封頂滿貫。以下收錄全部 30 組番種與真實牌面示例，牌桌另支援可選「七對子（4 番）」桌規。',
+      cta1: '立即開打香港麻雀（AI 陪打） →',
+      cta2: '進入 40 課香港麻雀課程 →',
+      secRules: '核心規則速覽',
+      rules: [
+        ['3 番起胡，10 番封頂', '單局胡牌番數合計至少 3 番方可宣告胡牌；超過 10 番按 10 番封頂結算。'],
+        ['新手最常用 3 番路線', '① 混一色（3 番）；② 對對胡（3 番）；③ 番牌（中發白 / 門風 / 圈風）搭配平胡、門清或自摸湊足 3 番。'],
+        ['可選七對子（4 番）開關', '牌桌支援自由切換經典清章與七對子桌規，貼合不同牌友習慣。']
+      ],
+      secChart: '香港麻雀 30 組番種圖解速查表',
+      fanSuffix: ' 番',
+      bannerTitle: '邊查番數表，邊上牌桌免費實戰！',
+      bannerDesc: '雀步 AI 教練即時幫你規劃「3 番達標目標路線」，主動避開不夠番死聽陷阱。'
+    },
+    en: {
+      crumb: 'Hong Kong Mahjong',
+      title: 'Hong Kong Mahjong Rules & 30-Faan Visual Scoring Chart | Mahjong Steps',
+      desc: 'Complete Hong Kong Mahjong scoring chart with visual tile examples for all 30 faan patterns (3-faan minimum, 10-faan limit), plus a free online practice table with an AI Target-Route coach.',
+      keywords: 'hong kong mahjong rules, hong kong mahjong scoring chart, hong kong mahjong faan table, 3 faan minimum mahjong, mahjong scoring guide',
+      h1: 'Hong Kong Mahjong Rules & Complete 30-Faan Scoring Chart',
+      lead: 'Built on the classic no-flower HKMA baseline: 3-faan minimum to win, 10-faan limit cap. Browse all 30 scoring patterns with visual example hands below, then practise free online (with an optional 4-faan Seven Pairs house-rule toggle).',
+      cta1: 'Play Hong Kong Mahjong Free →',
+      cta2: 'Open 40-Lesson HK Course →',
+      secRules: 'Core Rules at a Glance',
+      rules: [
+        ['3-Faan Minimum, 10-Faan Limit', 'Your winning hand must combine to at least 3 faan to declare Mahjong; totals above 10 faan are capped at the 10-faan Limit Hand.'],
+        ['Three Fastest Routes to 3 Faan', '1) Half Flush (3 faan); 2) All Triplets (3 faan); or 3) Dragon / Seat Wind / Round Wind triplets combined with All Sequences, Concealed Hand, or Self-Draw.'],
+        ['Optional 4-Faan Seven Pairs Toggle', 'Classic HK Mahjong excludes Seven Pairs, but you can enable 4-faan Seven Pairs directly in the Mahjong Steps table setup.']
+      ],
+      secChart: 'All 30 Hong Kong Mahjong Faan Patterns (Visual Chart)',
+      fanSuffix: ' faan',
+      bannerTitle: 'Put This Scoring Chart into Action at a Free Table',
+      bannerDesc: 'Our AI Target-Route coach plans legal 3-faan paths live on every discard, Chow, Pung, and Kong.'
+    }
+  }[lang];
+
+  const cards = HKRef.map(item => {
+    const ex = Examples.hk[String(item.id)];
+    const fanText = String(item.fan || '').match(/^\d+$/) ? `${item.fan}${c.fanSuffix}` : String(item.fan || '');
+    return `<article class="sp-fan-card">
+      <div class="sp-fan-head"><strong>${esc(pick(item.title, lang))}</strong><span class="sp-fan-badge">${esc(fanText)}</span></div>
+      <p class="sp-fan-desc">${esc(pick(item.description, lang))}</p>
+      ${renderHand(ex, lang, rootRel)}
+    </article>`;
+  }).join('');
+
+  const bodyHtml = `
+    ${breadcrumbHtml(lang, rootRel, c.crumb)}
+    <section class="sp-hero">
+      <div class="eyebrow">HONG KONG MAHJONG · 30 FAAN PATTERNS</div>
+      <h1>${esc(c.h1)}</h1>
+      <p class="sp-lead">${esc(c.lead)}</p>
+      <div class="sp-cta-row">
+        <a class="btn" href="${appHref(lang, 'play/hk', rootRel)}">${esc(c.cta1)}</a>
+        <a class="btn alt" href="${appHref(lang, 'course', rootRel)}">${esc(c.cta2)}</a>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.secRules)}</h2>
+      <div class="sp-grid">${c.rules.map(([h3, p]) => `<article class="sp-card"><h3>${esc(h3)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.secChart)}</h2>
+      <div class="sp-fan-list">${cards}</div>
+    </section>
+    <section class="sp-banner">
+      <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
+      <a class="btn" href="${appHref(lang, 'play/hk', rootRel)}">${esc(c.cta1)}</a>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd('hong-kong-mahjong', lang, c.crumb),
+      { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: SITE_UI[lang].htmlLang, image: `${ORIGIN}/assets/og-cover.png` }
+    ]
+  };
+
+  return wrapPage({ slug: 'hong-kong-mahjong', lang, title: c.title, desc: c.desc, keywords: c.keywords, jsonLd, bodyHtml });
+}
+
+function buildMCRPage(lang) {
+  const depth = lang === 'zh' ? 1 : 2;
+  const rootRel = '../'.repeat(depth);
+  const c = {
+    zh: {
+      crumb: '国标麻将 81 番图解',
+      title: '中国国标麻将 MCR 81 番种完整图解速查表（8 分起和） | 雀步',
+      desc: '完整收录世界麻将组织《麻将竞赛规则》全部 81 番种（88 分到 1 分共 12 档），每项均配真实 14 张牌面图解与规则说明，支持免费在线国标麻将 8 分起和牌桌练习。',
+      keywords: '国标麻将,国标麻将81番,中国国标麻将规则,MCR麻将,国标8分起和,大四喜,九莲宝灯,十三幺',
+      h1: '中国国标麻将（MCR）全部 81 番种图解速查表',
+      lead: '遵循世界麻将组织《麻将竞赛规则》：和牌须满足至少 8 分起和（花牌每张 +1 分但不计入 8 分起和门槛）。下方按 88 分至 1 分共 12 档完整展示全部 81 番真实牌例。',
+      cta1: '立即开打国标 MCR 牌桌 →',
+      cta2: '进入国标 MCR 系统课程 →',
+      ptsUnit: ' 分',
+      bannerTitle: '8 分起和总算不明白？上免费牌桌让 AI 实时帮你凑番！',
+      bannerDesc: '雀步国标牌桌支持 144 张含花牌完整牌墙、8 分起和自动核算与目标番型路线建议。'
+    },
+    tw: {
+      crumb: '國標麻將 81 番圖解',
+      title: '中國國標麻將 MCR 81 番種完整圖解速查表（8 分起和） | 雀步',
+      desc: '完整收錄世界麻將組織《麻將競賽規則》全部 81 番種（88 分到 1 分共 12 檔），每項均附真實 14 張牌面圖解與規則說明，支援免費線上國標麻將實戰練習。',
+      keywords: '國標麻將,國標麻將81番,MCR麻將,中國國標麻將規則,8分起和',
+      h1: '中國國標麻將（MCR）全部 81 番種圖解速查表',
+      lead: '遵循世界麻將組織《麻將競賽規則》：和牌須滿足至少 8 分起和（花牌每張 +1 分但不計入 8 分起和門檻）。下方按 88 分至 1 分共 12 檔完整展示全部 81 番真實牌例。',
+      cta1: '立即開打國標 MCR 牌桌 →',
+      cta2: '進入國標 MCR 系統課程 →',
+      ptsUnit: ' 分',
+      bannerTitle: '8 分起和總算不明白？上免費牌桌讓 AI 即時幫你湊番！',
+      bannerDesc: '雀步國標牌桌支援 144 張含花牌完整牌牆、8 分起和自動核算與目標番型路線建議。'
+    },
+    en: {
+      crumb: 'MCR 81 Patterns',
+      title: 'Chinese Official Mahjong (MCR) All 81 Scoring Patterns — Visual Guide | Mahjong Steps',
+      desc: 'Complete visual chart of all 81 Chinese Official (MCR) Mahjong scoring patterns from 88 points down to 1 point, with 14-tile example hands, 8-point minimum rules, and a free online MCR practice table.',
+      keywords: 'chinese official mahjong, mcr mahjong 81 fans, mcr scoring chart, 8 point minimum mahjong, mahjong competition rules',
+      h1: 'Chinese Official Mahjong (MCR): All 81 Scoring Patterns',
+      lead: 'Under Mahjong Competition Rules (MCR), a winning hand must score at least 8 points before bonus flower tiles (+1 pt each). Jump straight to any tier below to inspect all 81 official patterns with visual 14-tile examples.',
+      cta1: 'Play MCR Mahjong Online Free →',
+      cta2: 'Open Interactive MCR Course →',
+      ptsUnit: ' pts',
+      bannerTitle: 'Practise Reaching the 8-Point Minimum at a Live MCR Table',
+      bannerDesc: 'Full 144-tile deck with flowers, automated 8-point checks, and live AI Target-Route planning.'
+    }
+  }[lang];
+
+  const groups = MCRFans.groupByPoints();
+  const toc = groups.map(g => `<a href="#pts-${g.points}">${g.points}${c.ptsUnit} (${g.fans.length})</a>`).join('');
+  const sections = groups.map(g => {
+    const cards = g.fans.map(f => {
+      const ex = Examples.mcr[f.no];
+      return `<article class="sp-fan-card">
+        <div class="sp-fan-head"><strong>#${f.no} · ${esc(pick(f.name, lang))}</strong><span class="sp-fan-badge">${f.points}${c.ptsUnit}</span></div>
+        <p class="sp-fan-desc">${esc(pick(f.desc, lang))}</p>
+        ${renderHand(ex, lang, rootRel)}
+      </article>`;
+    }).join('');
+    return `<section class="sp-sec" id="pts-${g.points}">
+      <h2>${g.points}${c.ptsUnit} (${g.fans.length})</h2>
+      <div class="sp-fan-list">${cards}</div>
+    </section>`;
+  }).join('');
+
+  const bodyHtml = `
+    ${breadcrumbHtml(lang, rootRel, c.crumb)}
+    <section class="sp-hero">
+      <div class="eyebrow">CHINESE OFFICIAL MAHJONG · ALL 81 PATTERNS</div>
+      <h1>${esc(c.h1)}</h1>
+      <p class="sp-lead">${esc(c.lead)}</p>
+      <div class="sp-cta-row">
+        <a class="btn" href="${appHref(lang, 'play/mcr', rootRel)}">${esc(c.cta1)}</a>
+        <a class="btn alt" href="${appHref(lang, 'mcr', rootRel)}">${esc(c.cta2)}</a>
+      </div>
+      <div class="sp-toc">${toc}</div>
+    </section>
+    ${sections}
+    <section class="sp-banner">
+      <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
+      <a class="btn" href="${appHref(lang, 'play/mcr', rootRel)}">${esc(c.cta1)}</a>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd('mcr-mahjong-81-fans', lang, c.crumb),
+      { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: SITE_UI[lang].htmlLang, image: `${ORIGIN}/assets/og-cover.png` }
+    ]
+  };
+
+  return wrapPage({ slug: 'mcr-mahjong-81-fans', lang, title: c.title, desc: c.desc, keywords: c.keywords, jsonLd, bodyHtml });
+}
+
+function buildSichuanPage(lang) {
+  const depth = lang === 'zh' ? 1 : 2;
+  const rootRel = '../'.repeat(depth);
+  const c = {
+    zh: {
+      crumb: '四川血战到底规则',
+      title: '四川麻将血战到底规则、定缺与番型算分图解 | 雀步',
+      desc: '一页掌握四川麻将血战到底核心规则：108 张无字牌、开局定缺一门、只能碰杠不能吃、一家胡牌继续血战到底、带根翻倍与杠分结算，附 9 组真实牌型图解与免费牌桌。',
+      keywords: '四川麻将,血战到底,四川麻将规则,定缺,四川麻将怎么算番,换三张,带根,龙七对',
+      h1: '四川麻将血战到底：规则、定缺与番型算分图解',
+      lead: '只用万、筒、条三门共 108 张牌，节奏极快、胡牌率极高！记住「定缺、不能吃、血战到底」三条铁律，看懂下方 9 组常见番型与杠分即可畅快开打。',
+      cta1: '立即开打四川血战到底 →',
+      cta2: '进入四川血战互动课程 →',
+      secRules: '三大核心铁律',
+      rules: [
+        ['108 张牌 + 开局定缺一门', '去掉全部风牌、三元牌和花牌；发牌后每人必须选定一门缺门花色，打牌时必须优先打光缺门牌，胡牌时手里绝不能有缺门。'],
+        ['只能碰、杠，不能吃', '四川麻将没有吃牌，只允许碰和杠（暗杠、引杠、绕杠），杠牌立即向未胡对手结算杠分。'],
+        ['血战到底（一家胡，三家继续）', '第一家胡牌后并不结束本局，已胡玩家退场，其余玩家继续摸打直到三家胡牌或摸完牌墙！']
+      ],
+      secPatterns: '四川血战常见番型与杠分图解（9 组）',
+      bannerTitle: '想体验一把停不下来的血战到底？',
+      bannerDesc: '支持可选「换三张」、实时定缺提示与带根翻倍自动算分，打开浏览器免费即玩。'
+    },
+    tw: {
+      crumb: '四川血戰到底規則',
+      title: '四川麻將血戰到底規則、定缺與番型算分圖解 | 雀步',
+      desc: '一頁掌握四川麻將血戰到底核心規則：108 張無字牌、開局定缺一門、只能碰槓不能吃、一家胡牌繼續血戰到底、帶根翻倍與槓分結算，附 9 組真實牌型圖解與免費牌桌。',
+      keywords: '四川麻將,血戰到底,四川麻將規則,定缺,換三張,龍七對',
+      h1: '四川麻將血戰到底：規則、定缺與番型算分圖解',
+      lead: '只用萬、筒、條三門共 108 張牌，節奏極快、胡牌率極高！記住「定缺、不能吃、血戰到底」三條鐵律，看懂下方 9 組常見番型即可暢快開打。',
+      cta1: '立即開打四川血戰到底 →',
+      cta2: '進入四川血戰互動課程 →',
+      secRules: '三大核心鐵律',
+      rules: [
+        ['108 張牌 + 開局定缺一門', '去掉全部風牌、三元牌與花牌；開局每人必須選定一門缺門花色，胡牌時手裡絕不能留有缺門。'],
+        ['只能碰、槓，不能吃', '沒有吃牌，只允許碰與槓（暗槓、引槓、繞槓），開槓立即向未胡對手結算槓分。'],
+        ['血戰到底', '第一家胡牌後牌局不結束，其餘玩家繼續摸打直到三家胡牌或摸完牌牆！']
+      ],
+      secPatterns: '四川血戰常見番型與槓分圖解（9 組）',
+      bannerTitle: '想體驗一把節奏超快的血戰到底？',
+      bannerDesc: '支援可選「換三張」、即時定缺提示與帶根翻倍自動算分，瀏覽器免費即玩。'
+    },
+    en: {
+      crumb: 'Sichuan Blood Battle',
+      title: 'Sichuan Blood Battle Mahjong Rules, Missing Suit & Scoring | Mahjong Steps',
+      desc: 'Learn Sichuan Blood Battle (Xuezhan Daodi) Mahjong rules fast: 108 suited tiles only, choose a missing suit, no Chows, continuous play after wins, root multipliers, and 9 visual hand examples.',
+      keywords: 'sichuan mahjong rules, blood battle mahjong, xuezhan daodi, sichuan mahjong missing suit, sichuan mahjong scoring',
+      h1: 'Sichuan Blood Battle Mahjong: Rules, Missing Suit & Scoring Guide',
+      lead: 'Played with just 108 suited tiles (Characters, Dots, Bamboo — zero Winds or Dragons), Sichuan Blood Battle is fast, action-packed, and beginner-friendly. Master the 3 core rules and 9 visual scoring patterns below.',
+      cta1: 'Play Sichuan Blood Battle Free →',
+      cta2: 'Open Interactive Sichuan Course →',
+      secRules: 'The 3 Golden Rules of Sichuan Blood Battle',
+      rules: [
+        ['108 Tiles + Mandatory Missing Suit', 'No Winds, Dragons, or Flowers. After the deal, every player chooses one suit to void and must discard all tiles of that suit before winning.'],
+        ['Pungs & Kongs Only — No Chows', 'You cannot Chow in Sichuan Mahjong. Kongs settle immediate bonus payments with every still-active opponent.'],
+        ['Blood Battle Continues After a Win', 'When one player wins, they exit with their payout while the remaining players keep playing until three players win or the wall runs dry.']
+      ],
+      secPatterns: '9 Sichuan Scoring Patterns & Kong Payments',
+      bannerTitle: 'Ready for Blazing-Fast Blood Battle Action?',
+      bannerDesc: 'Includes optional 3-Tile Opening Exchange, live missing-suit badges, and automatic root/kong scoring.'
+    }
+  }[lang];
+
+  const cards = Examples.sichuan.map(item => `<article class="sp-fan-card">
+    <div class="sp-fan-head"><strong>${esc(pick(item.title, lang))}</strong><span class="sp-fan-badge">${esc(pick(item.value, lang))}</span></div>
+    <p class="sp-fan-desc">${esc(pick(item.description, lang))}</p>
+    ${renderHand(item.example, lang, rootRel)}
+  </article>`).join('');
+
+  const bodyHtml = `
+    ${breadcrumbHtml(lang, rootRel, c.crumb)}
+    <section class="sp-hero">
+      <div class="eyebrow">SICHUAN BLOOD BATTLE MAHJONG</div>
+      <h1>${esc(c.h1)}</h1>
+      <p class="sp-lead">${esc(c.lead)}</p>
+      <div class="sp-cta-row">
+        <a class="btn" href="${appHref(lang, 'play/sc', rootRel)}">${esc(c.cta1)}</a>
+        <a class="btn alt" href="${appHref(lang, 'bridge/sichuan', rootRel)}">${esc(c.cta2)}</a>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.secRules)}</h2>
+      <div class="sp-grid">${c.rules.map(([h3, p]) => `<article class="sp-card"><h3>${esc(h3)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.secPatterns)}</h2>
+      <div class="sp-fan-list">${cards}</div>
+    </section>
+    <section class="sp-banner">
+      <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
+      <a class="btn" href="${appHref(lang, 'play/sc', rootRel)}">${esc(c.cta1)}</a>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd('sichuan-mahjong', lang, c.crumb),
+      { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: SITE_UI[lang].htmlLang, image: `${ORIGIN}/assets/og-cover.png` }
+    ]
+  };
+
+  return wrapPage({ slug: 'sichuan-mahjong', lang, title: c.title, desc: c.desc, keywords: c.keywords, jsonLd, bodyHtml });
+}
+
+function buildAmericanPage(lang) {
+  const depth = lang === 'zh' ? 1 : 2;
+  const rootRel = '../'.repeat(depth);
+  const c = {
+    zh: {
+      crumb: '美式麻将玩法指南',
+      title: '美式麻将规则、Charleston 换牌与 Joker 玩法指南 | 雀步',
+      desc: '零基础看懂美式麻将（American Mah Jongg）：152 张含花牌与 Joker、开局 Charleston 三张换牌、Joker 替代与场内交换机制、原创教学牌型卡示例与免费在线牌桌练习。',
+      keywords: '美式麻将,American Mahjong,Charleston换牌,美式麻将Joker规则,美式麻将牌型卡',
+      h1: '美式麻将指南：Charleston 换牌、Joker 与牌型卡',
+      lead: '美式麻将使用 152 张牌（含 8 张花牌与 8 张万能 Joker），核心乐趣在于「对照牌型卡拼组目标行」与「开局 Charleston 换牌」。以下结合 5 组原创教学牌型卡示例带你快速上手。',
+      cta1: '立即体验美式麻将牌桌 →',
+      cta2: '进入美式麻将互动课程 →',
+      secRules: '美式麻将三大特色',
+      rules: [
+        ['Charleston 开局换牌', '发牌后先不直接摸打，四家按「右 → 对 → 左」顺序互相传递 3 张不需要的牌，快速重塑手牌方向。'],
+        ['万能 Joker 规则', 'Joker 可在 3 张及以上的牌组（Pung / Kong / Quint）中替代任意牌，但绝不能用于单张或对子！且轮到你时可用自然牌换出桌面公开牌组里的 Joker。'],
+        ['按牌型卡目标成牌', '美式麻将不按传统 4 顺子 1 对子胡牌，而是对照指定牌型卡的行结构凑牌（本站使用原创教学卡样，不代表官方 NMJL 年度卡）。']
+      ],
+      secPatterns: '原创教学卡样与 Joker 机制图解（5 组）',
+      bannerTitle: '亲手练一局 Charleston 换牌与 Joker 交换！',
+      bannerDesc: '内置清晰的换牌方向指引与实时目标牌型进度，免下载浏览器免费练手。'
+    },
+    tw: {
+      crumb: '美式麻將玩法指南',
+      title: '美式麻將規則、Charleston 換牌與 Joker 玩法指南 | 雀步',
+      desc: '零基礎看懂美式麻將（American Mah Jongg）：152 張含花牌與 Joker、開局 Charleston 三張換牌、Joker 替代與場內交換機制、原創教學牌型卡示例與免費線上牌桌。',
+      keywords: '美式麻將,American Mahjong,Charleston換牌,美式麻將Joker規則',
+      h1: '美式麻將指南：Charleston 換牌、Joker 與牌型卡',
+      lead: '美式麻將使用 152 張牌（含 8 張花牌與 8 張萬能 Joker），核心樂趣在於「對照牌型卡拼組目標行」與「開局 Charleston 換牌」。以下透過 5 組原創教學牌型示例帶你快速上手。',
+      cta1: '立即體驗美式麻將牌桌 →',
+      cta2: '進入美式麻將互動課程 →',
+      secRules: '美式麻將三大特色',
+      rules: [
+        ['Charleston 開局換牌', '發牌後四家按「右 → 對 → 左」順序互相傳遞 3 張不需要的牌，快速調整手牌方向。'],
+        ['萬能 Joker 規則', 'Joker 可在 3 張及以上的牌組（Pung / Kong / Quint）替代任意牌，絕不可用於單張或對子；輪到你時可用自然牌換出桌面公開組裡的 Joker。'],
+        ['對照牌型卡成牌', '美式麻將對照牌型卡結構拼牌（本站使用原創教學卡樣，不代表官方 NMJL 年度卡）。']
+      ],
+      secPatterns: '原創教學卡樣與 Joker 機制圖解（5 组）'.replace('组', '組'),
+      bannerTitle: '親手練一局 Charleston 換牌與 Joker 交換！',
+      bannerDesc: '內建清晰的換牌方向指引與即時目標牌型進度，免下載免費練手。'
+    },
+    en: {
+      crumb: 'American Mah Jongg',
+      title: 'American Mah Jongg Guide: Charleston Pass, Jokers & Practice Table | Mahjong Steps',
+      desc: 'Learn American Mah Jongg fast: 152 tiles including 8 Jokers, the Charleston 3-tile pass, Joker substitution and on-table exchange rules, visual teaching card lines, and a free online practice table.',
+      keywords: 'american mah jongg rules, how to play american mahjong, charleston mahjong pass, mahjong joker rules, free american mahjong practice',
+      h1: 'American Mah Jongg Guide: Charleston Pass, Jokers & Card Lines',
+      lead: 'American Mah Jongg uses 152 tiles (including 8 Flowers and 8 wild Jokers) and revolves around completing target patterns on a hand card after the opening Charleston pass.',
+      cta1: 'Play American Mah Jongg Free →',
+      cta2: 'Open Interactive American Course →',
+      secRules: 'Three Things That Make American Mah Jongg Unique',
+      rules: [
+        ['The Opening Charleston Pass', 'Before regular play begins, players pass 3 unwanted tiles Right → Across → Left (with an optional second round) to shape their hand toward a card line.'],
+        ['Wild Jokers & On-Table Swaps', 'Jokers can substitute inside Pungs (3), Kongs (4), and Quints (5) — never in Singles or Pairs. On your turn, you may swap a matching natural tile for an exposed Joker anywhere on the table!'],
+        ['Target Hand Card Lines', 'Instead of generic 4 sets + 1 pair, every win matches a specific line on the hand card. Mahjong Steps uses original teaching card lines for free practice (not an official NMJL card).']
+      ],
+      secPatterns: '5 Original Teaching Card Lines & Joker Rules',
+      bannerTitle: 'Practise the Charleston & Joker Swaps Risk-Free Online',
+      bannerDesc: 'Step-by-step pass direction prompts and live Joker exchange buttons right in your browser.'
+    }
+  }[lang];
+
+  const cards = Examples.american.map(item => `<article class="sp-fan-card">
+    <div class="sp-fan-head"><strong>${esc(pick(item.title, lang))}</strong><span class="sp-fan-badge">${esc(pick(item.value, lang))}</span></div>
+    <p class="sp-fan-desc">${esc(pick(item.description, lang))}</p>
+    ${renderHand(item.example, lang, rootRel)}
+  </article>`).join('');
+
+  const bodyHtml = `
+    ${breadcrumbHtml(lang, rootRel, c.crumb)}
+    <section class="sp-hero">
+      <div class="eyebrow">AMERICAN MAH JONGG · CHARLESTON &amp; JOKERS</div>
+      <h1>${esc(c.h1)}</h1>
+      <p class="sp-lead">${esc(c.lead)}</p>
+      <div class="sp-cta-row">
+        <a class="btn" href="${appHref(lang, 'play/am', rootRel)}">${esc(c.cta1)}</a>
+        <a class="btn alt" href="${appHref(lang, 'american', rootRel)}">${esc(c.cta2)}</a>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.secRules)}</h2>
+      <div class="sp-grid">${c.rules.map(([h3, p]) => `<article class="sp-card"><h3>${esc(h3)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.secPatterns)}</h2>
+      <div class="sp-fan-list">${cards}</div>
+    </section>
+    <section class="sp-banner">
+      <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
+      <a class="btn" href="${appHref(lang, 'play/am', rootRel)}">${esc(c.cta1)}</a>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd('american-mahjong', lang, c.crumb),
+      { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: SITE_UI[lang].htmlLang, image: `${ORIGIN}/assets/og-cover.png` }
+    ]
+  };
+
+  return wrapPage({ slug: 'american-mahjong', lang, title: c.title, desc: c.desc, keywords: c.keywords, jsonLd, bodyHtml });
+}
+
+function buildTilesPage(lang) {
+  const depth = lang === 'zh' ? 1 : 2;
+  const rootRel = '../'.repeat(depth);
+  const ui = SITE_UI[lang];
+  const c = {
+    zh: {
+      crumb: '麻将 43 张牌图鉴',
+      title: '麻将全部 43 张牌图鉴：万筒条、风牌、三元牌、花牌与 Joker 含义 | 雀步',
+      desc: '高清查看全部 43 种麻将牌面与中英文名称：万子（1-9）、筒子（1-9）、条子（1-9）、东南西北风牌、中发白三元牌、春夏秋冬梅兰竹菊花牌与美式 Joker，新手认牌必备。',
+      keywords: '麻将牌图鉴,麻将牌名称,万筒条,东南西北中发白,麻将花牌,怎么认识麻将牌',
+      h1: '完整麻将牌图鉴：全部 43 种牌面高清速查',
+      lead: '刚学麻将记不住“一筒、一条（幺鸡）、发财、白板”？下方按 6 大类别完整列出全部 43 种麻将牌面、名称与规则用途，一分钟彻底认全。',
+      groups: [
+        ['m', '万子（一万 — 九万 · 9 种 × 4 张）', '上方为中文数字一到九，下方为红色「萬」字，可组成顺子或刻子。'],
+        ['p', '筒子（一筒 — 九筒 · 9 种 × 4 张）', '圆形铜钱图案，数圆点个数即可辨认 1 到 9，可组成顺子或刻子。'],
+        ['s', '条子 / 索子（一条 — 九条 · 9 种 × 4 张）', '竹节图案，其中「一条」通常画成一只小鸟（俗称幺鸡），其余按竹子根数辨认。'],
+        ['z', '风牌与三元牌（字牌 · 7 种 × 4 张）', '包含东、南、西、北（风牌）与红中、发财、白板（三元牌）。字牌不能连成顺子，只能凑刻子、杠或对子。'],
+        ['f', '花牌与季节牌（8 种 × 1 张）', '春、夏、秋、冬与梅、兰、菊、竹。在国标 MCR 与美式麻将中使用，摸到通常亮出补花加分。'],
+        ['j', 'Joker 万能牌（美式麻将专用 · 8 张）', '仅用于美式麻将，可在 3 张及以上的牌组中替代任意牌，不可用于对子。']
+      ]
+    },
+    tw: {
+      crumb: '麻雀 43 張牌圖鑑',
+      title: '麻雀全部 43 張牌圖鑑：萬筒索、風牌、三元牌、花牌與 Joker 含義 | 雀步',
+      desc: '高清查看全部 43 種麻雀牌面與名稱：萬子、筒子、索子、東南西北風牌、中發白三元牌、春夏秋冬梅蘭竹菊花牌與美式 Joker，零基礎認牌必備。',
+      keywords: '麻雀牌圖鑑,麻雀牌名稱,萬筒索,東南西北中發白,麻雀花牌,認牌教學',
+      h1: '完整麻雀牌圖鑑：全部 43 種牌面高清速查',
+      lead: '剛學麻雀分不清一索（么雞）、發財、白板？下方按 6 大類別完整列出全部 43 種麻雀牌面與用途，一分鐘認全。',
+      groups: [
+        ['m', '萬子（一萬 — 九萬 · 9 種 × 4 張）', '上方為中文數字一到九，下方為紅色「萬」字，可組成順子或刻子。'],
+        ['p', '筒子（一筒 — 九筒 · 9 種 × 4 張）', '圓形圖案，數圓點數量即可辨認 1 到 9，可組成順子或刻子。'],
+        ['s', '索子 / 條子（一索 — 九索 · 9 種 × 4 張）', '竹節圖案，其中「一索」通常畫成小鳥，其餘按竹節數辨認。'],
+        ['z', '風牌與三元牌（字牌 · 7 種 × 4 張）', '包含東、南、西、北與紅中、發財、白板。字牌不能組順子，只能湊刻子、槓或對子。'],
+        ['f', '花牌與季節牌（8 種 × 1 張）', '春、夏、秋、冬與梅、蘭、菊、竹，用於國標 MCR 與美式麻將。'],
+        ['j', 'Joker 萬能牌（美式麻將專用 · 8 張）', '僅用於美式麻將，可在 3 張及以上的牌組中替代任意牌。']
+      ]
+    },
+    en: {
+      crumb: 'All 43 Mahjong Tiles',
+      title: 'All 43 Mahjong Tiles Explained — Visual Tile Chart & Meanings | Mahjong Steps',
+      desc: 'Visual chart of all 43 Mahjong tiles with clear names and meanings: Characters (Craks), Dots, Bamboo (Bams), Winds, Dragons, Flowers & Seasons, and American Jokers.',
+      keywords: 'mahjong tiles explained, mahjong tile chart, mahjong tile meanings, characters dots bamboo winds dragons, mahjong symbols',
+      h1: 'Complete Mahjong Tile Library: All 43 Tiles Explained',
+      lead: 'Every Mahjong tile falls into one of six simple families. Scan the visual chart below to recognize Characters, Dots, Bamboo, Winds, Dragons, Flowers, and Jokers in under a minute.',
+      groups: [
+        ['m', 'Characters / Craks (1–9 · 4 copies each)', 'Chinese numeral 1–9 above the red Wan character. Can form both sequences (e.g. 1-2-3) and triplets.'],
+        ['p', 'Dots / Circles (1–9 · 4 copies each)', 'Simply count the circular pips from 1 to 9. Can form sequences and triplets.'],
+        ['s', 'Bamboo / Bams (1–9 · 4 copies each)', 'Count the bamboo stalks from 2 to 9; 1 Bamboo is traditionally illustrated as a little bird!'],
+        ['z', 'Winds & Dragons (Honour Tiles · 4 copies each)', 'East, South, West, North Winds plus Red, Green, and White Dragons. Honours cannot make sequences — only triplets, kongs, or pairs.'],
+        ['f', 'Flowers & Seasons (8 unique bonus tiles)', 'Spring, Summer, Autumn, Winter plus Plum, Orchid, Chrysanthemum, and Bamboo. Used in Chinese Official (MCR) and American Mah Jongg.'],
+        ['j', 'Joker (American Mah Jongg only · 8 copies)', 'Wild tile usable inside Pungs, Kongs, and Quints — never in pairs.']
+      ]
+    }
+  }[lang];
+
+  const sections = c.groups.map(([prefix, h2, desc]) => {
+    const tiles = Art.ids.filter(id => id[0] === prefix);
+    return `<section class="sp-sec">
+      <h2>${esc(h2)}</h2>
+      <p>${esc(desc)}</p>
+      <div class="sp-tile-grid">
+        ${tiles.map(id => `<figure class="sp-tile-fig">${tileHtml(id, lang, rootRel, false, 'lg')}<figcaption>${esc(Utils.tileName(id, lang, 'default'))}</figcaption></figure>`).join('')}
+      </div>
+    </section>`;
+  }).join('');
+
+  const bodyHtml = `
+    ${breadcrumbHtml(lang, rootRel, c.crumb)}
+    <section class="sp-hero">
+      <div class="eyebrow">THE COMPLETE TILE LIBRARY · 43 TILES</div>
+      <h1>${esc(c.h1)}</h1>
+      <p class="sp-lead">${esc(c.lead)}</p>
+      <div class="sp-cta-row">
+        <a class="btn" href="${appHref(lang, 'guide', rootRel)}">${esc(pick(TOPICS[0].dir, lang))} →</a>
+        <a class="btn alt" href="${appHref(lang, 'gallery', rootRel)}">${esc(lang === 'en' ? 'Open Interactive Tile Gallery →' : '进入互动牌面图鉴 →')}</a>
+      </div>
+    </section>
+    ${sections}
+    <section class="sp-banner">
+      <div><h2>${esc(lang === 'en' ? 'Recognize the Tiles? Try Your First Hand!' : '牌都认全了？上桌实战练一局！')}</h2><p>${esc(lang === 'en' ? 'Launch a beginner-friendly live table with real-time AI coaching and zero sign-up.' : '零门槛浏览器直接开局，AI 教练一步步陪你出牌与鸣牌。')}</p></div>
+      <a class="btn" href="${appHref(lang, 'coach/hk', rootRel)}">${esc(ui.ctaCoach)}</a>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd('mahjong-tiles', lang, c.crumb),
+      { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: ui.htmlLang, image: `${ORIGIN}/assets/og-cover.png` }
+    ]
+  };
+
+  return wrapPage({ slug: 'mahjong-tiles', lang, title: c.title, desc: c.desc, keywords: c.keywords, jsonLd, bodyHtml });
+}
+
+function buildPlayPage(lang) {
+  const depth = lang === 'zh' ? 1 : 2;
+  const rootRel = '../'.repeat(depth);
+  const ui = SITE_UI[lang];
+  const c = {
+    zh: {
+      crumb: '免费在线麻将牌桌',
+      title: '免费在线麻将网页版：免下载 AI 教练陪打与四套牌桌操练场 | 雀步',
+      desc: '免下载、免注册打开浏览器即玩的免费在线麻将网页版！支持香港麻将、中国国标 MCR、四川血战到底与美式麻将四套实战牌桌，内置 AI 切牌/吃碰杠目标路线建议、实时听牌预览与免费桌布盲盒。',
+      keywords: '免费在线麻将,在线麻将网页版,单机麻将网页版,AI麻将练习,免下载麻将游戏',
+      h1: '免费在线麻将网页版：四套牌桌 + AI 教练陪打',
+      lead: '无需下载 App，无需注册账号，手机与电脑打开浏览器即开即打。内置纯前端 AI 牌效与目标番型教练、实时听牌预览、快/中/慢四档节奏与 8 款可免费盲盒解锁的个性牌桌皮肤。',
+      modes: [
+        ['play/hk', '香港麻将牌桌', '3 番起胡、10 番封顶，可选开启「七对子（4 番）」桌规，内置 AI 达标路线分析。', '开打香港麻将 →'],
+        ['play/sc', '四川血战到底牌桌', '108 张无字牌、开局定缺、一家胡牌继续血战到底，可选开启「换三张」。', '开打四川血战 →'],
+        ['play/mcr', '中国国标 MCR 牌桌', '144 张含花牌完整牌墙、8 分起和自动裁定，支持全部 81 番种速查与复核。', '开打国标 MCR →'],
+        ['play/am', '美式麻将牌桌', '完整 Charleston 三张换牌流程、Joker 替代与场内自然牌交换。', '开打美式麻将 →']
+      ],
+      secVault: '特色功能：AI 教练 + 雀步藏宝阁（免费盲盒与 SSR 闪卡）',
+      vaultDesc: '每局牌局胡出清一色、满贯十番、国标清龙、十三幺等稀有牌型即可永久点亮 20 张全息 R/SR/SSR 闪卡；同时免费积攒星火抽取 8 款桌布与牌背皮肤（含「黑金尊享」「琉璃星穹」SSR 主题），每 5 抽必出未拥有 SR/SSR！'
+    },
+    tw: {
+      crumb: '免費線上麻雀牌桌',
+      title: '免費線上麻雀網頁版：免下載 AI 教練陪打與四套牌桌操練場 | 雀步',
+      desc: '免下載、免註冊打開瀏覽器即玩的免費線上麻雀網頁版！支援香港麻雀、中國國標 MCR、四川血戰到底與美式麻將四套實戰牌桌，內建 AI 切牌／吃碰槓建議與免費桌布盲盒。',
+      keywords: '免費線上麻雀,線上麻雀網頁版,單機麻雀網頁版,AI麻雀練習',
+      h1: '免費線上麻雀網頁版：四套牌桌 + AI 教練陪打',
+      lead: '無需下載 App、無需註冊帳號，手機與電腦打開瀏覽器即開即打。內建 AI 牌效與目標番型教練、即時聽牌預覽、四檔節奏與 8 款免費盲盒解鎖的牌桌皮膚。',
+      modes: [
+        ['play/hk', '香港麻雀牌桌', '3 番起胡、10 番封頂，可選開啟「七對子（4 番）」桌規。', '開打香港麻雀 →'],
+        ['play/sc', '四川血戰到底牌桌', '108 張無字牌、開局定缺、一家胡牌繼續血戰到底，可選「換三張」。', '開打四川血戰 →'],
+        ['play/mcr', '中國國標 MCR 牌桌', '144 張含花牌完整牌牆、8 分起和自動裁定與 81 番速查。', '開打國標 MCR →'],
+        ['play/am', '美式麻將牌桌', '完整 Charleston 換牌流程、Joker 替代與場內交換。', '開打美式麻將 →']
+      ],
+      secVault: '特色功能：AI 教練 + 雀步藏寶閣（免費盲盒與 SSR 閃卡）',
+      vaultDesc: '打牌胡出清一色、滿貫十番、十三么等稀有牌型即可永久點亮 20 張全息 R/SR/SSR 閃卡，並免費攢星火抽 8 款桌布與牌背盲盒，每 5 抽保底未擁有 SR/SSR！'
+    },
+    en: {
+      crumb: 'Play Online Free',
+      title: 'Play Free Online Mahjong in Browser — 4 Rulesets & AI Coach | Mahjong Steps',
+      desc: 'Play free online Mahjong with no download or sign-up. Choose Hong Kong, Sichuan Blood Battle, Chinese Official (MCR), or American Mah Jongg — complete with live AI discard/claim coaching, tenpai previews, and free collectible table themes.',
+      keywords: 'play mahjong online free, free browser mahjong game, online mahjong practice with AI, hong kong mahjong online, mcr mahjong online, sichuan mahjong online',
+      h1: 'Play Free Online Mahjong — 4 Rulesets with an AI Coach',
+      lead: 'Launch a complete 4-player table directly in your browser with zero download or account. Toggle adjustable pacing, real-time wait previews, live AI Target-Route coaching for every discard and claim, and 8 free collectible table themes.',
+      modes: [
+        ['play/hk', 'Hong Kong Mahjong Table', '3-faan minimum, 10-faan limit, optional 4-faan Seven Pairs toggle, and live AI target-route planning.', 'Play Hong Kong Table →'],
+        ['play/sc', 'Sichuan Blood Battle Table', '108 suited tiles, missing-suit selection, optional 3-tile exchange, and continuous Blood Battle play.', 'Play Sichuan Table →'],
+        ['play/mcr', 'Chinese Official MCR Table', 'Full 144-tile deck with flowers, automated 8-point checks, and 81-pattern reference.', 'Play MCR Table →'],
+        ['play/am', 'American Mah Jongg Table', 'Full Charleston pass, wild Jokers, and on-table Joker exchanges with original teaching cards.', 'Play American Table →']
+      ],
+      secVault: 'AI Coach + Mahjong Vault (Free Blind Box & 20 SSR Pattern Cards)',
+      vaultDesc: 'Win iconic hands like Full Flush, 10-Faan Limit, Pure Straight, or Thirteen Orphans to unlock 20 holographic R/SR/SSR cards, and earn free tickets to unbox 8 custom table felt & tile-back skins (guaranteed unowned SR/SSR within 5 pulls).'
+    }
+  }[lang];
+
+  const bodyHtml = `
+    ${breadcrumbHtml(lang, rootRel, c.crumb)}
+    <section class="sp-hero">
+      <div class="eyebrow">FREE ONLINE MAHJONG TABLE · ZERO DOWNLOAD</div>
+      <h1>${esc(c.h1)}</h1>
+      <p class="sp-lead">${esc(c.lead)}</p>
+      <div class="sp-cta-row">
+        <a class="btn" href="${appHref(lang, 'play', rootRel)}">${esc(ui.ctaPlay)}</a>
+        <a class="btn alt" href="${appHref(lang, 'coach/hk', rootRel)}">${esc(ui.ctaCoach)}</a>
+        <a class="btn alt" href="${appHref(lang, 'vault', rootRel)}">${esc(ui.ctaVault)}</a>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(lang === 'en' ? 'Choose Your Table' : '选择牌桌玩法即刻开局')}</h2>
+      <div class="sp-grid">
+        ${c.modes.map(([hash, h3, p, link]) => `<article class="sp-card">
+          <h3>${esc(h3)}</h3>
+          <p>${esc(p)}</p>
+          <a class="sp-card-link" href="${appHref(lang, hash, rootRel)}">${esc(link)}</a>
+        </article>`).join('')}
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.secVault)}</h2>
+      <p>${esc(c.vaultDesc)}</p>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd('play', lang, c.crumb),
+      {
+        '@type': 'WebApplication',
+        name: ui.siteName,
+        url: absUrl('play', lang),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (Web Browser)',
+        inLanguage: ui.htmlLang,
+        description: c.desc,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+      }
+    ]
+  };
+
+  return wrapPage({ slug: 'play', lang, title: c.title, desc: c.desc, keywords: c.keywords, jsonLd, bodyHtml });
+}
+
+const BUILDERS = {
+  guide: buildGuidePage,
+  'hong-kong-mahjong': buildHKPage,
+  'mcr-mahjong-81-fans': buildMCRPage,
+  'sichuan-mahjong': buildSichuanPage,
+  'american-mahjong': buildAmericanPage,
+  'mahjong-tiles': buildTilesPage,
+  play: buildPlayPage
+};
+
+function writeOut(relPath, content) {
+  const full = path.join(ROOT, relPath);
+  fs.mkdirSync(path.dirname(full), { recursive: true });
+  fs.writeFileSync(full, content, 'utf8');
+}
+
+function buildAll() {
+  const sitemapEntries = [
+    { loc: `${ORIGIN}/`, priority: '1.0' }
+  ];
+  let generatedCount = 0;
+
+  // 1. Localized Homepages (/tw/ and /en/)
+  for (const lang of ['tw', 'en']) {
+    const html = buildLocalizedHome(lang);
+    writeOut(`${lang}/index.html`, html);
+    sitemapEntries.push({ loc: absUrl('', lang), priority: '1.0' });
+    generatedCount++;
+  }
+
+  // 2. 7 Topic Pages x 3 Languages (21 pages)
+  for (const tp of TOPICS) {
+    const fn = BUILDERS[tp.slug];
+    for (const lang of ['zh', 'tw', 'en']) {
+      const html = fn(lang);
+      const outPath = lang === 'zh' ? `${tp.slug}/index.html` : `${lang}/${tp.slug}/index.html`;
+      writeOut(outPath, html);
+      sitemapEntries.push({ loc: absUrl(tp.slug, lang), priority: tp.priority });
+      generatedCount++;
+    }
+  }
+
+  // 3. Generate sitemap.xml (24 URLs total)
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapEntries.map(u => `  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${LASTMOD}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`).join('\n')}
+</urlset>
+`;
+  writeOut('sitemap.xml', sitemap);
+
+  console.log(`Generated ${generatedCount} static SEO landing pages + updated sitemap.xml (${sitemapEntries.length} total indexable URLs).`);
+}
+
+if (require.main === module) {
+  buildAll();
+}
+
+module.exports = { buildAll, TOPICS, urlPath, absUrl };
