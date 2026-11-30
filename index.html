@@ -115,6 +115,8 @@
       </a>
       <nav aria-label="主导航">
         <button id="homeBtn" class="navbtn">首页</button>
+        <button id="guideBtn" class="navbtn">5 分钟入门</button>
+        <button id="vaultBtn" class="navbtn">盲盒与收藏</button>
         <button id="learnBtn" class="navbtn">选择玩法</button>
       </nav>
       <label class="language">
@@ -133,9 +135,9 @@
           <h1>从第一张牌开始，<br>慢慢学会麻将。</h1>
           <p>不必一次记住所有规则。认识牌、动手练习、理解每一步，带着自信走上真正的牌桌。</p>
           <div class="actions">
-            <button class="btn" data-mode="begin">我是完全新手 →</button>
-            <button class="btn alt" data-mode="advanced">我会一点，想练习</button>
+            <button class="btn" data-guide-enter>5 分钟快速入门 →</button>
             <button class="btn alt" data-play-enter>牌桌操练场 →</button>
+            <button class="btn alt" data-mode="begin">系统课程（40 课）</button>
           </div>
           <div class="caption">无需注册 · 5 分钟开始 · 三种语言</div>
           <noscript>
@@ -237,6 +239,7 @@
   <script src="course/engine.js" defer></script>
   <script src="course/extras-ui.js" defer></script>
   <script src="course/ui.js" defer></script>
+  <script src="course/quick-guide.js" defer></script>
 
   <script src="course/sichuan-rules.js" defer></script>
   <script src="course/bridge-data.js" defer></script>
@@ -266,6 +269,8 @@
   <script src="playground/full-engine.js" defer></script>
   <script src="playground/advisor.js" defer></script>
   <script src="playground/sound.js" defer></script>
+  <script src="playground/vault.js" defer></script>
+  <script src="playground/vault-ui.js" defer></script>
   <script src="playground/full-ui.js" defer></script>
 
   <script src="app.js" defer></script>

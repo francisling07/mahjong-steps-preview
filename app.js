@@ -3,12 +3,15 @@
 const copy = {
   zh: {
     home: '首页',
+    guideNav: '5 分钟入门',
+    vaultNav: '盲盒与收藏',
     learn: '选择玩法',
     foot: '一个为学习而生的麻将练习场',
     eyebrow: 'A LITTLE PRACTICE, A LOT OF JOY',
     title: '从第一张牌开始，<br>慢慢学会麻将。',
     desc: '不必一次记住所有规则。认识牌、动手练习、理解每一步，带着自信走上真正的牌桌。',
-    start: '我是完全新手',
+    quickGuide: '5 分钟快速入门',
+    start: '系统课程（40 课）',
     practice: '我会一点，想练习',
     playground: '牌桌操练场',
     note: '无需注册 · 5 分钟开始 · 三种语言',
@@ -67,12 +70,15 @@ const copy = {
   },
   tw: {
     home: '首頁',
+    guideNav: '5 分鐘入門',
+    vaultNav: '盲盒與收藏',
     learn: '選擇玩法',
     foot: '一個為學習而生的麻雀練習場',
     eyebrow: 'A LITTLE PRACTICE, A LOT OF JOY',
     title: '從第一張牌開始，<br>慢慢學會麻雀。',
     desc: '不必一次記住所有規則。認識牌、動手練習、理解每一步，帶著自信走上真正的牌桌。',
-    start: '我是完全新手',
+    quickGuide: '5 分鐘快速入門',
+    start: '系統課程（40 課）',
     practice: '我會一點，想練習',
     playground: '牌桌操練場',
     note: '無需註冊 · 5 分鐘開始 · 三種語言',
@@ -131,12 +137,15 @@ const copy = {
   },
   en: {
     home: 'Home',
+    guideNav: '5-Min Guide',
+    vaultNav: 'Vault & Box',
     learn: 'Explore styles',
     foot: 'A little practice for the real table',
     eyebrow: 'A LITTLE PRACTICE, A LOT OF JOY',
     title: 'Every great game<br>starts with one tile.',
     desc: 'You don’t need to learn everything at once. Get to know the tiles, practise at your own pace, and feel ready for a real table.',
-    start: 'I’m brand new',
+    quickGuide: 'Learn in 5 minutes',
+    start: 'Full course (40 lessons)',
     practice: 'I know a little',
     playground: 'Table playground',
     note: 'No sign-up · Start in 5 minutes · Three languages',
@@ -233,6 +242,8 @@ const seoMeta = {
     homeDesc: '免费在线麻将网页版，免下载、免注册即开即玩！雀步 Mahjong Steps 提供香港麻将、中国国标麻将（MCR）、四川血战到底与美式麻将四套牌桌实战与零基础互动课程，含 125 组番种牌型图解与实时听牌提示，支持简体中文、繁體中文与 English。',
     routes: {
       fullplay: { title: '在线麻将牌桌操练场（免费免下载）', desc: '免下载在线体验香港麻将、中国国标 MCR、四川血战到底与美式麻将实战牌桌，支持实时听牌预览与自动出牌节奏。' },
+      guide: { title: '5 分钟学会麻将图文互动指南（零基础速成）', desc: '一页图文 5 分钟看懂认牌、4 组 1 对胡牌公式、摸打流程、吃碰杠胡与四套规则要点，点击直达 AI 教练陪打第一局。' },
+      vault: { title: '雀步藏宝阁：免费桌布盲盒与 SSR 番种闪卡收藏', desc: '打牌胡出稀有番种点亮 R/SR/SSR 闪卡图鉴，免费攒星火拆牌桌桌布与牌背盲盒，解锁 8 款个性牌桌皮肤。' },
       course: { title: '香港麻将零基础课程与 30 组番种速查', desc: '40 课香港麻将零基础互动课程、12 局教学对局与 30 组真实牌型番种积分速查。' },
       mcr: { title: '中国国标麻将 MCR 课程与 81 番种图解', desc: '系统学习中国国标麻将 MCR 8 番起和规则，查阅全部 81 番种的完整真实牌型示例。' },
       bridge: { title: '四川血战到底课程与番型速查', desc: '学习四川血战到底定缺、血战与换三张规则，附常见番型牌面示例与牌桌实战。' },
@@ -258,6 +269,8 @@ const seoMeta = {
     homeDesc: '免費線上麻雀網頁版，免下載、免註冊即開即玩！雀步 Mahjong Steps 提供香港麻雀、中國國標麻將（MCR）、四川血戰到底與美式麻將四套牌桌實戰與零基礎互動課程，含 125 組番種牌型圖解與即時聽牌提示。',
     routes: {
       fullplay: { title: '線上麻雀牌桌操練場（免費免下載）', desc: '免下載線上體驗香港麻雀、中國國標 MCR、四川血戰到底與美式麻將實戰牌桌，支援即時聽牌預覽。' },
+      guide: { title: '5 分鐘學會麻雀圖文互動指南（零基礎速成）', desc: '一頁圖文 5 分鐘看懂認牌、4 組 1 對胡牌公式、摸打流程、吃碰槓胡與四套規則要點，直達 AI 教練陪打第一局。' },
+      vault: { title: '雀步藏寶閣：免費桌布盲盒與 SSR 番種閃卡收藏', desc: '打牌胡出稀有番種點亮 R/SR/SSR 閃卡圖鑑，免費攢星火拆牌桌桌布與牌背盲盒，解鎖 8 款個性牌桌皮膚。' },
       course: { title: '香港麻雀零基礎課程與 30 組番種速查', desc: '40 課香港麻雀零基礎互動課程、12 局教學對局與 30 組真實牌型番種積分速查。' },
       mcr: { title: '中國國標麻將 MCR 課程與 81 番種圖解', desc: '系統學習中國國標麻將 MCR 8 番起和規則，查閱全部 81 番種的完整真實牌型示例。' },
       bridge: { title: '四川血戰到底課程與番型速查', desc: '學習四川血戰到底定缺、血戰與換三張規則，附常見番型牌面示例與牌桌實戰。' },
@@ -283,6 +296,8 @@ const seoMeta = {
     homeDesc: 'Play free online Mahjong directly in your browser with no download or sign-up. Learn and practise Hong Kong, Chinese Official (MCR), Sichuan Blood Battle, and American Mahjong with 125 visual pattern examples and live tenpai hints.',
     routes: {
       fullplay: { title: 'Free Online Mahjong Table Playground', desc: 'Play full Hong Kong, Chinese Official (MCR), Sichuan Blood Battle, and American Mahjong tables directly in your browser with live wait hints.' },
+      guide: { title: 'Learn Mahjong in 5 Minutes — Interactive Visual Guide', desc: 'A visual, friend-style guide to Mahjong tiles, winning hands, turn flow, and Chow/Pung/Kong calls — then play your first hand with an AI coach.' },
+      vault: { title: 'Mahjong Vault: Free Theme Blind Box & SSR Pattern Cards', desc: 'Unlock holographic R/SR/SSR winning-hand flashcards at the table and open free blind boxes for 8 custom table felt and tile-back themes.' },
       course: { title: 'Hong Kong Mahjong Course & 30 Faan Examples', desc: '40 interactive Hong Kong Mahjong lessons, 12 guided rounds, and a visual faan and points reference.' },
       mcr: { title: 'Chinese Official (MCR) Course & All 81 Scoring Patterns', desc: 'Learn the 8-point minimum and explore visual hand examples for all 81 Chinese Official (MCR) scoring patterns.' },
       bridge: { title: 'Sichuan Blood Battle Course & Pattern Guide', desc: 'Practise missing suit selection, Blood Battle flow, and Sichuan scoring patterns with visual hand examples.' },
@@ -370,6 +385,8 @@ function buttonTile(id, index) {
 
 function routeHash() {
   if (page === 'home') return '#home';
+  if (page === 'guide') return '#guide';
+  if (page === 'vault') return '#vault';
   if (page === 'rule') return `#rule/${rule}`;
   if (page === 'course') return '#course';
   if (page === 'bridge') return `#bridge/${bridgeTrack}`;
@@ -397,6 +414,14 @@ function applyHash(rawHash, shouldRender) {
   if (!clean || clean === 'home') {
     page = 'home';
     feedback = null;
+  } else if ((clean === 'guide' || clean.startsWith('guide/')) && window.MahjongQuickGuideUI) {
+    const sub = clean.split('/')[1];
+    page = 'guide';
+    MahjongQuickGuideUI.enter(['hk', 'sc', 'mcr', 'am'].includes(sub) ? sub : undefined);
+  } else if ((clean === 'vault' || clean.startsWith('vault/')) && window.MahjongVaultUI) {
+    const sub = clean.split('/')[1];
+    page = 'vault';
+    MahjongVaultUI.enter(sub === 'cards' ? 'cards' : 'box');
   } else if (clean === 'course' && window.MahjongCourseUI) {
     page = 'course';
     MahjongCourseUI.enter();
@@ -462,6 +487,8 @@ function applyHash(rawHash, shouldRender) {
 }
 
 function syncLangToModules() {
+  if (window.MahjongQuickGuideUI) MahjongQuickGuideUI.setLang(lang);
+  if (window.MahjongVaultUI) MahjongVaultUI.setLang(lang);
   if (window.MahjongCourseUI) MahjongCourseUI.setLang(lang);
   if (window.MahjongBridgeUI) MahjongBridgeUI.setLang(lang);
   if (window.MahjongAmericanUI) MahjongAmericanUI.setLang(lang);
@@ -470,10 +497,22 @@ function syncLangToModules() {
   if (window.MahjongFullPlayUI) MahjongFullPlayUI.setLang(lang);
 }
 
+function updateVaultNavBadge() {
+  const vaultNavEl = document.querySelector('#vaultBtn');
+  if (!vaultNavEl) return;
+  const tickets = window.MahjongVault && typeof MahjongVault.getSnapshot === 'function'
+    ? MahjongVault.getSnapshot().tickets
+    : 0;
+  vaultNavEl.textContent = tickets > 0 ? `${t().vaultNav} (${tickets})` : t().vaultNav;
+}
+
 function init(fromHash) {
   syncLangToModules();
   document.documentElement.lang = lang === 'en' ? 'en' : lang === 'tw' ? 'zh-Hant' : 'zh-Hans';
   document.querySelector('#homeBtn').textContent = t().home;
+  const guideNavEl = document.querySelector('#guideBtn');
+  if (guideNavEl) guideNavEl.textContent = t().guideNav;
+  updateVaultNavBadge();
   document.querySelector('#learnBtn').textContent = t().learn;
   document.querySelector('#foot').textContent = t().foot;
   if (fromHash && typeof location !== 'undefined' && location && location.hash && location.hash !== '#' && location.hash !== '#home') {
@@ -491,6 +530,7 @@ function init(fromHash) {
     delete app.dataset.prerendered;
     syncHash();
     updateDocumentMeta();
+    updateVaultNavBadge();
     return;
   }
   if (app && app.dataset && app.dataset.prerendered) {
@@ -509,9 +549,9 @@ function renderHome() {
       <h1>${c.title}</h1>
       <p>${c.desc}</p>
       <div class="actions">
-        <button class="btn" data-mode="begin">${c.start} →</button>
-        <button class="btn alt" data-mode="advanced">${c.practice}</button>
+        <button class="btn" data-guide-enter>${c.quickGuide} →</button>
         <button class="btn alt" data-play-enter>${c.playground} →</button>
+        <button class="btn alt" data-mode="begin">${c.start}</button>
       </div>
       <div class="caption">${c.note}</div>
     </div>
@@ -650,13 +690,18 @@ function render() {
     }
     syncHash();
     updateDocumentMeta();
+    updateVaultNavBadge();
     return;
   }
   if (window.MahjongFullPlayUI && typeof MahjongFullPlayUI.leave === 'function') {
     MahjongFullPlayUI.leave();
   }
-  app.innerHTML = page === 'course'
-    ? MahjongCourseUI.html()
+  app.innerHTML = page === 'guide' && window.MahjongQuickGuideUI
+    ? MahjongQuickGuideUI.html()
+    : page === 'vault' && window.MahjongVaultUI
+      ? MahjongVaultUI.html()
+      : page === 'course'
+        ? MahjongCourseUI.html()
     : page === 'bridge'
       ? MahjongBridgeUI.html()
       : page === 'american'
@@ -676,6 +721,7 @@ function render() {
                     : renderComplete();
   syncHash();
   updateDocumentMeta();
+  updateVaultNavBadge();
 }
 
 function home() {
@@ -686,10 +732,100 @@ function home() {
 }
 
 app.addEventListener('click', e => {
+  const jumpLink = e.target && typeof e.target.closest === 'function' ? e.target.closest('a[data-guide-jump]') : null;
+  if (jumpLink && jumpLink.dataset && jumpLink.dataset.guideJump) {
+    if (typeof e.preventDefault === 'function') e.preventDefault();
+    const targetId = jumpLink.dataset.guideJump;
+    const targetEl = targetId && typeof document.getElementById === 'function' ? document.getElementById(targetId) : null;
+    if (targetEl && typeof targetEl.scrollIntoView === 'function') targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+
   const el = e.target.closest('button');
   if (!el) return;
 
   if (el.hasAttribute('data-home')) return home();
+
+  if (el.dataset.guideEnter !== undefined && window.MahjongQuickGuideUI) {
+    page = 'guide';
+    MahjongQuickGuideUI.enter(el.dataset.guideEnter || undefined);
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  if (page === 'guide' && window.MahjongQuickGuideUI && Object.keys(el.dataset).some(k => k.startsWith('guide'))) {
+    const r = MahjongQuickGuideUI.dispatch(el);
+    if (r && typeof r === 'object') {
+      if (r.action === 'play-coached' && window.MahjongFullPlayUI) {
+        if (window.MahjongVault && typeof MahjongVault.claimGuideBonus === 'function') {
+          MahjongVault.claimGuideBonus();
+        }
+        page = 'fullplay';
+        if (typeof MahjongFullPlayUI.enterCoached === 'function') MahjongFullPlayUI.enterCoached(r.mode);
+        else MahjongFullPlayUI.enter(r.mode);
+        render();
+        window.scrollTo(0, 0);
+        return;
+      }
+      if (r.action === 'open-fans') {
+        if (r.mode === 'mcr' && window.MahjongMCRUI) {
+          page = 'mcr';
+          MahjongMCRUI.enter();
+          MahjongMCRUI.dispatch({ dataset: { mcrReference: '' } });
+        } else if (r.mode === 'sc' && window.MahjongBridgeUI) {
+          bridgeTrack = 'sichuan';
+          bridgeReturnPage = 'home';
+          page = 'bridge';
+          MahjongBridgeUI.enter('sichuan', exchange);
+          MahjongBridgeUI.dispatch({ dataset: { bridgeReference: '' } });
+        } else if (r.mode === 'am' && window.MahjongAmericanUI) {
+          page = 'american';
+          MahjongAmericanUI.enter();
+          MahjongAmericanUI.dispatch({ dataset: { americanReference: '' } });
+        } else if (window.MahjongCourseUI) {
+          page = 'course';
+          MahjongCourseUI.enter();
+          MahjongCourseUI.dispatch({ dataset: { courseReference: '' } });
+        }
+        render();
+        window.scrollTo(0, 0);
+        return;
+      }
+      if (r.action === 'open-course') {
+        if (r.mode === 'mcr' && window.MahjongMCRUI) { page = 'mcr'; MahjongMCRUI.enter(); }
+        else if (r.mode === 'sc' && window.MahjongBridgeUI) { bridgeTrack = 'sichuan'; bridgeReturnPage = 'rule'; page = 'bridge'; MahjongBridgeUI.enter('sichuan', exchange); }
+        else if (r.mode === 'am' && window.MahjongAmericanUI) { page = 'american'; MahjongAmericanUI.enter(); }
+        else if (window.MahjongCourseUI) { page = 'course'; MahjongCourseUI.enter(); }
+        render();
+        window.scrollTo(0, 0);
+        return;
+      }
+    }
+    if (r === 'local') render();
+    return;
+  }
+
+  if (el.dataset.vaultEnter !== undefined && window.MahjongVaultUI) {
+    page = 'vault';
+    MahjongVaultUI.enter(el.dataset.vaultEnter || 'box');
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  if (page === 'vault' && window.MahjongVaultUI && Object.keys(el.dataset).some(k => k.startsWith('vault'))) {
+    const r = MahjongVaultUI.dispatch(el);
+    if (r === 'play' && window.MahjongFullPlayUI) {
+      page = 'fullplay';
+      MahjongFullPlayUI.enter();
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (r === 'local') render();
+    return;
+  }
 
   if (el.dataset.playEnter !== undefined) {
     page = 'fullplay';
@@ -702,6 +838,13 @@ app.addEventListener('click', e => {
   if (page === 'fullplay' && Object.keys(el.dataset).some(k => k.startsWith('full'))) {
     const r = MahjongFullPlayUI.dispatch(el);
     if (r === 'back') { home(); return; }
+    if (r === 'vault' && window.MahjongVaultUI) {
+      page = 'vault';
+      MahjongVaultUI.enter('box');
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
     if (r === 'short') {
       page = 'playground';
       MahjongPlaygroundUI.enter();
@@ -922,6 +1065,26 @@ langEl.addEventListener('change', () => {
 });
 
 document.querySelector('#homeBtn').addEventListener('click', home);
+const guideBtnEl = document.querySelector('#guideBtn');
+if (guideBtnEl) {
+  guideBtnEl.addEventListener('click', () => {
+    if (!window.MahjongQuickGuideUI) return home();
+    page = 'guide';
+    MahjongQuickGuideUI.enter();
+    render();
+    window.scrollTo(0, 0);
+  });
+}
+const vaultBtnEl = document.querySelector('#vaultBtn');
+if (vaultBtnEl) {
+  vaultBtnEl.addEventListener('click', () => {
+    if (!window.MahjongVaultUI) return home();
+    page = 'vault';
+    MahjongVaultUI.enter('box');
+    render();
+    window.scrollTo(0, 0);
+  });
+}
 document.querySelector('#learnBtn').addEventListener('click', () => {
   home();
   document.querySelector('#styles').scrollIntoView({ behavior: 'smooth' });

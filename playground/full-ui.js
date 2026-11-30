@@ -11,6 +11,7 @@
   const MCRF = g.MahjongMCRFans;
   const Utils = g.MahjongUtils || null;
   const Sound = g.MahjongSound || null;
+  const Vault = g.MahjongVault || null;
 
   const PACE_KEY = 'mj-play-pace';
   const PACE_ORDER = ['medium', 'fast', 'slow', 'manual'];
@@ -131,6 +132,10 @@
       effCompare: '候选对比',
       hkLowFan: '牌型已成，但番数不足：当前 {n} 番{detail}，香港麻将需 {min} 番起胡',
       mcrLowFan: '牌型已成，系统已识别 {n} 番{detail}，国标需 {min} 番起和（可点「自主核分」补充）',
+      vaultRewardHead: '本局战利品',
+      vaultNewCard: '新点亮闪卡',
+      vaultDaily: '每日首局 +60 星',
+      vaultOpenBtn: '去藏宝阁开盲盒 →',
       keysHint: '快捷键：←/→ 选牌 · Enter 出牌 · Space 过牌'
     },
     tw: {
@@ -247,6 +252,10 @@
       effCompare: '候選對比',
       hkLowFan: '牌型已成，但番數不足：當前 {n} 番{detail}，香港麻雀需 {min} 番起胡',
       mcrLowFan: '牌型已成，系統已識別 {n} 番{detail}，國標需 {min} 番起和（可點「自主核分」補充）',
+      vaultRewardHead: '本局戰利品',
+      vaultNewCard: '新點亮閃卡',
+      vaultDaily: '每日首局 +60 星',
+      vaultOpenBtn: '去藏寶閣開盲盒 →',
       keysHint: '快捷鍵：←/→ 選牌 · Enter 出牌 · Space 過牌'
     },
     en: {
@@ -363,6 +372,10 @@
       effCompare: 'Top options',
       hkLowFan: 'Winning shape, but score too low: {n} faan{detail} ({min} faan minimum)',
       mcrLowFan: 'Winning shape · {n} pts recognized{detail} ({min} pts minimum — use Self review to add patterns)',
+      vaultRewardHead: 'Round rewards',
+      vaultNewCard: 'New card unlocked',
+      vaultDaily: 'Daily hand +60 stars',
+      vaultOpenBtn: 'Open Blind Box Vault →',
       keysHint: 'Keys: ←/→ select · Enter discard · Space pass'
     }
   };
@@ -373,6 +386,7 @@
   let selected = [];
   let showHint = false;
   let showAdvice = false;
+  let coachMode = false;
   let showPool = false;
   let feedback = '';
   let motion = null;
@@ -386,6 +400,8 @@
   let tenpaiCache = Object.create(null);
   let adviceCacheKey = null;
   let adviceCache = null;
+  let lastRoundReward = null;
+  let rewardHandKey = null;
 
   // Partial DOM patch cache (real browser only)
   let patchMeta = null;
@@ -993,6 +1009,30 @@
     </div>`;
   }
 
+  function rewardBannerHtml() {
+    if (!lastRoundReward) return '';
+    const rw = lastRoundReward;
+    const hasAnything = rw.newlyUnlocked.length > 0 || rw.ticketsEarned > 0 || rw.starsEarned > 0;
+    if (!hasAnything) return '';
+    const starText = rw.starsEarned > 0
+      ? (lang === 'en' ? `+${rw.starsEarned} stars` : `+${rw.starsEarned} 星火`)
+      : '';
+    const ticketText = rw.ticketsEarned > 0
+      ? (lang === 'en' ? `+${rw.ticketsEarned} blind-box ticket` : `+${rw.ticketsEarned} 盲盒券`)
+      : '';
+    const cardsHtml = rw.newlyUnlocked.length
+      ? `<div class="fp-vault-cards">${rw.newlyUnlocked.map(card => `<span class="fp-vault-chip fp-r-${card.rarity.toLowerCase()}"><b>${card.rarity}</b> ${esc(card.title[lang] || card.title.zh)}</span>`).join('')}</div>`
+      : '';
+    return `<div class="fp-vault-reward" role="status">
+      <div class="fp-vault-reward-top">
+        <strong>${esc(c().vaultRewardHead)}</strong>
+        <span>${esc([ticketText, starText].filter(Boolean).join(' · '))}</span>
+      </div>
+      ${cardsHtml}
+      <button type="button" class="btn alt fp-vault-link" data-full-vault>${esc(c().vaultOpenBtn)}${rw.ticketsTotal > 0 ? ` (${rw.ticketsTotal})` : ''}</button>
+    </div>`;
+  }
+
   function result() {
     if (state.phase !== 'ended' || !showResult) return '';
     const r = state.result || {};
@@ -1010,6 +1050,7 @@
           ${winningHandVisual(w)}
         </div>`;
       }).join('')}
+      ${rewardBannerHtml()}
       <div class="fp-score">${state.points.map((p, i) => `<span>${c().seats[i]} <b>${p > 0 ? '+' : ''}${p}</b></span>`).join('')}</div>
       <div class="fp-actions">
         <button class="btn" data-full-restart>${c().restart}</button>
@@ -1090,7 +1131,8 @@
     motion = null;
     const scopeText = c().scope + (state.mode === 'am' ? ' ' + c().amScope + ' ' + c().flower : state.mode === 'mcr' ? ' ' + c().mcrScope : '');
     const soundOn = Sound ? Sound.isEnabled() : false;
-    return `<div class="fp-game fp-page" data-fp-seed="${state.seed}" data-fp-mode="${state.mode}" data-fp-lang="${lang}">
+    const themeId = Vault && typeof Vault.getEquippedTheme === 'function' ? Vault.getEquippedTheme() : 'emerald';
+    return `<div class="fp-game fp-page" data-fp-seed="${state.seed}" data-fp-mode="${state.mode}" data-fp-lang="${lang}" data-table-theme="${esc(themeId)}">
       <div class="fp-game-head">
         <button class="fp-game-back" data-full-back>${c().back}</button>
         <div class="fp-game-title"><strong>${c().modes[state.mode]} · ${c().liveTable}${state.mode === 'hk' && state.options?.hkSevenPairs ? ` · ${c().hkSevenPairsBadge}` : ''}</strong><small>${c().seed} ${state.seed}</small></div>
@@ -1131,11 +1173,13 @@
     }
 
     const root = container.querySelector('.fp-game');
+    const activeTheme = Vault && typeof Vault.getEquippedTheme === 'function' ? Vault.getEquippedTheme() : 'emerald';
     if (
       !root ||
       root.dataset.fpSeed !== String(state.seed) ||
       root.dataset.fpMode !== state.mode ||
-      root.dataset.fpLang !== lang
+      root.dataset.fpLang !== lang ||
+      (root.dataset.tableTheme && root.dataset.tableTheme !== activeTheme)
     ) {
       container.innerHTML = game();
       patchMeta = {
@@ -1344,51 +1388,77 @@
     ].join('|');
   }
 
-  function playActionSound(action, recent) {
+  function playActionSound(action, recent, playerDiscardPlayed) {
     if (!Sound) return;
+    const hasBotDiscard = recent.some(e => e.type === 'discard' && e.seat !== 0);
+    const followDelay = playerDiscardPlayed ? 0.14 : 0;
+
     if (state.phase === 'ended' && state.winners.length) {
-      Sound.play('win');
-      return;
-    }
-    if (state.phase === 'claim' && !isAutoPassEligible(state)) {
-      Sound.play('prompt');
+      if (lastRoundReward && lastRoundReward.newlyUnlocked.some(x => x.rarity === 'SSR')) {
+        Sound.play('ssr', followDelay);
+      } else {
+        Sound.play('win', followDelay);
+      }
       return;
     }
     if (['claim', 'kong'].includes(action.type) && action.id !== 'pass') {
       Sound.play('claim');
       return;
     }
-    if (action.type === 'discard' || recent.some(e => e.type === 'discard')) {
+    if (state.phase === 'claim' && !isAutoPassEligible(state)) {
+      if (hasBotDiscard) Sound.play('discard-bot', followDelay);
+      Sound.play('prompt', followDelay + (hasBotDiscard ? 0.08 : 0));
+      return;
+    }
+    if (hasBotDiscard) {
+      Sound.play('discard-bot', followDelay);
+      return;
+    }
+    if (!playerDiscardPlayed && action.type === 'discard') {
       Sound.play('discard');
       return;
     }
     if (recent.some(e => ['draw', 'replacement'].includes(e.type) && e.seat === 0)) {
-      Sound.play('draw');
+      Sound.play('draw', followDelay);
     }
   }
 
   function apply(action) {
     clearAutoTimer();
+    let playerDiscardPlayed = false;
+    if (Sound && action && action.type === 'discard' && state && state.phase === 'turn' && state.turn === 0) {
+      const avail = E.available(state);
+      if (avail && Array.isArray(avail.discards) && avail.discards.includes(action.index)) {
+        // Trigger player's discard clack immediately BEFORE synchronous BotAI runs, for 0ms tactile response.
+        Sound.play('discard');
+        playerDiscardPlayed = true;
+      }
+    }
     const before = state.history.length;
     const r = E.act(state, action);
     if (r.accepted) {
       state = r.state;
       selected = [];
       feedback = '';
-      showAdvice = false;
+      if (!coachMode) showAdvice = false;
       showMcrReview = false;
       manualFans = [];
       if (state.phase === 'ended') {
         showResult = true;
         showHint = false;
         showPool = false;
+        const rk = `${state.mode}|${state.seed}|${state.history.length}`;
+        if (Vault && typeof Vault.recordRoundEnd === 'function' && rewardHandKey !== rk) {
+          rewardHandKey = rk;
+          lastRoundReward = Vault.recordRoundEnd(state);
+        }
       }
       const recent = state.history.slice(before).reverse();
       motion = recent.find(
         e => ['discard', 'claim', 'kong', 'kong-attempt', 'joker-exchange', 'win', 'flower'].includes(e.type) ||
           (['draw', 'replacement'].includes(e.type) && e.seat === 0)
       ) || null;
-      playActionSound(action, recent);
+      playActionSound(action, recent, playerDiscardPlayed);
     } else {
       feedback = r.reason;
     }
@@ -1461,6 +1531,7 @@
   function dispatch(el) {
     const d = el.dataset || {};
     if (d.fullBack !== undefined) { clearAutoTimer(); return 'back'; }
+    if (d.fullVault !== undefined) { clearAutoTimer(); return 'vault'; }
     if (d.fullShort !== undefined) { clearAutoTimer(); return 'short'; }
     if (d.fullMode !== undefined) { clearAutoTimer(); mode = d.fullMode; state = null; return 'view'; }
     if (d.fullOption !== undefined) { options[d.fullOption] = !options[d.fullOption]; return 'local'; }
@@ -1485,6 +1556,8 @@
       showAdvice = false;
       showPool = false;
       showResult = true;
+      lastRoundReward = null;
+      rewardHandKey = null;
       patchMeta = null;
       if (Sound) Sound.play('draw');
       return 'view';
@@ -1513,6 +1586,8 @@
       showAdvice = false;
       showPool = false;
       showResult = true;
+      lastRoundReward = null;
+      rewardHandKey = null;
       patchMeta = null;
       if (Sound) Sound.play('draw');
       return 'view';
@@ -1541,8 +1616,8 @@
     if (d.fullPool !== undefined) { showPool = !showPool; if (showPool) { showHint = false; showAdvice = false; } return 'local'; }
     if (d.fullPoolClose !== undefined) { showPool = false; return 'local'; }
     if (d.fullHint !== undefined) { showHint = !showHint; if (showHint) showPool = false; return 'local'; }
-    if (d.fullAdvice !== undefined) { showAdvice = !showAdvice; if (showAdvice) showPool = false; return 'local'; }
-    if (d.fullCloseGuide !== undefined) { showHint = false; showAdvice = false; return 'local'; }
+    if (d.fullAdvice !== undefined) { showAdvice = !showAdvice; if (!showAdvice) coachMode = false; if (showAdvice) showPool = false; return 'local'; }
+    if (d.fullCloseGuide !== undefined) { showHint = false; showAdvice = false; coachMode = false; return 'local'; }
     if (d.fullResultClose !== undefined) { showResult = false; return 'local'; }
     if (d.fullResultOpen !== undefined) { showResult = true; return 'local'; }
     if (d.fullSend !== undefined) {
@@ -1580,8 +1655,29 @@
       showResult = true;
       showMcrReview = false;
       showPool = false;
+      showHint = false;
+      showAdvice = false;
+      coachMode = false;
       manualFans = [];
       patchMeta = null;
+    },
+    enterCoached(next) {
+      clearAutoTimer();
+      if (['hk', 'sc', 'am', 'mcr'].includes(next)) mode = next;
+      pace = 'slow';
+      state = E.start(mode, Math.floor(Math.random() * 4294967295), options);
+      selected = [];
+      motion = state?.history.at(-1) || null;
+      feedback = '';
+      showResult = true;
+      showMcrReview = false;
+      showPool = false;
+      showHint = false;
+      showAdvice = true;
+      coachMode = true;
+      manualFans = [];
+      patchMeta = null;
+      if (Sound) Sound.play('draw');
     },
     leave() { clearAutoTimer(); patchMeta = null; },
     setLang(v) { if (L[v]) lang = v; },
