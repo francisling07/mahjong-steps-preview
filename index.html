@@ -120,6 +120,7 @@
       <nav aria-label="主导航">
         <button id="homeBtn" class="navbtn">首页</button>
         <button id="guideBtn" class="navbtn">5 分钟入门</button>
+        <button id="dailyBtn" class="navbtn">每日 5 题</button>
         <button id="vaultBtn" class="navbtn">盲盒与收藏</button>
         <button id="learnBtn" class="navbtn">选择玩法</button>
       </nav>
@@ -141,6 +142,7 @@
           <div class="actions">
             <button class="btn" data-guide-enter>5 分钟快速入门 →</button>
             <button class="btn alt" data-play-enter>牌桌操练场 →</button>
+            <button class="btn alt" data-daily-enter>每日 5 题快练 →</button>
             <button class="btn alt" data-mode="begin">系统课程（40 课）</button>
           </div>
           <div class="caption">无需注册 · 5 分钟开始 · 三种语言</div>
@@ -226,6 +228,7 @@
           <div class="seo-links-grid">
             <a href="guide/">5 分钟学会麻将入门指南</a>
             <a href="play/">免费在线麻将网页版牌桌</a>
+            <a href="daily-mahjong-puzzle/">每日 5 题：何切牌效与算番快练</a>
             <a href="hong-kong-mahjong/">香港麻将规则与 30 组番数表</a>
             <a href="mcr-mahjong-81-fans/">中国国标麻将 MCR 81 番图解</a>
             <a href="sichuan-mahjong/">四川麻将血战到底规则与算番</a>
@@ -234,9 +237,9 @@
           </div>
           <div class="seo-links-langs">
             <span>切换语言版本：</span>
-            <a href="./" hreflang="zh-Hans">简体中文</a>
-            <a href="tw/" hreflang="zh-Hant">繁體中文</a>
-            <a href="en/" hreflang="en">English</a>
+            <a href="./?lang=zh" hreflang="zh-Hans" data-switch-lang="zh" aria-current="true">简体中文</a>
+            <a href="tw/" hreflang="zh-Hant" data-switch-lang="tw">繁體中文</a>
+            <a href="en/" hreflang="en" data-switch-lang="en">English</a>
           </div>
         </nav>
       </section>
@@ -293,6 +296,8 @@
   <script src="playground/sound.js" defer></script>
   <script src="playground/vault.js" defer></script>
   <script src="playground/vault-ui.js" defer></script>
+  <script src="playground/daily-puzzle.js" defer></script>
+  <script src="playground/daily-ui.js" defer></script>
   <script src="playground/full-ui.js" defer></script>
 
   <script src="app.js" defer></script>

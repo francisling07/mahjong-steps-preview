@@ -136,7 +136,16 @@
       vaultNewCard: '新点亮闪卡',
       vaultDaily: '每日首局 +60 星',
       vaultOpenBtn: '去藏宝阁开盲盒 →',
-      keysHint: '快捷键：←/→ 选牌 · Enter 出牌 · Space 过牌'
+      keysHint: '快捷键：←/→ 选牌 · Enter 出牌 · Space 过牌',
+      fairShuffle: '100% 本地确定性洗牌（xorshift32 + Fisher–Yates）· 每局附带可复现 Seed 编号，零服务端、绝不控牌',
+      shareBtn: '挑战好友',
+      shareCopied: '✓ 已复制链接',
+      shareCardBtn: '用同一副牌挑战朋友',
+      challengeBanner: '已载入同牌序挑战局 · Seed #{seed}（与好友完全一致的牌墙顺序）',
+      seedInputToggle: '输入好友的牌序编号（Seed）开局',
+      seedPlaceholder: '输入数字 Seed（0–4294967295）或粘贴挑战链接',
+      seedPlayBtn: '按此牌序开局 →',
+      seedInvalid: '请输入有效数字牌序（0–4294967295）或完整挑战链接'
     },
     tw: {
       title: '完整牌桌操練',
@@ -256,7 +265,16 @@
       vaultNewCard: '新點亮閃卡',
       vaultDaily: '每日首局 +60 星',
       vaultOpenBtn: '去藏寶閣開盲盒 →',
-      keysHint: '快捷鍵：←/→ 選牌 · Enter 出牌 · Space 過牌'
+      keysHint: '快捷鍵：←/→ 選牌 · Enter 出牌 · Space 過牌',
+      fairShuffle: '100% 本地確定性洗牌（xorshift32 + Fisher–Yates）· 每局附帶可復現 Seed 編號，零伺服器、絕不控牌',
+      shareBtn: '挑戰好友',
+      shareCopied: '✓ 已複製連結',
+      shareCardBtn: '用同一副牌挑戰朋友',
+      challengeBanner: '已載入同牌序挑戰局 · Seed #{seed}（與好友完全一致的牌牆順序）',
+      seedInputToggle: '輸入好友的牌序編號（Seed）開局',
+      seedPlaceholder: '輸入數字 Seed（0–4294967295）或貼上挑戰連結',
+      seedPlayBtn: '按此牌序開局 →',
+      seedInvalid: '請輸入有效數字牌序（0–4294967295）或完整挑戰連結'
     },
     en: {
       title: 'Full Table Playground',
@@ -376,7 +394,16 @@
       vaultNewCard: 'New card unlocked',
       vaultDaily: 'Daily hand +60 stars',
       vaultOpenBtn: 'Open Blind Box Vault →',
-      keysHint: 'Keys: ←/→ select · Enter discard · Space pass'
+      keysHint: 'Keys: ←/→ select · Enter discard · Space pass',
+      fairShuffle: '100% local deterministic shuffle (xorshift32 + Fisher–Yates) with reproducible Deal Seed — zero server rigging.',
+      shareBtn: 'Challenge Link',
+      shareCopied: '✓ Link Copied',
+      shareCardBtn: 'Challenge a Friend (Same Deal)',
+      challengeBanner: 'Same-deal challenge loaded · Seed #{seed} (identical wall order)',
+      seedInputToggle: 'Play a specific Deal Seed',
+      seedPlaceholder: 'Enter numeric Seed (0–4294967295) or paste challenge link',
+      seedPlayBtn: 'Start Seed →',
+      seedInvalid: 'Please enter a valid integer Seed (0–4294967295) or challenge link.'
     }
   };
 
@@ -402,11 +429,95 @@
   let adviceCache = null;
   let lastRoundReward = null;
   let rewardHandKey = null;
+  let shareCopied = false;
+  let shareTimer = null;
+  let challengeNotice = false;
+  let seedInputValue = '';
+  let seedError = false;
 
   // Partial DOM patch cache (real browser only)
   let patchMeta = null;
 
   const options = { scExchange: false, amSecondCharleston: false, hkSevenPairs: false };
+
+  function buildShareHash(s) {
+    if (!s || !['hk', 'sc', 'am', 'mcr'].includes(s.mode) || !Number.isInteger(s.seed)) return '#play';
+    const params = [`seed=${s.seed}`];
+    if (s.mode === 'hk' && s.options?.hkSevenPairs) params.push('7p=1');
+    if (s.mode === 'sc' && s.options?.scExchange) params.push('ex=1');
+    if (s.mode === 'am' && s.options?.amSecondCharleston) params.push('c2=1');
+    return `#play/${s.mode}?${params.join('&')}`;
+  }
+
+  function buildShareUrl(s) {
+    const hash = buildShareHash(s);
+    try {
+      const loc = g.location;
+      if (loc && typeof loc.origin === 'string' && /^https?:/.test(loc.origin)) {
+        const basePath = typeof loc.pathname === 'string' && loc.pathname ? loc.pathname : '/';
+        return `${loc.origin}${basePath}?lang=${lang}${hash}`;
+      }
+    } catch (_) {}
+    return `https://mahjongsteps.com/?lang=${lang}${hash}`;
+  }
+
+  function clearShareTimer() {
+    if (shareTimer !== null && typeof g.clearTimeout === 'function') {
+      g.clearTimeout(shareTimer);
+    }
+    shareTimer = null;
+  }
+
+  function copyShareLink() {
+    if (!state) return '';
+    const url = buildShareUrl(state);
+    try {
+      if (g.navigator && g.navigator.clipboard && typeof g.navigator.clipboard.writeText === 'function') {
+        g.navigator.clipboard.writeText(url).catch(() => {});
+      } else if (g.document && typeof g.document.createElement === 'function' && g.document.body) {
+        const ta = g.document.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        g.document.body.appendChild(ta);
+        ta.select();
+        try { g.document.execCommand('copy'); } catch (_) {}
+        g.document.body.removeChild(ta);
+      }
+    } catch (_) {}
+    shareCopied = true;
+    clearShareTimer();
+    if (typeof g.setTimeout === 'function') {
+      shareTimer = g.setTimeout(() => {
+        shareTimer = null;
+        shareCopied = false;
+        if (typeof onAsyncUpdate === 'function') onAsyncUpdate();
+      }, 2200);
+    }
+    return url;
+  }
+
+  function parseSeedInput(raw) {
+    const str = String(raw ?? '').trim();
+    if (!str) return null;
+    let parsedMode = null;
+    let parsedSeed = null;
+    const parsedOpts = {};
+    if (/^\d+$/.test(str)) {
+      parsedSeed = Number(str);
+    } else {
+      const modeMatch = str.match(/#?\/?play\/(hk|sc|am|mcr)\b/i);
+      if (modeMatch) parsedMode = modeMatch[1].toLowerCase();
+      const seedMatch = str.match(/[?&]seed=(\d+)/i);
+      if (seedMatch) parsedSeed = Number(seedMatch[1]);
+      if (/[?&]7p=1(?:&|$)/i.test(str)) parsedOpts.hkSevenPairs = true;
+      if (/[?&]ex=1(?:&|$)/i.test(str)) parsedOpts.scExchange = true;
+      if (/[?&]c2=1(?:&|$)/i.test(str)) parsedOpts.amSecondCharleston = true;
+    }
+    if (!Number.isInteger(parsedSeed) || parsedSeed < 0 || parsedSeed > 4294967295) return null;
+    return { mode: parsedMode, seed: parsedSeed, options: parsedOpts };
+  }
 
   function readPace() {
     const saved = Utils ? Utils.storage.get(PACE_KEY) : (() => { try { return g.localStorage?.getItem(PACE_KEY); } catch (_) { return null; } })();
@@ -546,6 +657,18 @@
           <button class="btn" data-full-start>${c().start} →</button>
           ${mode === 'mcr' ? '' : `<button class="btn alt" data-full-short>${c().short} →</button>`}
         </div>
+        <div class="fp-fair-note" role="note">
+          <span class="fp-fair-badge">FAIR</span>
+          <span>${esc(c().fairShuffle)}</span>
+        </div>
+        <details class="fp-seed-box"${seedError || seedInputValue ? ' open' : ''}>
+          <summary>${esc(c().seedInputToggle)}</summary>
+          <div class="fp-seed-row">
+            <input id="fpSeedInput" class="fp-seed-input" type="text" value="${esc(seedInputValue)}" placeholder="${esc(c().seedPlaceholder)}" aria-label="${esc(c().seedInputToggle)}">
+            <button type="button" class="btn alt" data-full-start-seed>${esc(c().seedPlayBtn)}</button>
+          </div>
+          ${seedError ? `<p class="fp-seed-err" role="alert">${esc(c().seedInvalid)}</p>` : ''}
+        </details>
       </div>
       <p class="pg-scope">${c().scope}</p>
     </div>`;
@@ -1052,8 +1175,10 @@
       }).join('')}
       ${rewardBannerHtml()}
       <div class="fp-score">${state.points.map((p, i) => `<span>${c().seats[i]} <b>${p > 0 ? '+' : ''}${p}</b></span>`).join('')}</div>
+      <p class="fp-result-seed">${esc(c().seed)} #${state.seed} · ${esc(c().fairShuffle)}</p>
       <div class="fp-actions">
         <button class="btn" data-full-restart>${c().restart}</button>
+        <button class="btn alt" data-full-share>${esc(shareCopied ? c().shareCopied : c().shareCardBtn)}</button>
         <button class="btn alt" data-full-new>${c().new}</button>
       </div>
     </section>`;
@@ -1124,18 +1249,25 @@
     return (on ? '🔊 ' : '🔇 ') + (on ? c().soundOn : c().soundOff);
   }
 
+  function toastBannerHtml() {
+    if (feedback) return `<div class="fp-game-toast" role="status">${c().error}</div>`;
+    if (shareCopied) return `<div class="fp-game-toast is-info" role="status">${esc(c().shareCopied)} · #${state.seed}</div>`;
+    if (challengeNotice) return `<div class="fp-game-toast is-info" role="status">${esc(c().challengeBanner.replace('{seed}', String(state.seed)))}</div>`;
+    return '';
+  }
+
   function game() {
     const focus = latestVisibleEvent();
     const animate = !!motion && motion === focus;
     const canAdvice = canShowAdvice(E.available(state));
     motion = null;
-    const scopeText = c().scope + (state.mode === 'am' ? ' ' + c().amScope + ' ' + c().flower : state.mode === 'mcr' ? ' ' + c().mcrScope : '');
+    const scopeText = c().scope + (state.mode === 'am' ? ' ' + c().amScope + ' ' + c().flower : state.mode === 'mcr' ? ' ' + c().mcrScope : '') + ' ' + c().fairShuffle;
     const soundOn = Sound ? Sound.isEnabled() : false;
     const themeId = Vault && typeof Vault.getEquippedTheme === 'function' ? Vault.getEquippedTheme() : 'emerald';
     return `<div class="fp-game fp-page" data-fp-seed="${state.seed}" data-fp-mode="${state.mode}" data-fp-lang="${lang}" data-table-theme="${esc(themeId)}">
       <div class="fp-game-head">
         <button class="fp-game-back" data-full-back>${c().back}</button>
-        <div class="fp-game-title"><strong>${c().modes[state.mode]} · ${c().liveTable}${state.mode === 'hk' && state.options?.hkSevenPairs ? ` · ${c().hkSevenPairsBadge}` : ''}</strong><small>${c().seed} ${state.seed}</small></div>
+        <div class="fp-game-title"><strong>${c().modes[state.mode]} · ${c().liveTable}${state.mode === 'hk' && state.options?.hkSevenPairs ? ` · ${c().hkSevenPairsBadge}` : ''}</strong><small>${c().seed} #${state.seed}</small></div>
         <div class="fp-game-tools">
           <button class="fp-advice-btn" data-full-advice aria-pressed="${showAdvice}" aria-label="${esc(c().advice)}"${canAdvice ? '' : ' hidden'}><span class="fp-ai-chip">AI</span>${esc(c().adviceSuffix)}</button>
           <button data-full-hint aria-pressed="${showHint}">${c().hint}</button>
@@ -1143,6 +1275,7 @@
           <button data-full-result-open${state.phase === 'ended' && !showResult ? '' : ' hidden'}>${c().resultLabel}</button>
           ${history()}
           <details class="fp-scope-menu"><summary>${c().scopeLabel}</summary><p>${scopeText}</p></details>
+          <button class="fp-share-btn" data-full-share>${esc(shareCopied ? c().shareCopied : c().shareBtn)}</button>
           <button data-full-restart>${c().restart}</button>
           <button data-full-new>${c().new}</button>
           <button data-full-pace aria-pressed="${pace !== 'manual'}">${c().paceLabels[pace]}</button>
@@ -1154,7 +1287,7 @@
         <div class="fp-decision-slot">${actions()}</div>
         ${rack(focus, animate)}
       </div>
-      <div class="fp-toast-slot">${feedback ? `<div class="fp-game-toast" role="status">${c().error}</div>` : ''}</div>
+      <div class="fp-toast-slot">${toastBannerHtml()}</div>
       <div class="fp-guide-slot">${guidance()}</div>
       <div class="fp-pool-slot">${poolOverviewPanel()}</div>
       <div class="fp-modal-slot">${mcrReviewPanel()}${result()}</div>
@@ -1224,6 +1357,8 @@
     }
     const resOpenBtn = root.querySelector('[data-full-result-open]');
     if (resOpenBtn) resOpenBtn.hidden = !(state.phase === 'ended' && !showResult);
+    const shareHeadBtn = root.querySelector('.fp-game-tools [data-full-share]');
+    if (shareHeadBtn) shareHeadBtn.textContent = shareCopied ? c().shareCopied : c().shareBtn;
 
     const histSummary = root.querySelector('.fp-history-menu > summary');
     if (histSummary) histSummary.textContent = `${c().replay} · ${state.history.length}`;
@@ -1347,7 +1482,7 @@
     }
 
     // 7. Overlays
-    const toastHtml = feedback ? `<div class="fp-game-toast" role="status">${c().error}</div>` : '';
+    const toastHtml = toastBannerHtml();
     const guideHtml = guidance();
     const poolHtml = poolOverviewPanel();
     const modalHtml = mcrReviewPanel() + result();
@@ -1440,6 +1575,7 @@
       state = r.state;
       selected = [];
       feedback = '';
+      challengeNotice = false;
       if (!coachMode) showAdvice = false;
       showMcrReview = false;
       manualFans = [];
@@ -1545,8 +1681,31 @@
       if (Sound) Sound.toggle();
       return 'local';
     }
+    if (d.fullShare !== undefined && state) {
+      copyShareLink();
+      return 'local';
+    }
+    if (d.fullStartSeed !== undefined) {
+      const inputEl = g.document && typeof g.document.getElementById === 'function' ? g.document.getElementById('fpSeedInput') : null;
+      const raw = inputEl && typeof inputEl.value === 'string' ? inputEl.value : seedInputValue;
+      seedInputValue = raw;
+      const parsed = parseSeedInput(raw);
+      if (!parsed) {
+        seedError = true;
+        return 'local';
+      }
+      seedError = false;
+      const targetMode = parsed.mode || mode;
+      const mergedOpts = { ...options, ...parsed.options };
+      startWithSeed(targetMode, parsed.seed, mergedOpts, true);
+      return 'view';
+    }
     if (d.fullStart !== undefined || d.fullNew !== undefined) {
       clearAutoTimer();
+      clearShareTimer();
+      shareCopied = false;
+      challengeNotice = false;
+      seedError = false;
       mode = state?.mode || mode;
       state = E.start(mode, Math.floor(Math.random() * 4294967295), options);
       selected = [];
@@ -1645,9 +1804,44 @@
     return 'local';
   }
 
+  function startWithSeed(nextMode, seed, opts, isChallenge) {
+    clearAutoTimer();
+    clearShareTimer();
+    if (!['hk', 'sc', 'am', 'mcr'].includes(nextMode) || !Number.isInteger(seed) || seed < 0 || seed > 4294967295) {
+      return false;
+    }
+    mode = nextMode;
+    if (opts && typeof opts === 'object') {
+      if (opts.hkSevenPairs !== undefined) options.hkSevenPairs = !!opts.hkSevenPairs;
+      if (opts.scExchange !== undefined) options.scExchange = !!opts.scExchange;
+      if (opts.amSecondCharleston !== undefined) options.amSecondCharleston = !!opts.amSecondCharleston;
+    }
+    state = E.start(mode, seed, options);
+    if (!state) return false;
+    selected = [];
+    motion = state?.history.at(-1) || null;
+    feedback = '';
+    showResult = true;
+    showMcrReview = false;
+    showPool = false;
+    showHint = false;
+    showAdvice = false;
+    coachMode = false;
+    shareCopied = false;
+    challengeNotice = !!isChallenge;
+    seedError = false;
+    lastRoundReward = null;
+    rewardHandKey = null;
+    manualFans = [];
+    patchMeta = null;
+    if (Sound) Sound.play('draw');
+    return true;
+  }
+
   g.MahjongFullPlayUI = {
     enter(next) {
       clearAutoTimer();
+      clearShareTimer();
       if (['hk', 'sc', 'am', 'mcr'].includes(next)) mode = next;
       state = null;
       selected = [];
@@ -1658,11 +1852,22 @@
       showHint = false;
       showAdvice = false;
       coachMode = false;
+      shareCopied = false;
+      challengeNotice = false;
+      seedError = false;
       manualFans = [];
       patchMeta = null;
     },
+    enterSeed(nextMode, seed, opts) {
+      if (!startWithSeed(nextMode, seed, opts, true)) {
+        this.enter(nextMode);
+        return false;
+      }
+      return true;
+    },
     enterCoached(next) {
       clearAutoTimer();
+      clearShareTimer();
       if (['hk', 'sc', 'am', 'mcr'].includes(next)) mode = next;
       pace = 'slow';
       state = E.start(mode, Math.floor(Math.random() * 4294967295), options);
@@ -1675,15 +1880,21 @@
       showHint = false;
       showAdvice = true;
       coachMode = true;
+      shareCopied = false;
+      challengeNotice = false;
+      seedError = false;
       manualFans = [];
       patchMeta = null;
       if (Sound) Sound.play('draw');
     },
-    leave() { clearAutoTimer(); patchMeta = null; },
+    leave() { clearAutoTimer(); clearShareTimer(); patchMeta = null; },
     setLang(v) { if (L[v]) lang = v; },
     setPace(v) { savePace(v); scheduleAutoPass(); },
     getPace() { return pace; },
     setOnUpdate(fn) { onAsyncUpdate = typeof fn === 'function' ? fn : null; },
+    getShareHash() { return state ? buildShareHash(state) : '#play'; },
+    getShareUrl() { return state ? buildShareUrl(state) : ''; },
+    parseSeedInput,
     handleKey,
     renderInto,
     html() { return state ? game() : setup(); },

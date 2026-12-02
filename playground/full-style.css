@@ -560,3 +560,17 @@ body:has(.fp-game){overflow:hidden}
   .fp-win-tile .tile{width:26px;height:36px}
   .fp-game .pg-result{top:68px;right:6px;left:6px;width:auto;max-height:calc(100dvh - 80px)}
 }
+
+/* Fair shuffle badge, challenge seed input & share controls */
+.fp-fair-note{display:flex;align-items:flex-start;gap:8px;margin-top:14px;padding:10px 12px;border-radius:10px;background:#edf5ec;border:1px solid #c5ddc3;color:#23442a;font-size:12.5px;line-height:1.5}
+.fp-fair-badge{flex:none;display:inline-flex;align-items:center;justify-content:center;padding:2px 6px;border-radius:6px;background:#265031;color:#f5ebd0;font-size:10px;font-weight:800;letter-spacing:.08em}
+.fp-seed-box{margin-top:12px;padding:10px 12px;border-radius:10px;background:#f7f4ea;border:1px solid #e0d7c3}
+.fp-seed-box>summary{cursor:pointer;font-size:13px;font-weight:700;color:#2b462e}
+.fp-seed-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fp-seed-input{flex:1 1 220px;min-width:0;padding:9px 12px;border-radius:9px;border:1px solid #c7bfa8;background:#fff;color:#1e2f21;font:inherit;font-size:13px}
+.fp-seed-input:focus{outline:2px solid #2e6039;outline-offset:1px}
+.fp-seed-err{margin:8px 0 0;font-size:12px;color:#b23a2c;font-weight:600}
+.fp-game-tools .fp-share-btn{border-color:#d4b160!important;color:#fae7b3!important;background:#2a4f38!important}
+.fp-game-tools .fp-share-btn:hover{background:#346144!important}
+.fp-game-toast.is-info{background:#18452c;border-color:#6bc48e;color:#eefbf3}
+.fp-result-seed{margin:8px 0 12px;font-size:11.5px;line-height:1.45;color:#4f684c}

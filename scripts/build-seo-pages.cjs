@@ -2,7 +2,7 @@
 
 /* Offline static SEO page & sitemap generator for Mahjong Steps (mahjongsteps.com).
    Zero external dependencies. Reads real trilingual course/pattern data and generates
-   23 static HTML landing pages (/tw/, /en/, and 7 topic hubs x 3 languages) + sitemap.xml. */
+   26 static HTML landing pages (/tw/, /en/, and 8 topic hubs x 3 languages) + sitemap.xml (27 total URLs). */
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -10,7 +10,7 @@ const vm = require('node:vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const ORIGIN = 'https://mahjongsteps.com';
-const LASTMOD = '2026-11-30';
+const LASTMOD = '2026-12-01';
 
 // Load project data modules safely in a minimal sandbox
 function loadDataModules() {
@@ -94,7 +94,13 @@ const TOPICS = [
   {
     slug: 'play',
     nav: L('在线牌桌', '線上牌桌', 'Play Online'),
-    dir: L('免费在线麻将网页版牌桌', '免費線上麻雀網頁版牌桌', 'Free Online Mahjong Table'),
+    dir: L('免费在线麻将网页版牌桌', '免費線上麻雀網頁版牌桌', 'Free 4-Player Online Mahjong Table'),
+    priority: '0.9'
+  },
+  {
+    slug: 'daily-mahjong-puzzle',
+    nav: L('每日 5 题', '每日 5 題', 'Daily 5'),
+    dir: L('每日 5 题：何切牌效与算番快练', '每日 5 題：何切牌效與算番快練', 'Daily 5 WWYD & Scoring Puzzles'),
     priority: '0.9'
   },
   {
@@ -160,6 +166,7 @@ const SITE_UI = {
     langLabel: '切换语言：',
     foot: '雀步 · MAHJONG STEPS — 免下载、免注册的免费在线麻将网页版与教学练习场',
     ctaPlay: '立即进入实战牌桌 →',
+    ctaDaily: '挑战今日 5 题快练 →',
     ctaCoach: 'AI 教练陪打第一局 →',
     ctaVault: '免费盲盒与 SSR 闪卡 →'
   },
@@ -175,6 +182,7 @@ const SITE_UI = {
     langLabel: '切換語言：',
     foot: '雀步 · MAHJONG STEPS — 免下載、免註冊的免費線上麻雀網頁版與教學練習場',
     ctaPlay: '立即進入實戰牌桌 →',
+    ctaDaily: '挑戰今日 5 題快練 →',
     ctaCoach: 'AI 教練陪打第一局 →',
     ctaVault: '免費盲盒與 SSR 閃卡 →'
   },
@@ -188,14 +196,20 @@ const SITE_UI = {
     homeLabel: 'Home',
     dirTitle: 'Mahjong Guides, Scoring Charts & Free Tables',
     langLabel: 'Language:',
-    foot: 'Mahjong Steps — Free browser Mahjong practice table, 5-minute guide & 125 visual scoring patterns',
-    ctaPlay: 'Open Free Live Table →',
+    foot: 'Mahjong Steps — Authentic 4-player browser Mahjong (Not Solitaire), Daily 5 WWYD puzzles & 125 visual scoring patterns',
+    ctaPlay: 'Open Free 4-Player Table →',
+    ctaDaily: 'Solve Today’s 5 Puzzles →',
     ctaCoach: 'Play First Hand with AI Coach →',
     ctaVault: 'Free Blind Box & SSR Cards →'
   }
 };
 
-function renderDirectory(lang, rootRel) {
+function langSwitchHref(targetSlug, targetLang, rootRel) {
+  if (!targetSlug && targetLang === 'zh') return `${rootRel}?lang=zh`;
+  return relHref(targetSlug, targetLang, rootRel);
+}
+
+function renderDirectory(slug, lang, rootRel) {
   const ui = SITE_UI[lang];
   const links = TOPICS.map(tp =>
     `<a href="${relHref(tp.slug, lang, rootRel)}">${esc(pick(tp.dir, lang))}</a>`
@@ -205,9 +219,9 @@ function renderDirectory(lang, rootRel) {
     <div class="seo-links-grid">${links}<a href="${appHref(lang, 'vault', rootRel)}">${esc(ui.ctaVault)}</a></div>
     <div class="seo-links-langs">
       <span>${esc(ui.langLabel)}</span>
-      <a href="${relHref('', 'zh', rootRel)}" hreflang="zh-Hans">简体中文</a>
-      <a href="${relHref('', 'tw', rootRel)}" hreflang="zh-Hant">繁體中文</a>
-      <a href="${relHref('', 'en', rootRel)}" hreflang="en">English</a>
+      <a href="${langSwitchHref(slug, 'zh', rootRel)}" hreflang="zh-Hans"${lang === 'zh' ? ' aria-current="true"' : ''}>简体中文</a>
+      <a href="${langSwitchHref(slug, 'tw', rootRel)}" hreflang="zh-Hant"${lang === 'tw' ? ' aria-current="true"' : ''}>繁體中文</a>
+      <a href="${langSwitchHref(slug, 'en', rootRel)}" hreflang="en"${lang === 'en' ? ' aria-current="true"' : ''}>English</a>
     </div>
   </nav>`;
 }
@@ -235,7 +249,7 @@ function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml }) {
   const langSwitch = ['zh', 'tw', 'en'].map(l => {
     const label = l === 'zh' ? '简' : l === 'tw' ? '繁' : 'EN';
     const hl = l === 'zh' ? 'zh-Hans' : l === 'tw' ? 'zh-Hant' : 'en';
-    return `<a href="${relHref(slug, l, rootRel)}" hreflang="${hl}"${l === lang ? ' aria-current="true"' : ''}>${label}</a>`;
+    return `<a href="${langSwitchHref(slug, l, rootRel)}" hreflang="${hl}"${l === lang ? ' aria-current="true"' : ''}>${label}</a>`;
   }).join('');
 
   return `<!doctype html>
@@ -285,7 +299,7 @@ function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml }) {
     </header>
     <main>
       ${bodyHtml}
-      ${renderDirectory(lang, rootRel)}
+      ${renderDirectory(slug, lang, rootRel)}
     </main>
     <footer>
       <span>${esc(ui.foot)}</span>
@@ -355,33 +369,34 @@ function buildLocalizedHome(lang) {
       bannerDesc: '進站即贈 1 張免費盲盒券，從 5 分鐘指南開局再贈 1 張，現在就開啟你的第一局！'
     },
     en: {
-      title: 'Free Online Mahjong Web Game & 5-Minute Beginner Guide | Mahjong Steps',
-      desc: 'Play free online Mahjong directly in your browser with no download or sign-up. Learn in 5 minutes and practise Hong Kong, Chinese Official (MCR 81 fans), Sichuan Blood Battle, and American Mahjong with an AI Target-Route coach.',
-      keywords: 'free online mahjong, learn mahjong, how to play mahjong, hong kong mahjong scoring, mcr mahjong 81 fans, sichuan mahjong rules, american mahjong guide, mahjong practice AI',
-      eyebrow: 'FREE ONLINE MAHJONG · PLAY & LEARN',
-      h1: 'Learn Mahjong in 5 Minutes & Practise Free Online with an AI Coach',
-      lead: 'No app download, no account required. Open your browser on desktop or mobile to master tiles, winning hands, and four complete Mahjong rulesets — backed by 125 visual scoring charts, an AI Target-Route coach, and free collectible table themes.',
-      sec1: 'Four Complete Mahjong Rulesets in One Place',
+      title: 'Free 4-Player Authentic Mahjong Online (Not Solitaire) | Mahjong Steps',
+      desc: 'Play authentic 4-player Mahjong free in your browser — NOT tile-matching Solitaire. Learn in 5 minutes, solve Daily 5 WWYD & Scoring puzzles, and practise Hong Kong, Chinese Official (MCR 81 fans), Sichuan Blood Battle & American Mah Jongg with a local fair shuffle and shareable Deal Seed links.',
+      keywords: '4-player mahjong online, authentic mahjong not solitaire, free online mahjong, learn mahjong, daily mahjong puzzle, hong kong mahjong scoring, mcr mahjong 81 fans, sichuan mahjong rules, american mahjong guide',
+      eyebrow: 'AUTHENTIC 4-PLAYER MAHJONG (NOT SOLITAIRE) · SFW & FREE',
+      h1: 'Authentic 4-Player Mahjong Online (Not Solitaire) — Learn & Practise Free',
+      lead: 'Clean, SFW, zero-install 4-player table Mahjong — not tile-matching Solitaire. Learn in 5 minutes, drill Daily 5 WWYD & Scoring puzzles, and play four complete rulesets with a 100% local fair shuffle (reproducible Deal Seed challenge links) and an AI Target-Route coach.',
+      sec1: 'Four Complete 4-Player Mahjong Rulesets in One Place',
       styles: [
         ['hong-kong-mahjong', 'Hong Kong Mahjong (3-Faan Min · 10-Faan Cap)', 'Explore all 30 visual faan scoring patterns, a 40-lesson course, and a live table with optional 4-faan Seven Pairs and AI coaching.', 'View 30-Faan Scoring Chart →'],
         ['mcr-mahjong-81-fans', 'Chinese Official MCR (8-Point Min · All 81 Patterns)', 'Browse visual 14-tile hand examples for all 81 official scoring patterns grouped from 88 pts down to 1 pt.', 'Explore All 81 MCR Patterns →'],
         ['sichuan-mahjong', 'Sichuan Blood Battle (Missing Suit · Continuous Play)', 'Master choosing your missing suit, no-chow fast pacing, root multipliers, and Blood Battle play that continues after the first win.', 'Read Sichuan Rules & Patterns →'],
         ['american-mahjong', 'American Mah Jongg (Charleston & Jokers)', 'Learn the Charleston pass, Joker substitutions, on-table Joker swaps, and original teaching card lines.', 'Read American Mahjong Guide →']
       ],
-      sec2: 'Why Beginners Learn Faster with Mahjong Steps',
+      sec2: 'Why Players Prefer Mahjong Steps',
       feats: [
-        ['5-Minute Visual Guide', 'Skip intimidating rulebooks: learn the 4 sets + 1 pair formula, turn flow, and Chow/Pung/Kong calls on one interactive page, then jump straight into an AI-coached first hand.'],
-        ['AI Target-Route Coach', 'Live Shanten & Ukeire efficiency hints plus minimum-score route planning for discards, Chows, Pungs, and Kongs — so you never build a dead hand below minimum faan.'],
-        ['Free Blind Box & SSR Cards', '100% free play-to-earn progression: unlock 20 holographic R/SR/SSR pattern cards at the table and open blind boxes for 8 custom table felts and tile backs.']
+        ['5-Minute Visual Guide & Daily 5 Puzzles', 'Learn the 4 sets + 1 pair formula on one interactive page, then sharpen tile efficiency and scoring in 2 minutes a day with Daily 5 WWYD & Scoring puzzles.'],
+        ['100% Local Fair Shuffle & Seed Links', 'Every hand is shuffled locally in your browser via deterministic xorshift32 + Fisher-Yates (zero server rigging). Copy any Deal Seed URL to challenge friends on the exact same wall.'],
+        ['AI Target-Route Coach & Free SFW Progression', 'Live Shanten & Ukeire hints plus minimum-score route planning on discards and calls — with clean SFW visuals and 100% free table themes & SSR pattern cards.']
       ],
       faqTitle: 'Frequently Asked Questions',
       faqs: [
-        ['Is Mahjong Steps really free with no download or sign-up?', 'Yes — 100% free in your browser on mobile and desktop with zero registration or paywalls.'],
-        ['Which Mahjong variants are included?', 'Hong Kong (3-faan minimum), Chinese Official MCR (8-point minimum, all 81 patterns), Sichuan Blood Battle, and American Mah Jongg.'],
-        ['Can a complete beginner learn from scratch here?', 'Absolutely. Start with the 5-Minute Visual Guide, then launch your first live hand in slow pace with step-by-step AI Coach recommendations.']
+        ['Is this Mahjong Solitaire (tile-matching)?', 'No — Mahjong Steps is authentic 4-player table Mahjong (Hong Kong, Chinese Official MCR, Sichuan Blood Battle, and American Mah Jongg), not tile-matching Solitaire.'],
+        ['Is the shuffle fair and unrigged?', 'Yes. Every table deal runs 100% locally in your browser using deterministic xorshift32 + Fisher-Yates with a visible Deal Seed you can share so friends can replay the exact same wall order.'],
+        ['Is Mahjong Steps really free with no download or sign-up?', 'Yes — 100% free, clean & SFW in any desktop or mobile browser with zero registration or paywalls.'],
+        ['Can a complete beginner learn from scratch here?', 'Absolutely. Start with the 5-Minute Visual Guide, practise Daily 5 WWYD & Scoring puzzles, and launch your first live hand in slow pace with step-by-step AI Coach recommendations.']
       ],
-      bannerTitle: 'Ready for Your First Hand?',
-      bannerDesc: 'Every new player gets 1 free blind-box ticket on arrival — plus a bonus ticket when launching from the 5-Minute Guide!'
+      bannerTitle: 'Ready for Your First 4-Player Hand?',
+      bannerDesc: 'Play immediately with zero sign-up — every new player gets 1 free blind-box ticket on arrival plus a bonus ticket from the 5-Minute Guide!'
     }
   }[lang];
 
@@ -394,7 +409,7 @@ function buildLocalizedHome(lang) {
       <div class="sp-cta-row">
         <a class="btn" href="${appHref(lang, 'guide', rootRel)}">${esc(pick(TOPICS[0].dir, lang))} →</a>
         <a class="btn alt" href="${appHref(lang, 'play', rootRel)}">${esc(ui.ctaPlay)}</a>
-        <a class="btn alt" href="${appHref(lang, 'vault', rootRel)}">${esc(ui.ctaVault)}</a>
+        <a class="btn alt" href="${appHref(lang, 'daily', rootRel)}">${esc(ui.ctaDaily)}</a>
       </div>
     </section>
     <section class="sp-sec">
@@ -495,11 +510,11 @@ function buildGuidePage(lang) {
     },
     en: {
       crumb: '5-Minute Guide',
-      title: 'How to Play Mahjong in 5 Minutes — Visual Beginner Guide | Mahjong Steps',
-      desc: 'Learn how to play Mahjong in 5 minutes with clear tile visuals: the 34 base tiles, the 4 sets + 1 pair winning formula, turn flow, Chow/Pung/Kong calls, and an instant AI-coached practice table.',
-      keywords: 'how to play mahjong, learn mahjong in 5 minutes, mahjong beginner guide, mahjong rules explained, chow pung kong mahjong',
-      h1: 'Learn Mahjong in 5 Minutes: The Visual Beginner Guide',
-      lead: 'Forget dense rulebooks. Learn the 4 core ideas the way a friend teaches you across a real table — then play your very first hand with a live AI coach.',
+      title: 'How to Play 4-Player Mahjong in 5 Minutes (Not Solitaire) | Mahjong Steps',
+      desc: 'Learn how to play authentic 4-player Mahjong (not tile-matching Solitaire) in 5 minutes with clear tile visuals: the 34 base tiles, the 4 sets + 1 pair formula, turn flow, Chow/Pung/Kong calls, and an AI-coached table.',
+      keywords: 'how to play mahjong, 4 player mahjong rules not solitaire, learn mahjong in 5 minutes, mahjong beginner guide, chow pung kong mahjong',
+      h1: 'Learn 4-Player Mahjong in 5 Minutes: Visual Beginner Guide (Not Solitaire)',
+      lead: 'Real 4-player table Mahjong — not tile-matching Solitaire. Learn the 4 core ideas the way a friend teaches you across a real table, then play your very first hand with a live AI coach.',
       openInteractive: 'Open Interactive Guide with Mini-Puzzles →',
       steps: [
         ['01 · Meet the Tiles (3 Numbered Suits + Honours)', 'Standard Mahjong uses 34 unique tile types (4 copies each = 136 tiles): Characters (1–9), Dots (1–9), Bamboo (1–9), plus 4 Winds (East, South, West, North) and 3 Dragons (Red, Green, White).', [['m1', 'm5', 'm9'], ['p2', 'p5', 'p8'], ['s1', 's5', 's9'], ['z1', 'z2', 'z5', 'z6', 'z7']]],
@@ -1079,38 +1094,44 @@ function buildPlayPage(lang) {
         ['play/mcr', '中国国标 MCR 牌桌', '144 张含花牌完整牌墙、8 分起和自动裁定，支持全部 81 番种速查与复核。', '开打国标 MCR →'],
         ['play/am', '美式麻将牌桌', '完整 Charleston 三张换牌流程、Joker 替代与场内自然牌交换。', '开打美式麻将 →']
       ],
+      secFair: '100% 本地确定性公平洗牌 & 同牌序 Seed 挑战好友',
+      fairDesc: '每一局牌墙均在浏览器本地使用 xorshift32 + Fisher–Yates 确定性算法洗牌，绝无后端暗箱控牌；对局顶栏与结算区支持一键复制带 Seed 编号的挑战链接（如 #play/hk?seed=123456），好友打开即可打出与你完全相同牌墙顺序的一局，比拼谁的决策更稳！',
       secVault: '特色功能：AI 教练 + 雀步藏宝阁（免费盲盒与 SSR 闪卡）',
       vaultDesc: '每局牌局胡出清一色、满贯十番、国标清龙、十三幺等稀有牌型即可永久点亮 20 张全息 R/SR/SSR 闪卡；同时免费积攒星火抽取 8 款桌布与牌背皮肤（含「黑金尊享」「琉璃星穹」SSR 主题），每 5 抽必出未拥有 SR/SSR！'
     },
     tw: {
       crumb: '免費線上麻雀牌桌',
       title: '免費線上麻雀網頁版：免下載 AI 教練陪打與四套牌桌操練場 | 雀步',
-      desc: '免下載、免註冊打開瀏覽器即玩的免費線上麻雀網頁版！支援香港麻雀、中國國標 MCR、四川血戰到底與美式麻將四套實戰牌桌，內建 AI 切牌／吃碰槓建議與免費桌布盲盒。',
+      desc: '免下載、免註冊打開瀏覽器即玩的免費線上麻雀網頁版！支援香港麻雀、中國國標 MCR、四川血戰到底與美式麻將四套實戰牌桌，內建 AI 切牌／吃碰槓建議、本地確定性公平洗牌與同牌序 Seed 挑戰連結。',
       keywords: '免費線上麻雀,線上麻雀網頁版,單機麻雀網頁版,AI麻雀練習',
       h1: '免費線上麻雀網頁版：四套牌桌 + AI 教練陪打',
-      lead: '無需下載 App、無需註冊帳號，手機與電腦打開瀏覽器即開即打。內建 AI 牌效與目標番型教練、即時聽牌預覽、四檔節奏與 8 款免費盲盒解鎖的牌桌皮膚。',
+      lead: '無需下載 App、無需註冊帳號，手機與電腦打開瀏覽器即開即打。內建 AI 牌效與目標番型教練、100% 本地確定性洗牌與同牌序 Seed 好友挑戰連結。',
       modes: [
         ['play/hk', '香港麻雀牌桌', '3 番起胡、10 番封頂，可選開啟「七對子（4 番）」桌規。', '開打香港麻雀 →'],
         ['play/sc', '四川血戰到底牌桌', '108 張無字牌、開局定缺、一家胡牌繼續血戰到底，可選「換三張」。', '開打四川血戰 →'],
         ['play/mcr', '中國國標 MCR 牌桌', '144 張含花牌完整牌牆、8 分起和自動裁定與 81 番速查。', '開打國標 MCR →'],
         ['play/am', '美式麻將牌桌', '完整 Charleston 換牌流程、Joker 替代與場內交換。', '開打美式麻將 →']
       ],
+      secFair: '100% 本地確定性公平洗牌 & 同牌序 Seed 挑戰好友',
+      fairDesc: '每局牌牆均在瀏覽器本地以 xorshift32 + Fisher–Yates 確定性洗牌，零後端控牌；對局與結算區可一鍵複製帶 Seed 編號的挑戰連結，讓好友打完全相同牌牆順序的一局！',
       secVault: '特色功能：AI 教練 + 雀步藏寶閣（免費盲盒與 SSR 閃卡）',
       vaultDesc: '打牌胡出清一色、滿貫十番、十三么等稀有牌型即可永久點亮 20 張全息 R/SR/SSR 閃卡，並免費攢星火抽 8 款桌布與牌背盲盒，每 5 抽保底未擁有 SR/SSR！'
     },
     en: {
-      crumb: 'Play Online Free',
-      title: 'Play Free Online Mahjong in Browser — 4 Rulesets & AI Coach | Mahjong Steps',
-      desc: 'Play free online Mahjong with no download or sign-up. Choose Hong Kong, Sichuan Blood Battle, Chinese Official (MCR), or American Mah Jongg — complete with live AI discard/claim coaching, tenpai previews, and free collectible table themes.',
-      keywords: 'play mahjong online free, free browser mahjong game, online mahjong practice with AI, hong kong mahjong online, mcr mahjong online, sichuan mahjong online',
-      h1: 'Play Free Online Mahjong — 4 Rulesets with an AI Coach',
-      lead: 'Launch a complete 4-player table directly in your browser with zero download or account. Toggle adjustable pacing, real-time wait previews, live AI Target-Route coaching for every discard and claim, and 8 free collectible table themes.',
+      crumb: 'Play 4-Player Online',
+      title: 'Play Free 4-Player Authentic Mahjong Online (Not Solitaire) | Mahjong Steps',
+      desc: 'Play authentic 4-player Mahjong free in your browser — NOT tile-matching Solitaire. Hong Kong, Sichuan Blood Battle, Chinese Official (MCR), and American Mah Jongg with AI coaching, 100% local deterministic fair shuffle, and shareable Deal Seed links.',
+      keywords: 'play 4-player mahjong online free, authentic mahjong not solitaire, free browser mahjong game, online mahjong practice with AI, hong kong mahjong online, mcr mahjong online, sichuan mahjong online',
+      h1: 'Play Free 4-Player Authentic Mahjong Online (Not Solitaire)',
+      lead: 'Launch a genuine 4-player table directly in your browser — never tile-matching Solitaire, never a paywall, completely SFW. Includes live AI Target-Route coaching, 100% local deterministic shuffle (with shareable Deal Seed challenge links), and adjustable pacing.',
       modes: [
         ['play/hk', 'Hong Kong Mahjong Table', '3-faan minimum, 10-faan limit, optional 4-faan Seven Pairs toggle, and live AI target-route planning.', 'Play Hong Kong Table →'],
         ['play/sc', 'Sichuan Blood Battle Table', '108 suited tiles, missing-suit selection, optional 3-tile exchange, and continuous Blood Battle play.', 'Play Sichuan Table →'],
         ['play/mcr', 'Chinese Official MCR Table', 'Full 144-tile deck with flowers, automated 8-point checks, and 81-pattern reference.', 'Play MCR Table →'],
         ['play/am', 'American Mah Jongg Table', 'Full Charleston pass, wild Jokers, and on-table Joker exchanges with original teaching cards.', 'Play American Table →']
       ],
+      secFair: '100% Local Fair Shuffle & Shareable Deal Seed Challenges',
+      fairDesc: 'Every hand is shuffled locally in your browser using deterministic xorshift32 + Fisher-Yates — zero server intervention and zero rigged draws. Copy any Deal Seed link (such as #play/hk?seed=123456) from the table or result card so friends can play the exact same wall order.',
       secVault: 'AI Coach + Mahjong Vault (Free Blind Box & 20 SSR Pattern Cards)',
       vaultDesc: 'Win iconic hands like Full Flush, 10-Faan Limit, Pure Straight, or Thirteen Orphans to unlock 20 holographic R/SR/SSR cards, and earn free tickets to unbox 8 custom table felt & tile-back skins (guaranteed unowned SR/SSR within 5 pulls).'
     }
@@ -1119,17 +1140,17 @@ function buildPlayPage(lang) {
   const bodyHtml = `
     ${breadcrumbHtml(lang, rootRel, c.crumb)}
     <section class="sp-hero">
-      <div class="eyebrow">FREE ONLINE MAHJONG TABLE · ZERO DOWNLOAD</div>
+      <div class="eyebrow">${esc(lang === 'en' ? 'AUTHENTIC 4-PLAYER MAHJONG (NOT SOLITAIRE) · LOCAL FAIR SHUFFLE' : 'FREE ONLINE MAHJONG TABLE · ZERO DOWNLOAD')}</div>
       <h1>${esc(c.h1)}</h1>
       <p class="sp-lead">${esc(c.lead)}</p>
       <div class="sp-cta-row">
         <a class="btn" href="${appHref(lang, 'play', rootRel)}">${esc(ui.ctaPlay)}</a>
+        <a class="btn alt" href="${appHref(lang, 'daily', rootRel)}">${esc(ui.ctaDaily)}</a>
         <a class="btn alt" href="${appHref(lang, 'coach/hk', rootRel)}">${esc(ui.ctaCoach)}</a>
-        <a class="btn alt" href="${appHref(lang, 'vault', rootRel)}">${esc(ui.ctaVault)}</a>
       </div>
     </section>
     <section class="sp-sec">
-      <h2>${esc(lang === 'en' ? 'Choose Your Table' : '选择牌桌玩法即刻开局')}</h2>
+      <h2>${esc(lang === 'en' ? 'Choose Your 4-Player Table' : '选择牌桌玩法即刻开局')}</h2>
       <div class="sp-grid">
         ${c.modes.map(([hash, h3, p, link]) => `<article class="sp-card">
           <h3>${esc(h3)}</h3>
@@ -1137,6 +1158,10 @@ function buildPlayPage(lang) {
           <a class="sp-card-link" href="${appHref(lang, hash, rootRel)}">${esc(link)}</a>
         </article>`).join('')}
       </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.secFair)}</h2>
+      <p>${esc(c.fairDesc)}</p>
     </section>
     <section class="sp-sec">
       <h2>${esc(c.secVault)}</h2>
@@ -1163,8 +1188,151 @@ function buildPlayPage(lang) {
   return wrapPage({ slug: 'play', lang, title: c.title, desc: c.desc, keywords: c.keywords, jsonLd, bodyHtml });
 }
 
+function buildDailyPuzzlePage(lang) {
+  const depth = lang === 'zh' ? 1 : 2;
+  const rootRel = '../'.repeat(depth);
+  const ui = SITE_UI[lang];
+  const c = {
+    zh: {
+      crumb: '每日 5 题麻将快练',
+      title: '每日 5 题麻将快练：何切牌效（向听进张）与香港/国标/四川算番训练 | 雀步',
+      desc: '每天 2 分钟像刷国际象棋战术题一样练麻将！全球同日 5 道确定性快练题（3 题何切向听与有效进张 + 2 题香港/国标 MCR/四川实战算番），答完生成 Wordle 风格 Emoji 战绩卡片一键分享。',
+      keywords: '麻将每日一题,麻将何切练习,麻将牌效训练,向听数,进张数,香港麻将算番练习,国标麻将算番训练',
+      h1: '每日 5 题麻将快练：何切牌效 & 实战算番训练器',
+      lead: '想提高听牌速度却没空打一整场？每天花 2 分钟刷 5 道由纯 JS 牌效引擎与真实算番引擎校验的每日题目，答完生成可分享的 Emoji 战绩卡片，还可随时切换无限随机刷题模式！',
+      ctaStart: '立即挑战今日 5 题 →',
+      ctaPractice: '进入无限随机刷题模式 →',
+      secFormat: '每天 5 题包含什么？',
+      items: [
+        ['第 1 题 · 听牌宽度何切（0 向听）', '在 14 张手牌中找出能进入「有效听牌张数最宽」的切牌，直觉建立多面听与好形意识。'],
+        ['第 2 题 · 一向听牌效（带公开弃牌）', '综合桌面已见弃牌余张，精确比较前 3 候选切牌的向听数与有效进张数（Ukeire）。'],
+        ['第 3 题 · 港麻 3 番目标路线何切', '不只会拼胡，更会做番：沿着混一色或对对胡等达标路线切掉多余闲张，避开不够番死听。'],
+        ['第 4–5 题 · 实战算番拆解（香港 + 国标/四川）', '真实引擎实时算分，覆盖 3 番起胡门槛识别、10 番封顶、国标 8 分起和与四川带根倍数，答完自动按 4 组 1 对高亮拆牌。']
+      ],
+      secSample: '典型牌面示例：一眼看出进张差异与番种拆解',
+      sampleNote: '示例手牌（混一色 + 三元牌，香港麻将 4 番起胡达标）：答题后自动按面子与将牌分组展示。',
+      faqTitle: '常见问题',
+      faqs: [
+        ['每天的 5 道题所有人都一样吗？', '是的！每日 5 题按当天日期生成确定性题库，全球玩家同一天做到完全相同的 5 道题，方便发到群聊或社区对比 Emoji 战绩。'],
+        ['答完今天 5 题还能继续刷吗？', '可以。随时切换到「自由刷题（随机 5 题）」模式无限练习，并且每日首次完成每日 5 题还会赠送藏宝阁星火用于抽免费桌布盲盒。']
+      ]
+    },
+    tw: {
+      crumb: '每日 5 題麻雀快練',
+      title: '每日 5 題麻雀快練：何切牌效（向聽進張）與香港/國標/四川算番訓練 | 雀步',
+      desc: '每天 2 分鐘像刷象棋戰術題一樣練麻雀！全球同日 5 道確定性快練題（3 題何切向聽與進張 + 2 題香港/國標 MCR/四川實戰算番），答完生成 Wordle 風格 Emoji 戰績卡片一鍵分享。',
+      keywords: '麻雀每日一題,麻雀何切練習,牌效訓練,香港麻雀計番練習,國標麻將算番訓練',
+      h1: '每日 5 題麻雀快練：何切牌效 & 實戰算番訓練器',
+      lead: '想提升聽牌效率卻沒空打完整一局？每天花 2 分鐘刷 5 道由真實牌效引擎與算番引擎校驗的每日題目，答完生成可分享的 Emoji 戰績卡片，並支援無限隨機練習。',
+      ctaStart: '立即挑戰今日 5 題 →',
+      ctaPractice: '進入無限隨機刷題模式 →',
+      secFormat: '每天 5 題包含什麼？',
+      items: [
+        ['第 1 題 · 聽牌寬度何切（0 向聽）', '從 14 張手牌找出進張最寬的聽牌切法，快速建立好形多面聽直覺。'],
+        ['第 2 題 · 一向聽牌效（含桌面棄牌）', '結合桌面公開棄牌餘張，直觀比較前 3 候選切牌的向聽與有效進張（Ukeire）。'],
+        ['第 3 題 · 港麻 3 番目標路線何切', '沿著混一色或對對胡等起胡路線切出多餘牌，避免不夠番死聽陷阱。'],
+        ['第 4–5 題 · 實戰算番拆解（香港 + 國標/四川）', '真實規則引擎即時核算番數，答完自動高亮 4 組面子 + 1 對眼拆牌明細。']
+      ],
+      secSample: '典型牌面示例：番種拆解一目了然',
+      sampleNote: '示例手牌（混一色 + 三元牌）：答題後自動按面子與對眼分組顯示。',
+      faqTitle: '常見問題',
+      faqs: [
+        ['每天的 5 道題所有人都一樣嗎？', '是的，按當日日期確定性生成，全球玩家同一天做到相同 5 題，方便分享戰績互相比拼。'],
+        ['答完今日 5 題還能繼續練嗎？', '可以，一鍵切換「自由刷題」無限練，每日完成還會贈送藏寶閣星火換免費盲盒券。']
+      ]
+    },
+    en: {
+      crumb: 'Daily 5 Mahjong Puzzles',
+      title: 'Daily 5 Mahjong Puzzles — WWYD Discard Efficiency & Scoring Trainer | Mahjong Steps',
+      desc: 'Train 4-player Mahjong in 2 minutes a day like chess puzzles (Not Solitaire). Solve 5 deterministic daily puzzles — 3 WWYD Shanten/Ukeire discard problems + 2 real-engine Hong Kong, MCR & Sichuan scoring hands — and share your Wordle-style Emoji result.',
+      keywords: 'daily mahjong puzzle, mahjong discard trainer, what would you discard mahjong, mahjong wwyd practice, mahjong scoring trainer, shanten ukeire trainer',
+      h1: 'Daily 5 Mahjong Puzzles: WWYD Discard & Scoring Trainer',
+      lead: 'Sharpen your 4-player Mahjong instincts in 2 minutes a day — just like chess tactics puzzles. Every day features the same 5 deterministic puzzles worldwide (3 WWYD tile-efficiency + 2 real-engine scoring hands) with instant Shanten/Ukeire breakdowns and a Wordle-style share card.',
+      ctaStart: 'Solve Today’s 5 Puzzles →',
+      ctaPractice: 'Open Unlimited Practice Mode →',
+      secFormat: 'Inside Every Daily 5 Pack',
+      items: [
+        ['Puzzle 1 · Widest Tenpai (0-Shanten WWYD)', 'Pick the discard that puts your 14-tile hand into Tenpai with the highest number of live winning draws.'],
+        ['Puzzle 2 · 1-Shanten Efficiency (With Visible Discards)', 'Account for visible table discards and compare the top 3 discard candidates by exact Shanten and Ukeire outs.'],
+        ['Puzzle 3 · Hong Kong 3-Faan Target-Route WWYD', 'Balance speed with minimum scoring requirements: cut off-route tiles cleanly along Half Flush or All Triplets paths.'],
+        ['Puzzles 4–5 · Real-Engine Scoring (Hong Kong + MCR / Sichuan)', 'Verify minimum-score traps (<3 faan / <8 pts), 10-faan caps, MCR patterns, and Sichuan root multipliers — with automatic 4-set + 1-pair visual grouping.']
+      ],
+      secSample: 'Visual Scoring & Grouping Breakdown',
+      sampleNote: 'Example winning hand (Half Flush + Dragon Pung): every scoring puzzle reveals exact grouped sets and engine-verified fan items.',
+      faqTitle: 'Frequently Asked Questions',
+      faqs: [
+        ['Does everyone get the same 5 puzzles each day?', 'Yes. Each day’s 5-puzzle pack is generated deterministically from the calendar date, so you can compare your Wordle-style Emoji grid with friends or on Reddit and Discord.'],
+        ['Is this a tile-matching Solitaire puzzle?', 'No — these are authentic 4-player Mahjong strategy puzzles (What Would You Discard tile efficiency and hand scoring), backed by our real Shanten/Ukeire and scoring engines.'],
+        ['Can I keep practising after finishing today’s 5?', 'Yes! Switch to unlimited Practice Mode anytime for fresh random 5-puzzle packs, and earn daily Vault stars toward free table themes.']
+      ]
+    }
+  }[lang];
+
+  const sampleHand = Examples.hk['9']; // Half Flush + Dragon example
+  const bodyHtml = `
+    ${breadcrumbHtml(lang, rootRel, c.crumb)}
+    <section class="sp-hero">
+      <div class="eyebrow">DAILY 5 MAHJONG PUZZLES · WWYD &amp; SCORING TRAINER</div>
+      <h1>${esc(c.h1)}</h1>
+      <p class="sp-lead">${esc(c.lead)}</p>
+      <div class="sp-cta-row">
+        <a class="btn" href="${appHref(lang, 'daily', rootRel)}">${esc(c.ctaStart)}</a>
+        <a class="btn alt" href="${appHref(lang, 'daily/practice', rootRel)}">${esc(c.ctaPractice)}</a>
+        <a class="btn alt" href="${appHref(lang, 'play', rootRel)}">${esc(ui.ctaPlay)}</a>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.secFormat)}</h2>
+      <div class="sp-grid">
+        ${c.items.map(([h3, p]) => `<article class="sp-card"><h3>${esc(h3)}</h3><p>${esc(p)}</p></article>`).join('')}
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.secSample)}</h2>
+      <article class="sp-fan-card">
+        <p class="sp-fan-desc">${esc(c.sampleNote)}</p>
+        ${renderHand(sampleHand, lang, rootRel)}
+      </article>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.faqTitle)}</h2>
+      <div class="seo-faq">
+        ${c.faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+      </div>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd('daily-mahjong-puzzle', lang, c.crumb),
+      {
+        '@type': 'WebApplication',
+        name: c.crumb,
+        url: absUrl('daily-mahjong-puzzle', lang),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (Web Browser)',
+        inLanguage: ui.htmlLang,
+        image: `${ORIGIN}/assets/og-cover.png`,
+        description: c.desc,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: c.faqs.map(([q, a]) => ({
+          '@type': 'Question',
+          name: q,
+          acceptedAnswer: { '@type': 'Answer', text: a }
+        }))
+      }
+    ]
+  };
+
+  return wrapPage({ slug: 'daily-mahjong-puzzle', lang, title: c.title, desc: c.desc, keywords: c.keywords, jsonLd, bodyHtml });
+}
+
 const BUILDERS = {
   guide: buildGuidePage,
+  'daily-mahjong-puzzle': buildDailyPuzzlePage,
   'hong-kong-mahjong': buildHKPage,
   'mcr-mahjong-81-fans': buildMCRPage,
   'sichuan-mahjong': buildSichuanPage,

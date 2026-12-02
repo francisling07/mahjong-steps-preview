@@ -8,12 +8,12 @@ const assert = require('node:assert/strict');
 const ROOT = path.resolve(__dirname, '..');
 const ORIGIN = 'https://mahjongsteps.com';
 
-// 1. Parse sitemap.xml and validate 24 indexable URLs
+// 1. Parse sitemap.xml and validate 27 indexable URLs
 const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-assert.equal(locs.length, 24, `sitemap.xml must list exactly 24 URLs (found ${locs.length})`);
+assert.equal(locs.length, 27, `sitemap.xml must list exactly 27 URLs (found ${locs.length})`);
 const locSet = new Set(locs);
-assert.equal(locSet.size, 24, 'All sitemap URLs must be unique');
+assert.equal(locSet.size, 27, 'All sitemap URLs must be unique');
 
 function urlToFile(url) {
   assert.ok(url.startsWith(ORIGIN + '/'), `Sitemap URL must start with ${ORIGIN}/: ${url}`);
@@ -104,7 +104,7 @@ for (const url of locs) {
     querySelectorAll() { return []; },
     scrollIntoView() {}
   });
-  const nodes = { app: mk('app'), lang: mk('lang'), homeBtn: mk('homeBtn'), guideBtn: mk('guideBtn'), vaultBtn: mk('vaultBtn'), learnBtn: mk('learnBtn'), foot: mk('foot') };
+  const nodes = { app: mk('app'), lang: mk('lang'), homeBtn: mk('homeBtn'), guideBtn: mk('guideBtn'), dailyBtn: mk('dailyBtn'), vaultBtn: mk('vaultBtn'), learnBtn: mk('learnBtn'), foot: mk('foot') };
   const ctx = vm.createContext({
     window: null,
     document: {
@@ -135,4 +135,4 @@ for (const url of locs) {
   assert.equal(ctx.MahjongVault.getSnapshot().tickets, 2, '#coach/hk must award the +1 guide bonus ticket');
 }
 
-console.log(`PASS SEO multi-page matrix: 24 URLs, 4-way hreflang, ${checkedAssets} assets & ${checkedLinks} internal links verified, zero English leaks, ?lang=en#coach/hk handoff OK`);
+console.log(`PASS SEO multi-page matrix: ${locs.length} URLs, 4-way hreflang, ${checkedAssets} assets & ${checkedLinks} internal links verified, zero English leaks, ?lang=en#coach/hk handoff OK`);

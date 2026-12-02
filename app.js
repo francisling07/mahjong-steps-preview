@@ -4,6 +4,7 @@ const copy = {
   zh: {
     home: '首页',
     guideNav: '5 分钟入门',
+    dailyNav: '每日 5 题',
     vaultNav: '盲盒与收藏',
     learn: '选择玩法',
     foot: '一个为学习而生的麻将练习场',
@@ -11,6 +12,7 @@ const copy = {
     title: '从第一张牌开始，<br>慢慢学会麻将。',
     desc: '不必一次记住所有规则。认识牌、动手练习、理解每一步，带着自信走上真正的牌桌。',
     quickGuide: '5 分钟快速入门',
+    dailyBtn: '每日 5 题快练',
     start: '系统课程（40 课）',
     practice: '我会一点，想练习',
     playground: '牌桌操练场',
@@ -71,6 +73,7 @@ const copy = {
   tw: {
     home: '首頁',
     guideNav: '5 分鐘入門',
+    dailyNav: '每日 5 題',
     vaultNav: '盲盒與收藏',
     learn: '選擇玩法',
     foot: '一個為學習而生的麻雀練習場',
@@ -78,6 +81,7 @@ const copy = {
     title: '從第一張牌開始，<br>慢慢學會麻雀。',
     desc: '不必一次記住所有規則。認識牌、動手練習、理解每一步，帶著自信走上真正的牌桌。',
     quickGuide: '5 分鐘快速入門',
+    dailyBtn: '每日 5 題快練',
     start: '系統課程（40 課）',
     practice: '我會一點，想練習',
     playground: '牌桌操練場',
@@ -138,17 +142,19 @@ const copy = {
   en: {
     home: 'Home',
     guideNav: '5-Min Guide',
+    dailyNav: 'Daily 5',
     vaultNav: 'Vault & Box',
     learn: 'Explore styles',
-    foot: 'A little practice for the real table',
-    eyebrow: 'A LITTLE PRACTICE, A LOT OF JOY',
+    foot: 'Authentic 4-player Mahjong practice (Not Solitaire)',
+    eyebrow: 'AUTHENTIC 4-PLAYER MAHJONG (NOT SOLITAIRE)',
     title: 'Every great game<br>starts with one tile.',
-    desc: 'You don’t need to learn everything at once. Get to know the tiles, practise at your own pace, and feel ready for a real table.',
+    desc: 'Authentic 4-player Hong Kong, Chinese Official (MCR), Sichuan & American Mahjong — not tile-matching Solitaire. Learn in 5 minutes and practise free in your browser.',
     quickGuide: 'Learn in 5 minutes',
+    dailyBtn: 'Daily 5 Puzzles',
     start: 'Full course (40 lessons)',
     practice: 'I know a little',
     playground: 'Table playground',
-    note: 'No sign-up · Start in 5 minutes · Three languages',
+    note: 'Not Solitaire · 4-Player Table · Free & SFW · Local Fair Shuffle',
     float: '✦ A little progress every day',
     choose: 'Find your way to play',
     chooseDesc: 'Every table has its own rules. Start with the style that interests you.',
@@ -253,8 +259,9 @@ const seoMeta = {
     homeTitle: '免费在线麻将网页版 - 免下载即开即玩 | 雀步 Mahjong Steps',
     homeDesc: '免费在线麻将网页版，免下载、免注册即开即玩！雀步 Mahjong Steps 提供香港麻将、中国国标麻将（MCR）、四川血战到底与美式麻将四套牌桌实战与零基础互动课程，含 125 组番种牌型图解与实时听牌提示，支持简体中文、繁體中文与 English。',
     routes: {
-      fullplay: { title: '在线麻将牌桌操练场（免费免下载）', desc: '免下载在线体验香港麻将、中国国标 MCR、四川血战到底与美式麻将实战牌桌，支持实时听牌预览与自动出牌节奏。' },
+      fullplay: { title: '在线麻将牌桌操练场（免费免下载）', desc: '免下载在线体验香港麻将、中国国标 MCR、四川血战到底与美式麻将实战牌桌，支持实时听牌预览、本地确定性公平洗牌与同牌序 Seed 挑战分享。' },
       guide: { title: '5 分钟学会麻将图文互动指南（零基础速成）', desc: '一页图文 5 分钟看懂认牌、4 组 1 对胡牌公式、摸打流程、吃碰杠胡与四套规则要点，点击直达 AI 教练陪打第一局。' },
+      daily: { title: '每日 5 题：麻将何切牌效与实战算番快练', desc: '全球同日同一批 5 道麻将快练题（3 题何切牌效 + 2 题香港/国标/四川算番），2 分钟热身牌感并生成 Emoji 战绩卡片一键分享。' },
       vault: { title: '雀步藏宝阁：免费桌布盲盒与 SSR 番种闪卡收藏', desc: '打牌胡出稀有番种点亮 R/SR/SSR 闪卡图鉴，免费攒星火拆牌桌桌布与牌背盲盒，解锁 8 款个性牌桌皮肤。' },
       course: { title: '香港麻将零基础课程与 30 组番种速查', desc: '40 课香港麻将零基础互动课程、12 局教学对局与 30 组真实牌型番种积分速查。' },
       mcr: { title: '中国国标麻将 MCR 课程与 81 番种图解', desc: '系统学习中国国标麻将 MCR 8 番起和规则，查阅全部 81 番种的完整真实牌型示例。' },
@@ -280,8 +287,9 @@ const seoMeta = {
     homeTitle: '免費線上麻雀網頁版 - 免下載即開即玩 | 雀步 Mahjong Steps',
     homeDesc: '免費線上麻雀網頁版，免下載、免註冊即開即玩！雀步 Mahjong Steps 提供香港麻雀、中國國標麻將（MCR）、四川血戰到底與美式麻將四套牌桌實戰與零基礎互動課程，含 125 組番種牌型圖解與即時聽牌提示。',
     routes: {
-      fullplay: { title: '線上麻雀牌桌操練場（免費免下載）', desc: '免下載線上體驗香港麻雀、中國國標 MCR、四川血戰到底與美式麻將實戰牌桌，支援即時聽牌預覽。' },
+      fullplay: { title: '線上麻雀牌桌操練場（免費免下載）', desc: '免下載線上體驗香港麻雀、中國國標 MCR、四川血戰到底與美式麻將實戰牌桌，支援即時聽牌預覽、本地確定性公平洗牌與同牌序 Seed 挑戰分享。' },
       guide: { title: '5 分鐘學會麻雀圖文互動指南（零基礎速成）', desc: '一頁圖文 5 分鐘看懂認牌、4 組 1 對胡牌公式、摸打流程、吃碰槓胡與四套規則要點，直達 AI 教練陪打第一局。' },
+      daily: { title: '每日 5 題：麻雀何切牌效與實戰算番快練', desc: '全球同日同一批 5 道麻雀快練題（3 題何切牌效 + 2 題香港/國標/四川算番），2 分鐘熱身牌感並生成 Emoji 戰績卡片一鍵分享。' },
       vault: { title: '雀步藏寶閣：免費桌布盲盒與 SSR 番種閃卡收藏', desc: '打牌胡出稀有番種點亮 R/SR/SSR 閃卡圖鑑，免費攢星火拆牌桌桌布與牌背盲盒，解鎖 8 款個性牌桌皮膚。' },
       course: { title: '香港麻雀零基礎課程與 30 組番種速查', desc: '40 課香港麻雀零基礎互動課程、12 局教學對局與 30 組真實牌型番種積分速查。' },
       mcr: { title: '中國國標麻將 MCR 課程與 81 番種圖解', desc: '系統學習中國國標麻將 MCR 8 番起和規則，查閱全部 81 番種的完整真實牌型示例。' },
@@ -304,11 +312,12 @@ const seoMeta = {
   },
   en: {
     brand: 'Mahjong Steps',
-    homeTitle: 'Free Online Mahjong Web Game & Interactive Course | Mahjong Steps',
-    homeDesc: 'Play free online Mahjong directly in your browser with no download or sign-up. Learn and practise Hong Kong, Chinese Official (MCR), Sichuan Blood Battle, and American Mahjong with 125 visual pattern examples and live tenpai hints.',
+    homeTitle: 'Free 4-Player Authentic Mahjong Online (Not Solitaire) | Mahjong Steps',
+    homeDesc: 'Play authentic 4-player Mahjong free in your browser — NOT tile-matching Solitaire. Practise Hong Kong, Chinese Official (MCR 81 fans), Sichuan Blood Battle, and American Mah Jongg with an AI Target-Route coach, 100% local fair shuffle with shareable Deal Seeds, and Daily 5 WWYD & Scoring puzzles.',
     routes: {
-      fullplay: { title: 'Free Online Mahjong Table Playground', desc: 'Play full Hong Kong, Chinese Official (MCR), Sichuan Blood Battle, and American Mahjong tables directly in your browser with live wait hints.' },
-      guide: { title: 'Learn Mahjong in 5 Minutes — Interactive Visual Guide', desc: 'A visual, friend-style guide to Mahjong tiles, winning hands, turn flow, and Chow/Pung/Kong calls — then play your first hand with an AI coach.' },
+      fullplay: { title: 'Free 4-Player Online Mahjong Table (Not Solitaire)', desc: 'Play authentic 4-player Hong Kong, Chinese Official (MCR), Sichuan Blood Battle, and American Mah Jongg free in your browser with local deterministic shuffle and shareable Deal Seed links.' },
+      guide: { title: 'Learn Mahjong in 5 Minutes — Interactive Visual Guide', desc: 'A visual, friend-style guide to 4-player Mahjong tiles, winning hands, turn flow, and Chow/Pung/Kong calls — then play your first hand with an AI coach.' },
+      daily: { title: 'Daily 5 Mahjong Puzzles: WWYD Discard & Scoring Trainer', desc: 'Solve 5 deterministic daily Mahjong puzzles (3 WWYD tile-efficiency + 2 real-engine scoring hands) in 2 minutes and share your Wordle-style result card.' },
       vault: { title: 'Mahjong Vault: Free Theme Blind Box & SSR Pattern Cards', desc: 'Unlock holographic R/SR/SSR winning-hand flashcards at the table and open free blind boxes for 8 custom table felt and tile-back themes.' },
       course: { title: 'Hong Kong Mahjong Course & 30 Faan Examples', desc: '40 interactive Hong Kong Mahjong lessons, 12 guided rounds, and a visual faan and points reference.' },
       mcr: { title: 'Chinese Official (MCR) Course & All 81 Scoring Patterns', desc: 'Learn the 8-point minimum and explore visual hand examples for all 81 Chinese Official (MCR) scoring patterns.' },
@@ -319,14 +328,14 @@ const seoMeta = {
       rule: { title: 'Mahjong Rules Overview', desc: 'Compare Hong Kong, Chinese Official (MCR), Sichuan Blood Battle, and American Mahjong rules.' },
       lesson: { title: 'Interactive Mahjong Practice', desc: 'Build tile recognition, hand shapes, and discard instincts step by step.' }
     },
-    overviewEyebrow: 'FREE ONLINE MAHJONG · PLAY & LEARN',
-    overviewTitle: 'Free online Mahjong in your browser — no download, four complete rulesets',
-    overviewBody: 'Mahjong Steps is a zero-install web practice table and interactive learning studio. Play and learn Hong Kong Mahjong, Chinese Official (MCR, all 81 scoring patterns), Sichuan Blood Battle, and American Mahjong on desktop or mobile, complete with 125 visual scoring-hand examples and live wait previews.',
+    overviewEyebrow: 'AUTHENTIC 4-PLAYER MAHJONG (NOT SOLITAIRE) · SFW & FREE',
+    overviewTitle: 'Authentic 4-player Mahjong in your browser — Not Solitaire, zero download',
+    overviewBody: 'Mahjong Steps is a clean, SFW, zero-install 4-player Mahjong practice table and learning studio (not tile-matching Solitaire). Play Hong Kong Mahjong, Chinese Official (MCR, all 81 scoring patterns), Sichuan Blood Battle, and American Mah Jongg with a 100% local deterministic shuffle (reproducible Deal Seed links), Daily 5 WWYD & Scoring puzzles, 125 visual scoring-hand examples, and live AI Target-Route coaching.',
     faqs: [
-      ['Is Mahjong Steps free to play with no download?', 'Yes — completely free with no app install or account required. Open it in any desktop or mobile browser to play immediately.'],
-      ['Which Mahjong rulesets are included?', 'Four full rulesets are built in: Hong Kong Mahjong, Chinese Official (MCR), Sichuan Blood Battle, and American Mahjong, each with visual scoring examples.'],
-      ['Can a complete beginner learn here?', 'Yes! Read the 5-Minute Visual Guide, then launch your first live hand with our AI Target-Route coach in slow pace and collect free table themes & SSR pattern cards.'],
-      ['Does it work smoothly on mobile phones?', 'Yes. The mobile table uses a two-row full-hand view, tap-twice-to-discard controls, and a complete discard pool layout.']
+      ['Is this Mahjong Solitaire (tile-matching)?', 'No — Mahjong Steps is authentic 4-player table Mahjong (Hong Kong, Chinese Official MCR, Sichuan Blood Battle, and American Mah Jongg), not tile-matching Solitaire.'],
+      ['Is the tile shuffle fair and unrigged?', 'Yes. Every deal is shuffled 100% locally in your browser using deterministic xorshift32 + Fisher-Yates with a visible Deal Seed you can copy and share to challenge friends on the exact same wall.'],
+      ['Is Mahjong Steps free to play with no download or sign-up?', 'Yes — 100% free, clean & SFW with zero app install, registration, or paywalls on desktop and mobile browsers.'],
+      ['Can a complete beginner learn here?', 'Yes! Start with the 5-Minute Visual Guide, sharpen instincts with the Daily 5 WWYD & Scoring puzzles, or launch your first live hand with our AI Target-Route coach in slow pace.']
     ]
   }
 };
@@ -357,7 +366,8 @@ function renderSeoOverview() {
   const dirItems = lang === 'en'
     ? [
         ['guide/', 'Learn Mahjong in 5 Minutes'],
-        ['play/', 'Free Online Mahjong Table'],
+        ['play/', 'Free 4-Player Online Mahjong Table'],
+        ['daily-mahjong-puzzle/', 'Daily 5 WWYD & Scoring Puzzles'],
         ['hong-kong-mahjong/', 'Hong Kong Mahjong Scoring Chart'],
         ['mcr-mahjong-81-fans/', 'Chinese Official MCR 81 Patterns'],
         ['sichuan-mahjong/', 'Sichuan Blood Battle Rules'],
@@ -368,6 +378,7 @@ function renderSeoOverview() {
       ? [
           ['guide/', '5 分鐘學會麻雀入門指南'],
           ['play/', '免費線上麻雀網頁版牌桌'],
+          ['daily-mahjong-puzzle/', '每日 5 題：何切牌效與算番快練'],
           ['hong-kong-mahjong/', '香港麻雀規則與 30 組番數表'],
           ['mcr-mahjong-81-fans/', '中國國標麻將 MCR 81 番圖解'],
           ['sichuan-mahjong/', '四川麻將血戰到底規則與算番'],
@@ -377,6 +388,7 @@ function renderSeoOverview() {
       : [
           ['guide/', '5 分钟学会麻将入门指南'],
           ['play/', '免费在线麻将网页版牌桌'],
+          ['daily-mahjong-puzzle/', '每日 5 题：何切牌效与算番快练'],
           ['hong-kong-mahjong/', '香港麻将规则与 30 组番数表'],
           ['mcr-mahjong-81-fans/', '中国国标麻将 MCR 81 番图解'],
           ['sichuan-mahjong/', '四川麻将血战到底规则与算番'],
@@ -393,9 +405,9 @@ function renderSeoOverview() {
       <div class="seo-links-grid">${dirItems.map(([slug, txt]) => `<a href="${prefix}${slug}">${txt}</a>`).join('')}</div>
       <div class="seo-links-langs">
         <span>${langLabel}</span>
-        <a href="./" hreflang="zh-Hans">简体中文</a>
-        <a href="tw/" hreflang="zh-Hant">繁體中文</a>
-        <a href="en/" hreflang="en">English</a>
+        <a href="./?lang=zh" hreflang="zh-Hans" data-switch-lang="zh"${lang === 'zh' ? ' aria-current="true"' : ''}>简体中文</a>
+        <a href="tw/" hreflang="zh-Hant" data-switch-lang="tw"${lang === 'tw' ? ' aria-current="true"' : ''}>繁體中文</a>
+        <a href="en/" hreflang="en" data-switch-lang="en"${lang === 'en' ? ' aria-current="true"' : ''}>English</a>
       </div>
     </nav>
   </section>`;
@@ -440,13 +452,24 @@ function buttonTile(id, index) {
 function routeHash() {
   if (page === 'home') return '#home';
   if (page === 'guide') return '#guide';
+  if (page === 'daily') {
+    if (window.MahjongDailyUI && typeof MahjongDailyUI.getRouteHash === 'function') {
+      return MahjongDailyUI.getRouteHash();
+    }
+    return '#daily';
+  }
   if (page === 'vault') return '#vault';
   if (page === 'rule') return `#rule/${rule}`;
   if (page === 'course') return '#course';
   if (page === 'bridge') return `#bridge/${bridgeTrack}`;
   if (page === 'american') return '#american';
   if (page === 'mcr') return '#mcr';
-  if (page === 'fullplay') return '#play';
+  if (page === 'fullplay') {
+    if (window.MahjongFullPlayUI && typeof MahjongFullPlayUI.getShareHash === 'function') {
+      return MahjongFullPlayUI.getShareHash();
+    }
+    return '#play';
+  }
   if (page === 'playground') return '#short';
   if (page === 'gallery') return '#gallery';
   if (page === 'lesson') return `#lesson/${mode}`;
@@ -464,7 +487,10 @@ function syncHash() {
 }
 
 function applyHash(rawHash, shouldRender) {
-  const clean = String(rawHash || '').replace(/^#\/?/, '').trim();
+  const fullClean = String(rawHash || '').replace(/^#\/?/, '').trim();
+  const qIdx = fullClean.indexOf('?');
+  const clean = qIdx >= 0 ? fullClean.slice(0, qIdx) : fullClean;
+  const hashQuery = qIdx >= 0 ? fullClean.slice(qIdx + 1) : '';
   if (!clean || clean === 'home') {
     page = 'home';
     feedback = null;
@@ -472,6 +498,10 @@ function applyHash(rawHash, shouldRender) {
     const sub = clean.split('/')[1];
     page = 'guide';
     MahjongQuickGuideUI.enter(['hk', 'sc', 'mcr', 'am'].includes(sub) ? sub : undefined);
+  } else if ((clean === 'daily' || clean.startsWith('daily/')) && window.MahjongDailyUI) {
+    const sub = clean.split('/')[1];
+    page = 'daily';
+    MahjongDailyUI.enter(sub || undefined);
   } else if ((clean === 'vault' || clean.startsWith('vault/')) && window.MahjongVaultUI) {
     const sub = clean.split('/')[1];
     page = 'vault';
@@ -492,9 +522,21 @@ function applyHash(rawHash, shouldRender) {
     page = 'gallery';
   } else if (clean === 'play' || clean.startsWith('play/')) {
     const subMode = clean.split('/')[1];
+    const validMode = ['hk', 'sc', 'am', 'mcr'].includes(subMode) ? subMode : undefined;
     page = 'fullplay';
     if (window.MahjongFullPlayUI) {
-      MahjongFullPlayUI.enter(['hk', 'sc', 'am', 'mcr'].includes(subMode) ? subMode : undefined);
+      const seedMatch = hashQuery.match(/(?:^|&)seed=(\d+)(?:&|$)/i);
+      const parsedSeed = seedMatch ? Number(seedMatch[1]) : null;
+      if (validMode && Number.isInteger(parsedSeed) && parsedSeed >= 0 && parsedSeed <= 4294967295 && typeof MahjongFullPlayUI.enterSeed === 'function') {
+        const seedOpts = {
+          hkSevenPairs: /(?:^|&)7p=1(?:&|$)/i.test(hashQuery),
+          scExchange: /(?:^|&)ex=1(?:&|$)/i.test(hashQuery),
+          amSecondCharleston: /(?:^|&)c2=1(?:&|$)/i.test(hashQuery)
+        };
+        MahjongFullPlayUI.enterSeed(validMode, parsedSeed, seedOpts);
+      } else {
+        MahjongFullPlayUI.enter(validMode);
+      }
     }
   } else if (clean === 'coach' || clean.startsWith('coach/')) {
     const subMode = clean.split('/')[1];
@@ -553,6 +595,7 @@ function applyHash(rawHash, shouldRender) {
 
 function syncLangToModules() {
   if (window.MahjongQuickGuideUI) MahjongQuickGuideUI.setLang(lang);
+  if (window.MahjongDailyUI) MahjongDailyUI.setLang(lang);
   if (window.MahjongVaultUI) MahjongVaultUI.setLang(lang);
   if (window.MahjongCourseUI) MahjongCourseUI.setLang(lang);
   if (window.MahjongBridgeUI) MahjongBridgeUI.setLang(lang);
@@ -577,6 +620,8 @@ function init(fromHash) {
   document.querySelector('#homeBtn').textContent = t().home;
   const guideNavEl = document.querySelector('#guideBtn');
   if (guideNavEl) guideNavEl.textContent = t().guideNav;
+  const dailyNavEl = document.querySelector('#dailyBtn');
+  if (dailyNavEl) dailyNavEl.textContent = t().dailyNav;
   updateVaultNavBadge();
   document.querySelector('#learnBtn').textContent = t().learn;
   document.querySelector('#foot').textContent = t().foot;
@@ -616,6 +661,7 @@ function renderHome() {
       <div class="actions">
         <button class="btn" data-guide-enter>${c.quickGuide} →</button>
         <button class="btn alt" data-play-enter>${c.playground} →</button>
+        <button class="btn alt" data-daily-enter>${c.dailyBtn} →</button>
         <button class="btn alt" data-mode="begin">${c.start}</button>
       </div>
       <div class="caption">${c.note}</div>
@@ -763,8 +809,10 @@ function render() {
   }
   app.innerHTML = page === 'guide' && window.MahjongQuickGuideUI
     ? MahjongQuickGuideUI.html()
-    : page === 'vault' && window.MahjongVaultUI
-      ? MahjongVaultUI.html()
+    : page === 'daily' && window.MahjongDailyUI
+      ? MahjongDailyUI.html()
+      : page === 'vault' && window.MahjongVaultUI
+        ? MahjongVaultUI.html()
       : page === 'course'
         ? MahjongCourseUI.html()
     : page === 'bridge'
@@ -803,6 +851,18 @@ app.addEventListener('click', e => {
     const targetId = jumpLink.dataset.guideJump;
     const targetEl = targetId && typeof document.getElementById === 'function' ? document.getElementById(targetId) : null;
     if (targetEl && typeof targetEl.scrollIntoView === 'function') targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+
+  const switchLangLink = e.target && typeof e.target.closest === 'function' ? e.target.closest('a[data-switch-lang]') : null;
+  if (switchLangLink && switchLangLink.dataset && switchLangLink.dataset.switchLang && copy[switchLangLink.dataset.switchLang]) {
+    if (typeof e.preventDefault === 'function') e.preventDefault();
+    lang = switchLangLink.dataset.switchLang;
+    if (langEl) langEl.value = lang;
+    lsSet('mj-language', lang);
+    feedback = null;
+    selectedTile = null;
+    init(false);
     return;
   }
 
@@ -868,6 +928,38 @@ app.addEventListener('click', e => {
       }
     }
     if (r === 'local') render();
+    return;
+  }
+
+  if (el.dataset.dailyEnter !== undefined && window.MahjongDailyUI) {
+    page = 'daily';
+    MahjongDailyUI.enter(el.dataset.dailyEnter || undefined);
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  if (page === 'daily' && window.MahjongDailyUI && Object.keys(el.dataset).some(k => k.startsWith('daily'))) {
+    const r = MahjongDailyUI.dispatch(el);
+    if (r === 'back') { home(); return; }
+    if (r === 'play' && window.MahjongFullPlayUI) {
+      page = 'fullplay';
+      MahjongFullPlayUI.enter();
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (r === 'vault' && window.MahjongVaultUI) {
+      page = 'vault';
+      MahjongVaultUI.enter('box');
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (r === 'view' || r === 'local') {
+      render();
+      if (r === 'view') window.scrollTo(0, 0);
+    }
     return;
   }
 
@@ -1140,6 +1232,16 @@ if (guideBtnEl) {
     window.scrollTo(0, 0);
   });
 }
+const dailyBtnEl = document.querySelector('#dailyBtn');
+if (dailyBtnEl) {
+  dailyBtnEl.addEventListener('click', () => {
+    if (!window.MahjongDailyUI) return home();
+    page = 'daily';
+    MahjongDailyUI.enter();
+    render();
+    window.scrollTo(0, 0);
+  });
+}
 const vaultBtnEl = document.querySelector('#vaultBtn');
 if (vaultBtnEl) {
   vaultBtnEl.addEventListener('click', () => {
@@ -1166,6 +1268,11 @@ if (brandEl) {
 if (window.MahjongFullPlayUI && typeof MahjongFullPlayUI.setOnUpdate === 'function') {
   MahjongFullPlayUI.setOnUpdate(() => {
     if (page === 'fullplay') render();
+  });
+}
+if (window.MahjongDailyUI && typeof MahjongDailyUI.setOnUpdate === 'function') {
+  MahjongDailyUI.setOnUpdate(() => {
+    if (page === 'daily') render();
   });
 }
 

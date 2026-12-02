@@ -205,6 +205,7 @@
       wins: 0,
       guideBonusClaimed: false,
       lastDailyDate: '',
+      lastDailyPuzzleDate: '',
       equippedTheme: 'emerald',
       ownedThemes: ['emerald'],
       cards: Object.create(null) // { [cardId]: { count, firstAt } }
@@ -232,6 +233,7 @@
     if (Number.isInteger(raw.wins) && raw.wins >= 0) d.wins = raw.wins;
     d.guideBonusClaimed = !!raw.guideBonusClaimed;
     if (typeof raw.lastDailyDate === 'string') d.lastDailyDate = raw.lastDailyDate;
+    if (typeof raw.lastDailyPuzzleDate === 'string') d.lastDailyPuzzleDate = raw.lastDailyPuzzleDate;
     const owned = new Set(['emerald']);
     if (Array.isArray(raw.ownedThemes)) {
       for (const id of raw.ownedThemes) if (THEME_MAP[id]) owned.add(id);
@@ -391,6 +393,31 @@
     return { claimed: true, tickets: d.tickets };
   }
 
+  function recordDailyComplete(dateKey, score, total) {
+    const key = String(dateKey || todayKey()).trim();
+    const d = load();
+    if (!key || d.lastDailyPuzzleDate === key) {
+      return {
+        awarded: false,
+        starsEarned: 0,
+        ticketsEarned: 0,
+        ticketsTotal: d.tickets,
+        starsCurrent: d.stars
+      };
+    }
+    d.lastDailyPuzzleDate = key;
+    const starsEarned = 40 + (Number(score) >= Math.min(4, Number(total) || 5) ? 20 : 0);
+    const ticketsEarned = addStarsAndConvert(d, starsEarned);
+    save(d);
+    return {
+      awarded: true,
+      starsEarned,
+      ticketsEarned,
+      ticketsTotal: d.tickets,
+      starsCurrent: d.stars
+    };
+  }
+
   // Open 1 free Table-Theme Blind Box (deterministic RNG hookable for testing).
   function openBlindBox(rngFn) {
     const d = load();
@@ -487,6 +514,7 @@
     getSnapshot,
     getEquippedTheme: () => load().equippedTheme,
     recordRoundEnd,
+    recordDailyComplete,
     claimGuideBonus,
     openBlindBox,
     equipTheme,
