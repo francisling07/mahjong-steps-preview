@@ -78,19 +78,81 @@ for (const url of locs) {
     assert.equal((html.match(/class="sp-tile-fig"/g) || []).length, 43, `${relPath}: must render all 43 Mahjong tiles`);
   }
 
-  // Strict zero-Chinese leak audit on all /en/ pages (excluding explicit language switcher buttons)
+  // Unified language dropdown on all 27 pages
+  assert.ok(/<label class="language">[\s\S]*?<select\b/.test(html), `${relPath}: must render unified <label class="language"><select> dropdown`);
+
+  // Localized SPA homepages (/tw/ and /en/) must embed full interactive SPA shell & board
+  if (url === `${ORIGIN}/tw/` || url === `${ORIGIN}/en/`) {
+    const expLang = url.endsWith('/en/') ? 'en' : 'tw';
+    assert.ok(html.includes(`data-prerendered="${expLang}"`), `${relPath}: localized SPA home must prerender for ${expLang}`);
+    assert.ok(html.includes('class="mahjong-board"'), `${relPath}: localized SPA home must include .mahjong-board`);
+    assert.ok(html.includes('<script src="../app.js" defer></script>'), `${relPath}: localized SPA home must load ../app.js`);
+  }
+
+  // Strict zero-Chinese leak audit on all /en/ pages (excluding explicit language switcher options)
   if (url.startsWith(`${ORIGIN}/en/`)) {
     assert.ok(html.includes('<html lang="en">'), `${relPath}: must declare lang="en"`);
     const cleaned = html
-      .replace(/<div class="sp-lang"[\s\S]*?<\/div>/g, ' ')
+      .replace(/<label class="language"[\s\S]*?<\/label>/g, ' ')
       .replace(/<div class="seo-links-langs"[\s\S]*?<\/div>/g, ' ')
+      .replace(/<script[\s\S]*?<\/script>/g, ' ')
       .replace(/<[^>]+>/g, ' ');
     const leak = cleaned.match(/[\u4e00-\u9fff].{0,15}/);
     assert.ok(!leak, `${relPath}: English SEO page leaked Chinese text: ${leak ? leak[0] : ''}`);
   }
 }
 
-// 3. Verify app.js ?lang=en#coach/hk deep-link handoff from static SEO pages
+// 3. Verify localized SPA homepages (/en/ and /tw/) boot cleanly with ../assets/ and full interactivity
+for (const subLang of ['en', 'tw']) {
+  const subHtml = fs.readFileSync(path.join(ROOT, subLang, 'index.html'), 'utf8');
+  const store = new Map();
+  let appHtml = '';
+  const mk = id => ({
+    id, value: subLang, textContent: '', innerHTML: '', dataset: id === 'app' ? { prerendered: subLang } : {},
+    children: id === 'app' ? [{}] : [],
+    get innerHTML() { return id === 'app' ? appHtml : ''; },
+    set innerHTML(v) { if (id === 'app') appHtml = v; },
+    addEventListener() {},
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
+    scrollIntoView() {}
+  });
+  const nodes = { app: mk('app'), lang: mk('lang'), homeBtn: mk('homeBtn'), guideBtn: mk('guideBtn'), dailyBtn: mk('dailyBtn'), vaultBtn: mk('vaultBtn'), learnBtn: mk('learnBtn'), foot: mk('foot') };
+  const ctx = vm.createContext({
+    window: null,
+    document: {
+      title: '',
+      documentElement: { lang: subLang === 'en' ? 'en' : 'zh-Hant' },
+      querySelector: sel => sel.startsWith('#') ? nodes[sel.slice(1)] || null : mk('other'),
+      getElementById: () => ({ scrollIntoView() {} })
+    },
+    location: { search: '', hash: '#coach/hk' },
+    localStorage: {
+      getItem: k => store.has(k) ? store.get(k) : null,
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: k => store.delete(k)
+    },
+    console, Math, Date,
+    addEventListener() {},
+    scrollTo() {}
+  });
+  ctx.window = ctx;
+  const inlineCfg = subHtml.match(/<script>(window\.MAHJONG_ASSET_BASE=[^<]+)<\/script>/);
+  assert.ok(inlineCfg, `${subLang}/index.html must inject MAHJONG_ASSET_BASE config`);
+  vm.runInContext(inlineCfg[1], ctx, { filename: `${subLang}/inline-config.js` });
+  for (const [, src] of subHtml.matchAll(/<script src="([^"]+)"/g)) {
+    const filePath = path.resolve(ROOT, subLang, src);
+    vm.runInContext(fs.readFileSync(filePath, 'utf8'), ctx, { filename: src });
+  }
+  assert.equal(ctx.MAHJONG_ASSET_BASE, '../', `${subLang}/index.html must set MAHJONG_ASSET_BASE='../'`);
+  assert.equal(nodes.lang.value, subLang, `${subLang}/index.html must boot in ${subLang}`);
+  assert.ok(ctx.MahjongTileArt.svg('m1').includes('src="../assets/hongkong/'), `${subLang}/index.html tiles must resolve ../assets/hongkong/`);
+  const st = ctx.MahjongFullPlayUI.getState();
+  assert.ok(st && st.mode === 'hk' && st.phase === 'turn', `${subLang}/#coach/hk must start a live HK hand`);
+  assert.ok(appHtml.includes('src="../assets/hongkong/'), `${subLang}/#coach/hk rendered table must use ../assets/hongkong/ tile URLs`);
+}
+
+// 4. Verify root index.html ?lang=en#coach/hk deep-link handoff still works
 {
   const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const store = new Map();

@@ -35,20 +35,23 @@
 <body>
   <div class="shell">
     <header>
-      <a class="brand" href="../" aria-label="雀步 · Mahjong Steps">
+      <a class="brand" href="../?lang=zh" aria-label="雀步 · Mahjong Steps">
         <span class="brandmark">雀</span>
         <span>雀步 <small>MAHJONG STEPS</small></span>
       </a>
       <nav class="sp-nav" aria-label="主导航">
-        <a href="../">首页</a><a href="../guide/">5 分钟入门</a><a href="../play/">在线牌桌</a><a href="../daily-mahjong-puzzle/" aria-current="page">每日 5 题</a><a href="../hong-kong-mahjong/">香港麻将</a><a href="../mcr-mahjong-81-fans/">国标 81 番</a><a href="../sichuan-mahjong/">四川血战</a>
+        <a href="../?lang=zh">首页</a><a href="../guide/">5 分钟入门</a><a href="../play/">在线牌桌</a><a href="../daily-mahjong-puzzle/" aria-current="page">每日 5 题</a><a href="../hong-kong-mahjong/">香港麻将</a><a href="../mcr-mahjong-81-fans/">国标 81 番</a><a href="../sichuan-mahjong/">四川血战</a>
       </nav>
-      <div class="sp-lang" aria-label="Language">
-        <a href="../daily-mahjong-puzzle/" hreflang="zh-Hans" aria-current="true">简</a><a href="../tw/daily-mahjong-puzzle/" hreflang="zh-Hant">繁</a><a href="../en/daily-mahjong-puzzle/" hreflang="en">EN</a>
-      </div>
+      <label class="language">
+        <span class="sr">Language</span>
+        <select aria-label="Language" onchange="if(this.value)location.href=this.value">
+          <option value="../daily-mahjong-puzzle/" selected>简体中文</option><option value="../tw/daily-mahjong-puzzle/">繁體中文</option><option value="../en/daily-mahjong-puzzle/">English</option>
+        </select>
+      </label>
     </header>
     <main>
       
-    <nav class="sp-crumb" aria-label="Breadcrumb"><a href="../">首页</a><span>/</span><span>每日 5 题麻将快练</span></nav>
+    <nav class="sp-crumb" aria-label="Breadcrumb"><a href="../?lang=zh">首页</a><span>/</span><span>每日 5 题麻将快练</span></nav>
     <section class="sp-hero">
       <div class="eyebrow">DAILY 5 MAHJONG PUZZLES · WWYD &amp; SCORING TRAINER</div>
       <h1>每日 5 题麻将快练：何切牌效 &amp; 实战算番训练器</h1>

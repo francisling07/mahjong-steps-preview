@@ -380,4 +380,55 @@ function bootFullApp(extraGlobals) {
     'MCR low-fan notice must show 8-point minimum using 和');
 }
 
-console.log('PASS Phase 3 UI upgrades: auto-pace, tap-twice & keys, Tenpai preview, low-fan notice, pool overview, winner hand, partial DOM patch, zero white-tile flash');
+// 8. Head-bump (截胡) teaching explanation in settlement modal when a closer counterclockwise seat wins on player's wait
+{
+  const app = bootFullApp();
+  app.click({ playEnter: '' });
+  app.click({ fullOption: 'hkSevenPairs' });
+  app.click({ fullStart: '' });
+  const UI = app.ctx.MahjongFullPlayUI;
+  const s = UI.getState();
+
+  // Exact scenario: East (seat 0) waits on m6 for 4-faan Seven Pairs; South (seat 1) discards m6;
+  // West (seat 2, closer counterclockwise to South) wins 3-faan All Triplets and head-bumps East.
+  s.hands[0] = ['m6', 'm9', 'm9', 'p9', 'p9', 's4', 's4', 'z1', 'z1', 'z4', 'z4', 'z7', 'z7'];
+  s.melds[0] = [];
+  s.hands[2] = ['m6', 'm6', 's9', 's9', 's9', 'p4', 'p4'];
+  s.melds[2] = [
+    { type: 'pung', tiles: ['m3', 'm3', 'm3'], from: 1 },
+    { type: 'pung', tiles: ['s2', 's2', 's2'], from: 3 }
+  ];
+  s.phase = 'claim';
+  s.pending = { discarder: 1, tile: 'm6', robKong: false };
+  s.discards[1].push('m6');
+
+  // East passes (cannot outrank West anyway) -> West wins and head-bump note explains why
+  app.click({ fullClaim: 'pass' });
+  assert.equal(UI.getState().phase, 'ended');
+  assert.equal(UI.getState().winners[0].seat, 2);
+
+  const zhHtml = UI.html();
+  assert(zhHtml.includes('fp-headbump-note') && zhHtml.includes('截胡') && zhHtml.includes('4 番') && zhHtml.includes('西家'),
+    'Chinese settlement card must display head-bump teaching note');
+
+  UI.setLang('tw');
+  const twHtml = UI.html();
+  assert(twHtml.includes('fp-headbump-note') && twHtml.includes('截胡') && twHtml.includes('放銃者'),
+    'Traditional Chinese settlement card must display head-bump note');
+
+  UI.setLang('en');
+  const enHtml = UI.html();
+  assert(enHtml.includes('fp-headbump-note') && enHtml.includes('Head-bump rule') && enHtml.includes('4 faan') && enHtml.includes('no double win'),
+    'English settlement card must display head-bump teaching note');
+  assert(!/[\u4e00-\u9fff]/.test(enHtml.replace(/<[^>]+>/g, ' ')), 'English head-bump note must not leak Chinese characters');
+  UI.setLang('zh');
+
+  // Negative test: if North (seat 3) discarded m6, East (seat 0, dist 1) outranks West (seat 2, dist 3).
+  // If East voluntarily passes, settlement must NOT falsely claim East was head-bumped!
+  const endedState = UI.getState();
+  endedState.winners[0].discarder = 3;
+  const passHtml = UI.html();
+  assert(!passHtml.includes('fp-headbump-note'), 'Voluntarily passing when holding seat priority must not show head-bump note');
+}
+
+console.log('PASS Phase 3 UI upgrades: auto-pace, tap-twice & keys, Tenpai preview, low-fan notice, head-bump notice, pool overview, winner hand, partial DOM patch, zero white-tile flash');

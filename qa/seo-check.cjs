@@ -53,9 +53,12 @@ const blockingCss = [...headHtml.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)
 assert.equal(blockingCss.length, 1, `Expected only 1 render-blocking stylesheet (style.css), found ${blockingCss.length}`);
 assert.ok(blockingCss[0].includes('href="style.css"'), 'The single render-blocking stylesheet must be style.css');
 
-// 3c. Verify app.js preserves pre-rendered homepage DOM on first Chinese paint so LCP is not reset
+// 3c. Verify app.js preserves pre-rendered homepage DOM on first paint (zh / tw / en) so LCP is not reset
 const appJs = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
-assert.ok(appJs.includes("app.dataset.prerendered === 'zh'"), 'app.js must skip innerHTML overwrite when pre-rendered homepage matches');
+assert.ok(
+  appJs.includes('app.dataset.prerendered === lang') || appJs.includes("app.dataset.prerendered === 'zh'"),
+  'app.js must skip innerHTML overwrite when pre-rendered homepage matches'
+);
 
 // 4. All <script src="..."> tags use defer AND preserve src-first ordering for VM test regex
 const scriptTags = [...html.matchAll(/<script\b[^>]*>/g)].map(m => m[0]).filter(tag => tag.includes('src='));

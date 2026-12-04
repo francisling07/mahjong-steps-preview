@@ -150,7 +150,9 @@ function relHref(targetSlug, targetLang, rootRel) {
 }
 
 function appHref(lang, hash, rootRel) {
-  return `${rootRel}?lang=${lang}#${hash}`;
+  if (lang === 'en') return `${rootRel}en/#${hash}`;
+  if (lang === 'tw') return `${rootRel}tw/#${hash}`;
+  return `${rootRel}?lang=zh#${hash}`;
 }
 
 const SITE_UI = {
@@ -240,17 +242,19 @@ function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml }) {
   ].join('\n  ');
 
   const navLinks = [
-    `<a href="${relHref('', lang, rootRel)}"${slug === '' ? ' aria-current="page"' : ''}>${esc(ui.homeLabel)}</a>`,
+    `<a href="${langSwitchHref('', lang, rootRel)}"${slug === '' ? ' aria-current="page"' : ''}>${esc(ui.homeLabel)}</a>`,
     ...TOPICS.slice(0, 6).map(tp =>
       `<a href="${relHref(tp.slug, lang, rootRel)}"${slug === tp.slug ? ' aria-current="page"' : ''}>${esc(pick(tp.nav, lang))}</a>`
     )
   ].join('');
 
-  const langSwitch = ['zh', 'tw', 'en'].map(l => {
-    const label = l === 'zh' ? '简' : l === 'tw' ? '繁' : 'EN';
-    const hl = l === 'zh' ? 'zh-Hans' : l === 'tw' ? 'zh-Hant' : 'en';
-    return `<a href="${langSwitchHref(slug, l, rootRel)}" hreflang="${hl}"${l === lang ? ' aria-current="true"' : ''}>${label}</a>`;
-  }).join('');
+  const langOptions = [
+    ['zh', '简体中文'],
+    ['tw', '繁體中文'],
+    ['en', 'English']
+  ].map(([l, label]) =>
+    `<option value="${langSwitchHref(slug, l, rootRel)}"${l === lang ? ' selected' : ''}>${label}</option>`
+  ).join('');
 
   return `<!doctype html>
 <html lang="${ui.htmlLang}">
@@ -286,16 +290,19 @@ function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml }) {
 <body>
   <div class="shell">
     <header>
-      <a class="brand" href="${relHref('', lang, rootRel)}" aria-label="${esc(ui.siteName)}">
+      <a class="brand" href="${langSwitchHref('', lang, rootRel)}" aria-label="${esc(ui.siteName)}">
         <span class="brandmark">${esc(ui.brandMark)}</span>
         <span>${esc(ui.brandMain)} <small>${esc(ui.brandSub)}</small></span>
       </a>
       <nav class="sp-nav" aria-label="${esc(lang === 'en' ? 'Primary navigation' : '主导航')}">
         ${navLinks}
       </nav>
-      <div class="sp-lang" aria-label="Language">
-        ${langSwitch}
-      </div>
+      <label class="language">
+        <span class="sr">Language</span>
+        <select aria-label="Language" onchange="if(this.value)location.href=this.value">
+          ${langOptions}
+        </select>
+      </label>
     </header>
     <main>
       ${bodyHtml}
@@ -331,113 +338,152 @@ function breadcrumbLd(slug, lang, pageName) {
 
 function breadcrumbHtml(lang, rootRel, pageName) {
   const ui = SITE_UI[lang];
-  return `<nav class="sp-crumb" aria-label="Breadcrumb"><a href="${relHref('', lang, rootRel)}">${esc(ui.homeLabel)}</a><span>/</span><span>${esc(pageName)}</span></nav>`;
+  return `<nav class="sp-crumb" aria-label="Breadcrumb"><a href="${langSwitchHref('', lang, rootRel)}">${esc(ui.homeLabel)}</a><span>/</span><span>${esc(pageName)}</span></nav>`;
 }
 
 // === Page Builders ===
 
+function getSpaScriptPaths() {
+  const rootHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const scripts = [];
+  const re = /<script\s+src="([^"]+)"\s+defer><\/script>/g;
+  let m;
+  while ((m = re.exec(rootHtml))) scripts.push(m[1]);
+  return scripts;
+}
+
+function renderHeroBoardHtml(rootRel, boardFooter) {
+  const mkTile = (file, idx) =>
+    `<span class="tile"><img class="tile-art" src="${rootRel}assets/hongkong/${file}" decoding="async" loading="lazy" fetchpriority="low" alt="" draggable="false"><span class="tile-index">${idx}</span></span>`;
+  const scatter = [
+    ['27-bamboos-2.svg', '2'],
+    ['20-circles-4.svg', '4'],
+    ['13-characters-6.svg', '6'],
+    ['07-north-wind.svg', 'N'],
+    ['10-characters-3.svg', '3'],
+    ['24-circles-8.svg', '8']
+  ];
+  const rack = [
+    ['27-bamboos-2.svg', '2'],
+    ['28-bamboos-3.svg', '3'],
+    ['29-bamboos-4.svg', '4'],
+    ['19-circles-3.svg', '3'],
+    ['19-circles-3.svg', '3'],
+    ['19-circles-3.svg', '3'],
+    ['14-characters-7.svg', '7'],
+    ['15-characters-8.svg', '8'],
+    ['16-characters-9.svg', '9'],
+    ['02-green-dragon.svg', 'G'],
+    ['02-green-dragon.svg', 'G'],
+    ['02-green-dragon.svg', 'G'],
+    ['04-east-wind.svg', 'E']
+  ];
+  return `<div class="mahjong-board">
+            <div class="wall wall-top">${'<i></i>'.repeat(13)}</div>
+            <div class="wall wall-left">${'<i></i>'.repeat(11)}</div>
+            <div class="wall wall-right">${'<i></i>'.repeat(11)}</div>
+            <div class="board-center">
+              <span class="board-label">MAHJONG STEPS</span>
+              <div class="board-scatter">
+                ${scatter.map(([f, idx], i) => `<span class="scatter scatter-${i}">${mkTile(f, idx)}</span>`).join('\n                ')}
+              </div>
+            </div>
+            <div class="board-rack">
+              ${rack.map(([f, idx]) => mkTile(f, idx)).join('\n              ')}
+            </div>
+            <span class="board-footer">${esc(boardFooter)}</span>
+          </div>`;
+}
+
 function buildLocalizedHome(lang) {
   const rootRel = '../';
+  const ui = SITE_UI[lang];
   const copy = {
     tw: {
       title: '免費線上麻雀網頁版 - 免下載即開即玩 | 雀步 Mahjong Steps',
-      desc: '免費線上麻雀網頁版，免下載、免註冊即開即玩！提供香港麻雀（三番起胡）、中國國標麻將 MCR（81 番圖解）、四川血戰到底與美式麻將四套牌桌實戰、5 分鐘新手入門指南與 AI 教練陪打。',
+      desc: '免費線上麻雀網頁版，免下載、免註冊即開即玩！雀步 Mahjong Steps 提供香港麻雀、中國國標麻將（MCR）、四川血戰到底與美式麻將四套牌桌實戰與零基礎互動課程，含 125 組番種牌型圖解與即時聽牌提示。',
       keywords: '免費線上麻雀,香港麻雀,香港麻雀計番,國標麻將,四川血戰到底,美式麻將,麻雀教學,雀步',
-      eyebrow: 'FREE ONLINE MAHJONG · PLAY & LEARN',
-      h1: '免費線上麻雀網頁版：5 分鐘學會麻雀，四套玩法即開即玩',
-      lead: '免下載 App、免註冊帳號，打開手機或電腦瀏覽器即可開始。內建 5 分鐘零基礎圖文互動指南、AI 目標路線教練、125 組真實牌面番種速查表，以及免費牌桌皮膚盲盒與 SSR 番種閃卡收藏。',
-      sec1: '四套主流麻雀玩法一站精通',
-      styles: [
-        ['hong-kong-mahjong', '香港麻雀（三番起胡 · 十番封頂）', '包含 30 組番種圖解速查、40 課零基礎互動練習，牌桌支援可選七對子（4 番）與 AI 達標路線建議。', '查看 30 組番數表 →'],
-        ['mcr-mahjong-81-fans', '中國國標麻將 MCR（8 分起和 · 81 番全集）', '完整收錄官方 81 番種真實牌型示例、12 檔分值分類與 8 分起和 AI 策略提示。', '查閱 81 番完整圖解 →'],
-        ['sichuan-mahjong', '四川麻將血戰到底（定缺 · 血戰 · 換三張）', '互動掌握定缺一門、不可吃牌、一家胡牌後其餘繼續血戰到底與帶根槓分規則。', '查看四川血戰規則 →'],
-        ['american-mahjong', '美式麻將（Charleston 換牌 · Joker 規則）', '圖解 Charleston 三張換牌流程、Joker 替代與場上換回機制，附原創教學牌型卡。', '查看美式麻將指南 →']
+      navLabel: '主導覽',
+      nav: { home: '首頁', guide: '5 分鐘入門', daily: '每日 5 題', vault: '盲盒與收藏', learn: '選擇玩法' },
+      eyebrow: 'A LITTLE PRACTICE, A LOT OF JOY',
+      h1Html: '從第一張牌開始，<br>慢慢學會麻雀。',
+      lead: '不必一次記住所有規則。認識牌、動手練習、理解每一步，帶著自信走上真正的牌桌。',
+      btnGuide: '5 分鐘快速入門 →',
+      btnPlay: '牌桌操練場 →',
+      btnDaily: '每日 5 題快練 →',
+      btnCourse: '系統課程（40 課）',
+      caption: '無需註冊 · 5 分鐘開始 · 三種語言',
+      noscript: '目前瀏覽器未啟用 JavaScript。啟用後即可體驗完整互動牌桌、即時聽牌提示與四套麻雀教學課程。',
+      boardFooter: '準備好，一起學麻雀',
+      choose: '選擇你想學的玩法',
+      chooseDesc: '每張牌桌都有自己的規則，從你感興趣的一種開始。',
+      cards: [
+        ['港', '香港麻雀', '認識牌、拼牌與出牌思路', '推薦學習路徑 →'],
+        ['中', '中國國標麻將', '了解競賽麻將與番種', '完整課程 →'],
+        ['川', '四川血戰到底', '定缺、血戰與桌規選擇', '首批課程 →'],
+        ['美', '美式麻將', '認識 Joker 與換牌', '完整課程 →']
       ],
-      sec2: '為什麼新手更喜歡在雀步學麻雀？',
-      feats: [
-        ['5 分鐘一頁看懂', '不啃厚重課本：一頁圖文看懂認牌、4 組 1 對胡牌公式、摸打節奏與吃碰槓胡，底部一鍵開啟 AI 教練陪打第一局。'],
-        ['AI 目標路線教練', '出牌、吃、碰、槓全程提供牌效向聽與「起胡達標路線」分析，主動攔截不夠番的死聽陷阱。'],
-        ['免費盲盒與 SSR 閃卡', '純免費玩牌養成：胡出清一色、滿貫十番、十三么等稀有牌型點亮全息 SSR 閃卡，攢星火拆 8 款牌桌桌布盲盒。']
-      ],
-      faqTitle: '常見問題 FAQ',
+      galleryLabel: '查看完整麻雀圖鑑 →',
+      overviewAria: '關於雀步線上麻雀網頁版',
+      overviewEyebrow: 'FREE ONLINE MAHJONG · PLAY & LEARN',
+      overviewTitle: '免費線上麻雀網頁版：免下載即開即玩，四套玩法一站練習',
+      overviewBody: '雀步（Mahjong Steps）是專為學習與實戰打造的純網頁麻雀練習場，無需下載 App 或註冊帳號，手機與電腦打開瀏覽器即可開局。支援香港麻雀（三番起胡、十番封頂）、中國國標麻將 MCR（81 番種速查與 8 番起和）、四川血戰到底（定缺與血戰）及美式麻將（Charleston 換牌與 Joker），並配有 125 組真實牌面番種圖解與即時聽牌預覽。',
       faqs: [
-        ['雀步是免費的嗎？需要下載或註冊嗎？', '完全免費，免下載、免註冊。電腦與手機瀏覽器打開即可開始 5 分鐘圖文教學或直接開局打牌。'],
-        ['支援香港麻雀計番查詢嗎？', '支援！內建 30 組香港麻雀番種真實牌面示例與積分對照表，對局中也會即時拆解番種。'],
-        ['完全沒打過麻雀能學會嗎？', '可以。從「5 分鐘快速入門」看懂基本概念後，點一下即可進入慢節奏 AI 教練陪打第一局。']
+        ['雀步是免費的嗎？需要下載或註冊嗎？', '完全免費，免下載、免註冊。直接打開網頁即可進入牌桌操練場或零基礎互動課程，支援簡體中文、繁體中文與 English。'],
+        ['支援哪些麻雀規則與番種查詢？', '內置香港、中國國標（MCR）、四川血戰到底與美式麻將四套完整玩法，每套玩法均附帶靜態牌型示例與番種積分速查表。'],
+        ['零基礎新手怎麼最快上手？', '推薦先花 5 分鐘看完一頁式圖文互動指南，點擊底部「AI 教練陪打第一局」即可邊打邊學目標番型與切牌思路，還能免費拆牌桌桌布盲盒並收集 SSR 番種閃卡。'],
+        ['手機瀏覽器能看清全部手牌嗎？', '支援。手機端採用雙排完整手牌佈局與全覽牌河視圖，點選一張牌可即時預覽聽牌與場上餘張，再次點擊即可出牌。']
       ],
-      bannerTitle: '準備好坐上牌桌了嗎？',
-      bannerDesc: '進站即贈 1 張免費盲盒券，從 5 分鐘指南開局再贈 1 張，現在就開啟你的第一局！'
+      footBrand: '雀步 · MAHJONG STEPS',
+      footDesc: '一個為學習而生的麻雀練習場'
     },
     en: {
       title: 'Free 4-Player Authentic Mahjong Online (Not Solitaire) | Mahjong Steps',
-      desc: 'Play authentic 4-player Mahjong free in your browser — NOT tile-matching Solitaire. Learn in 5 minutes, solve Daily 5 WWYD & Scoring puzzles, and practise Hong Kong, Chinese Official (MCR 81 fans), Sichuan Blood Battle & American Mah Jongg with a local fair shuffle and shareable Deal Seed links.',
+      desc: 'Play authentic 4-player Mahjong free in your browser — NOT tile-matching Solitaire. Practise Hong Kong, Chinese Official (MCR 81 fans), Sichuan Blood Battle, and American Mah Jongg with an AI Target-Route coach, 100% local fair shuffle with shareable Deal Seeds, and Daily 5 WWYD & Scoring puzzles.',
       keywords: '4-player mahjong online, authentic mahjong not solitaire, free online mahjong, learn mahjong, daily mahjong puzzle, hong kong mahjong scoring, mcr mahjong 81 fans, sichuan mahjong rules, american mahjong guide',
-      eyebrow: 'AUTHENTIC 4-PLAYER MAHJONG (NOT SOLITAIRE) · SFW & FREE',
-      h1: 'Authentic 4-Player Mahjong Online (Not Solitaire) — Learn & Practise Free',
-      lead: 'Clean, SFW, zero-install 4-player table Mahjong — not tile-matching Solitaire. Learn in 5 minutes, drill Daily 5 WWYD & Scoring puzzles, and play four complete rulesets with a 100% local fair shuffle (reproducible Deal Seed challenge links) and an AI Target-Route coach.',
-      sec1: 'Four Complete 4-Player Mahjong Rulesets in One Place',
-      styles: [
-        ['hong-kong-mahjong', 'Hong Kong Mahjong (3-Faan Min · 10-Faan Cap)', 'Explore all 30 visual faan scoring patterns, a 40-lesson course, and a live table with optional 4-faan Seven Pairs and AI coaching.', 'View 30-Faan Scoring Chart →'],
-        ['mcr-mahjong-81-fans', 'Chinese Official MCR (8-Point Min · All 81 Patterns)', 'Browse visual 14-tile hand examples for all 81 official scoring patterns grouped from 88 pts down to 1 pt.', 'Explore All 81 MCR Patterns →'],
-        ['sichuan-mahjong', 'Sichuan Blood Battle (Missing Suit · Continuous Play)', 'Master choosing your missing suit, no-chow fast pacing, root multipliers, and Blood Battle play that continues after the first win.', 'Read Sichuan Rules & Patterns →'],
-        ['american-mahjong', 'American Mah Jongg (Charleston & Jokers)', 'Learn the Charleston pass, Joker substitutions, on-table Joker swaps, and original teaching card lines.', 'Read American Mahjong Guide →']
+      navLabel: 'Primary navigation',
+      nav: { home: 'Home', guide: '5-Min Guide', daily: 'Daily 5', vault: 'Vault & Box', learn: 'Explore styles' },
+      eyebrow: 'AUTHENTIC 4-PLAYER MAHJONG (NOT SOLITAIRE)',
+      h1Html: 'Every great game<br>starts with one tile.',
+      lead: 'Authentic 4-player Hong Kong, Chinese Official (MCR), Sichuan & American Mahjong — not tile-matching Solitaire. Learn in 5 minutes and practise free in your browser.',
+      btnGuide: 'Learn in 5 minutes →',
+      btnPlay: 'Table playground →',
+      btnDaily: 'Daily 5 Puzzles →',
+      btnCourse: 'Full course (40 lessons)',
+      caption: 'Not Solitaire · 4-Player Table · Free & SFW · Local Fair Shuffle',
+      noscript: 'JavaScript is disabled in your browser. Enable it to launch the live 4-player Mahjong tables, real-time wait previews, and interactive courses.',
+      boardFooter: 'Your seat is waiting',
+      choose: 'Find your way to play',
+      chooseDesc: 'Every table has its own rules. Start with the style that interests you.',
+      cards: [
+        ['HK', 'Hong Kong Mahjong', 'Tiles, hand shapes and discards', 'Featured learning path →'],
+        ['MCR', 'Chinese Official (MCR)', 'Competition play and scoring patterns', 'Complete course →'],
+        ['SC', 'Sichuan Blood Battle', 'Missing suit, blood battle and table rules', 'Starter course →'],
+        ['US', 'American Mahjong', 'Meet jokers and the Charleston', 'Complete course →']
       ],
-      sec2: 'Why Players Prefer Mahjong Steps',
-      feats: [
-        ['5-Minute Visual Guide & Daily 5 Puzzles', 'Learn the 4 sets + 1 pair formula on one interactive page, then sharpen tile efficiency and scoring in 2 minutes a day with Daily 5 WWYD & Scoring puzzles.'],
-        ['100% Local Fair Shuffle & Seed Links', 'Every hand is shuffled locally in your browser via deterministic xorshift32 + Fisher-Yates (zero server rigging). Copy any Deal Seed URL to challenge friends on the exact same wall.'],
-        ['AI Target-Route Coach & Free SFW Progression', 'Live Shanten & Ukeire hints plus minimum-score route planning on discards and calls — with clean SFW visuals and 100% free table themes & SSR pattern cards.']
-      ],
-      faqTitle: 'Frequently Asked Questions',
+      galleryLabel: 'Explore all tiles →',
+      overviewAria: 'About Mahjong Steps',
+      overviewEyebrow: 'AUTHENTIC 4-PLAYER MAHJONG (NOT SOLITAIRE) · SFW & FREE',
+      overviewTitle: 'Authentic 4-player Mahjong in your browser — Not Solitaire, zero download',
+      overviewBody: 'Mahjong Steps is a clean, SFW, zero-install 4-player Mahjong practice table and learning studio (not tile-matching Solitaire). Play Hong Kong Mahjong, Chinese Official (MCR, all 81 scoring patterns), Sichuan Blood Battle, and American Mah Jongg with a 100% local deterministic shuffle (reproducible Deal Seed links), Daily 5 WWYD & Scoring puzzles, 125 visual scoring-hand examples, and live AI Target-Route coaching.',
       faqs: [
         ['Is this Mahjong Solitaire (tile-matching)?', 'No — Mahjong Steps is authentic 4-player table Mahjong (Hong Kong, Chinese Official MCR, Sichuan Blood Battle, and American Mah Jongg), not tile-matching Solitaire.'],
-        ['Is the shuffle fair and unrigged?', 'Yes. Every table deal runs 100% locally in your browser using deterministic xorshift32 + Fisher-Yates with a visible Deal Seed you can share so friends can replay the exact same wall order.'],
-        ['Is Mahjong Steps really free with no download or sign-up?', 'Yes — 100% free, clean & SFW in any desktop or mobile browser with zero registration or paywalls.'],
-        ['Can a complete beginner learn from scratch here?', 'Absolutely. Start with the 5-Minute Visual Guide, practise Daily 5 WWYD & Scoring puzzles, and launch your first live hand in slow pace with step-by-step AI Coach recommendations.']
+        ['Is the tile shuffle fair and unrigged?', 'Yes. Every deal is shuffled 100% locally in your browser using deterministic xorshift32 + Fisher-Yates with a visible Deal Seed you can copy and share to challenge friends on the exact same wall.'],
+        ['Is Mahjong Steps free to play with no download or sign-up?', 'Yes — 100% free, clean & SFW with zero app install, registration, or paywalls on desktop and mobile browsers.'],
+        ['Can a complete beginner learn here?', 'Yes! Start with the 5-Minute Visual Guide, sharpen instincts with the Daily 5 WWYD & Scoring puzzles, or launch your first live hand with our AI Target-Route coach in slow pace.']
       ],
-      bannerTitle: 'Ready for Your First 4-Player Hand?',
-      bannerDesc: 'Play immediately with zero sign-up — every new player gets 1 free blind-box ticket on arrival plus a bonus ticket from the 5-Minute Guide!'
+      footBrand: 'MAHJONG STEPS',
+      footDesc: 'Authentic 4-player Mahjong practice (Not Solitaire)'
     }
   }[lang];
 
-  const ui = SITE_UI[lang];
-  const bodyHtml = `
-    <section class="sp-hero">
-      <div class="eyebrow">${esc(copy.eyebrow)}</div>
-      <h1>${esc(copy.h1)}</h1>
-      <p class="sp-lead">${esc(copy.lead)}</p>
-      <div class="sp-cta-row">
-        <a class="btn" href="${appHref(lang, 'guide', rootRel)}">${esc(pick(TOPICS[0].dir, lang))} →</a>
-        <a class="btn alt" href="${appHref(lang, 'play', rootRel)}">${esc(ui.ctaPlay)}</a>
-        <a class="btn alt" href="${appHref(lang, 'daily', rootRel)}">${esc(ui.ctaDaily)}</a>
-      </div>
-    </section>
-    <section class="sp-sec">
-      <h2>${esc(copy.sec1)}</h2>
-      <div class="sp-grid">
-        ${copy.styles.map(([slug, h3, p, link]) => `<article class="sp-card">
-          <h3>${esc(h3)}</h3>
-          <p>${esc(p)}</p>
-          <a class="sp-card-link" href="${relHref(slug, lang, rootRel)}">${esc(link)}</a>
-        </article>`).join('')}
-      </div>
-    </section>
-    <section class="sp-sec">
-      <h2>${esc(copy.sec2)}</h2>
-      <div class="sp-grid">
-        ${copy.feats.map(([h3, p]) => `<article class="sp-card"><h3>${esc(h3)}</h3><p>${esc(p)}</p></article>`).join('')}
-      </div>
-    </section>
-    <section class="sp-sec">
-      <h2>${esc(copy.faqTitle)}</h2>
-      <div class="seo-faq">
-        ${copy.faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
-      </div>
-    </section>
-    <section class="sp-banner">
-      <div><h2>${esc(copy.bannerTitle)}</h2><p>${esc(copy.bannerDesc)}</p></div>
-      <a class="btn" href="${appHref(lang, 'coach/hk', rootRel)}">${esc(ui.ctaCoach)}</a>
-    </section>`;
+  const canonical = absUrl('', lang);
+  const hreflangs = [
+    `<link rel="alternate" hreflang="zh-Hans" href="${absUrl('', 'zh')}">`,
+    `<link rel="alternate" hreflang="zh-Hant" href="${absUrl('', 'tw')}">`,
+    `<link rel="alternate" hreflang="en" href="${absUrl('', 'en')}">`,
+    `<link rel="alternate" hreflang="x-default" href="${absUrl('', 'en')}">`
+  ].join('\n  ');
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -445,9 +491,10 @@ function buildLocalizedHome(lang) {
       {
         '@type': 'WebApplication',
         name: ui.siteName,
-        url: absUrl('', lang),
+        url: canonical,
         applicationCategory: 'GameApplication',
         operatingSystem: 'Any (Web Browser)',
+        browserRequirements: 'Requires JavaScript for interactive tables',
         inLanguage: ui.htmlLang,
         image: `${ORIGIN}/assets/og-cover.png`,
         description: copy.desc,
@@ -464,7 +511,153 @@ function buildLocalizedHome(lang) {
     ]
   };
 
-  return wrapPage({ slug: '', lang, title: copy.title, desc: copy.desc, keywords: copy.keywords, jsonLd, bodyHtml });
+  const scriptTags = getSpaScriptPaths()
+    .map(p => `  <script src="${rootRel}${p}" defer></script>`)
+    .join('\n');
+
+  const dirLinks = TOPICS.map(tp =>
+    `            <a href="${rootRel}${lang}/${tp.slug}/">${esc(pick(tp.dir, lang))}</a>`
+  ).join('\n');
+
+  return `<!doctype html>
+<html lang="${ui.htmlLang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${esc(copy.title)}</title>
+  <meta name="description" content="${esc(copy.desc)}">
+  <meta name="keywords" content="${esc(copy.keywords)}">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#263c1f">
+  <link rel="canonical" href="${canonical}">
+  ${hreflangs}
+  <link rel="icon" type="image/svg+xml" href="${rootRel}assets/favicon.svg">
+  <link rel="apple-touch-icon" href="${rootRel}assets/og-cover.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="${esc(ui.siteName)}">
+  <meta property="og:url" content="${canonical}">
+  <meta property="og:title" content="${esc(copy.title)}">
+  <meta property="og:description" content="${esc(copy.desc)}">
+  <meta property="og:image" content="${ORIGIN}/assets/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="${ui.ogLocale}">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="zh_TW">
+  <meta property="og:locale:alternate" content="en_US">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(copy.title)}">
+  <meta name="twitter:description" content="${esc(copy.desc)}">
+  <meta name="twitter:image" content="${ORIGIN}/assets/og-cover.png">
+
+  <link rel="stylesheet" href="${rootRel}style.css">
+  <link rel="stylesheet" href="${rootRel}course/course.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="${rootRel}course/mcr.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="${rootRel}playground/style.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="${rootRel}playground/full-style.css" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="${rootRel}course/course.css">
+    <link rel="stylesheet" href="${rootRel}course/mcr.css">
+    <link rel="stylesheet" href="${rootRel}playground/style.css">
+    <link rel="stylesheet" href="${rootRel}playground/full-style.css">
+  </noscript>
+
+  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="#home" aria-label="${esc(ui.siteName)}">
+        <span class="brandmark">${esc(ui.brandMark)}</span>
+        <span>${esc(ui.brandMain)} <small>${esc(ui.brandSub)}</small></span>
+      </a>
+      <nav aria-label="${esc(copy.navLabel)}">
+        <button id="homeBtn" class="navbtn">${esc(copy.nav.home)}</button>
+        <button id="guideBtn" class="navbtn">${esc(copy.nav.guide)}</button>
+        <button id="dailyBtn" class="navbtn">${esc(copy.nav.daily)}</button>
+        <button id="vaultBtn" class="navbtn">${esc(copy.nav.vault)}</button>
+        <button id="learnBtn" class="navbtn">${esc(copy.nav.learn)}</button>
+      </nav>
+      <label class="language">
+        <span class="sr">Language</span>
+        <select id="lang">
+          <option value="zh"${lang === 'zh' ? ' selected' : ''}>简体中文</option>
+          <option value="tw"${lang === 'tw' ? ' selected' : ''}>繁體中文</option>
+          <option value="en"${lang === 'en' ? ' selected' : ''}>English</option>
+        </select>
+      </label>
+    </header>
+    <main id="app" data-prerendered="${lang}">
+      <section class="hero">
+        <div>
+          <div class="eyebrow">${esc(copy.eyebrow)}</div>
+          <h1>${copy.h1Html}</h1>
+          <p>${esc(copy.lead)}</p>
+          <div class="actions">
+            <button class="btn" data-guide-enter>${esc(copy.btnGuide)}</button>
+            <button class="btn alt" data-play-enter>${esc(copy.btnPlay)}</button>
+            <button class="btn alt" data-daily-enter>${esc(copy.btnDaily)}</button>
+            <button class="btn alt" data-mode="begin">${esc(copy.btnCourse)}</button>
+          </div>
+          <div class="caption">${esc(copy.caption)}</div>
+          <noscript>
+            <p class="noscript-banner">${esc(copy.noscript)}</p>
+          </noscript>
+        </div>
+        <div class="illustration" aria-hidden="true">
+          ${renderHeroBoardHtml(rootRel, copy.boardFooter)}
+        </div>
+      </section>
+      <section id="styles">
+        <div class="sectionhead">
+          <div>
+            <div class="eyebrow">EXPLORE THE STYLES</div>
+            <h2>${esc(copy.choose)}</h2>
+          </div>
+          <p>${esc(copy.chooseDesc)}</p>
+        </div>
+        <div class="cards">
+          ${copy.cards.map(([icon, name, summary, tag], i) =>
+            `<button class="card" data-rule="${i}"><span class="icon">${esc(icon)}</span><h3>${esc(name)}</h3><p>${esc(summary)}</p><span class="tag">${esc(tag)}</span></button>`
+          ).join('\n          ')}
+        </div>
+        <div class="gallery-link"><button class="btn alt" data-gallery>${esc(copy.galleryLabel)}</button></div>
+      </section>
+      <section class="seo-overview" aria-label="${esc(copy.overviewAria)}">
+        <div class="eyebrow">${esc(copy.overviewEyebrow)}</div>
+        <h2>${esc(copy.overviewTitle)}</h2>
+        <p>${esc(copy.overviewBody)}</p>
+        <div class="seo-faq">
+          ${copy.faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n          ')}
+        </div>
+        <nav class="seo-links" aria-label="${esc(ui.dirTitle)}">
+          <div class="seo-links-title">${esc(ui.dirTitle)}</div>
+          <div class="seo-links-grid">
+${dirLinks}
+          </div>
+          <div class="seo-links-langs">
+            <span>${esc(ui.langLabel)}</span>
+            <a href="${rootRel}?lang=zh" hreflang="zh-Hans" data-switch-lang="zh"${lang === 'zh' ? ' aria-current="true"' : ''}>简体中文</a>
+            <a href="${rootRel}tw/" hreflang="zh-Hant" data-switch-lang="tw"${lang === 'tw' ? ' aria-current="true"' : ''}>繁體中文</a>
+            <a href="${rootRel}en/" hreflang="en" data-switch-lang="en"${lang === 'en' ? ' aria-current="true"' : ''}>English</a>
+          </div>
+        </nav>
+      </section>
+    </main>
+    <footer>
+      <span>${esc(copy.footBrand)}</span>
+      <span id="foot">${esc(copy.footDesc)}</span>
+    </footer>
+  </div>
+
+  <script>window.MAHJONG_ASSET_BASE='${rootRel}';window.MAHJONG_SITE_ROOT='${rootRel}';window.MAHJONG_PAGE_LANG='${lang}';</script>
+${scriptTags}
+</body>
+</html>
+`;
 }
 
 function buildGuidePage(lang) {

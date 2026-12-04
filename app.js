@@ -235,8 +235,17 @@ function readUrlLang() {
 }
 
 const urlLang = readUrlLang();
-let lang = urlLang || lsGet('mj-language') || 'zh';
-if (urlLang && copy[urlLang]) lsSet('mj-language', urlLang);
+const pageLang = (typeof window !== 'undefined' && window.MAHJONG_PAGE_LANG && copy[window.MAHJONG_PAGE_LANG])
+  ? window.MAHJONG_PAGE_LANG
+  : null;
+const defaultLang = (typeof window !== 'undefined' && window.MAHJONG_DEFAULT_LANG && copy[window.MAHJONG_DEFAULT_LANG])
+  ? window.MAHJONG_DEFAULT_LANG
+  : 'zh';
+const siteRoot = (typeof window !== 'undefined' && typeof window.MAHJONG_SITE_ROOT === 'string')
+  ? window.MAHJONG_SITE_ROOT
+  : '';
+let lang = urlLang || pageLang || lsGet('mj-language') || defaultLang;
+if ((urlLang || pageLang) && copy[lang]) lsSet('mj-language', lang);
 let page = 'home';
 let mode = 'begin';
 let step = 0;
@@ -395,6 +404,11 @@ function renderSeoOverview() {
           ['american-mahjong/', '美式麻将 Charleston 与 Joker 指南'],
           ['mahjong-tiles/', '麻将 43 张牌图鉴与名称含义']
         ];
+  const extBase = (typeof window !== 'undefined' && typeof window.MAHJONG_EXTERNAL_ORIGIN === 'string' && /^https?:/.test(window.MAHJONG_EXTERNAL_ORIGIN))
+    ? window.MAHJONG_EXTERNAL_ORIGIN.replace(/\/+$/, '') + '/'
+    : '';
+  const linkBase = extBase || siteRoot;
+  const extAttrs = extBase ? ' target="_blank" rel="noopener"' : '';
   return `<section class="seo-overview" aria-label="${label}">
     <div class="eyebrow">${m.overviewEyebrow}</div>
     <h2>${m.overviewTitle}</h2>
@@ -402,12 +416,12 @@ function renderSeoOverview() {
     <div class="seo-faq">${m.faqs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
     <nav class="seo-links" aria-label="${dirTitle}">
       <div class="seo-links-title">${dirTitle}</div>
-      <div class="seo-links-grid">${dirItems.map(([slug, txt]) => `<a href="${prefix}${slug}">${txt}</a>`).join('')}</div>
+      <div class="seo-links-grid">${dirItems.map(([slug, txt]) => `<a href="${linkBase}${prefix}${slug}"${extAttrs}>${txt}</a>`).join('')}</div>
       <div class="seo-links-langs">
         <span>${langLabel}</span>
-        <a href="./?lang=zh" hreflang="zh-Hans" data-switch-lang="zh"${lang === 'zh' ? ' aria-current="true"' : ''}>简体中文</a>
-        <a href="tw/" hreflang="zh-Hant" data-switch-lang="tw"${lang === 'tw' ? ' aria-current="true"' : ''}>繁體中文</a>
-        <a href="en/" hreflang="en" data-switch-lang="en"${lang === 'en' ? ' aria-current="true"' : ''}>English</a>
+        <a href="${linkBase || './'}?lang=zh" hreflang="zh-Hans" data-switch-lang="zh"${lang === 'zh' ? ' aria-current="true"' : ''}>简体中文</a>
+        <a href="${linkBase}tw/" hreflang="zh-Hant" data-switch-lang="tw"${lang === 'tw' ? ' aria-current="true"' : ''}>繁體中文</a>
+        <a href="${linkBase}en/" hreflang="en" data-switch-lang="en"${lang === 'en' ? ' aria-current="true"' : ''}>English</a>
       </div>
     </nav>
   </section>`;
@@ -617,6 +631,12 @@ function updateVaultNavBadge() {
 function init(fromHash) {
   syncLangToModules();
   document.documentElement.lang = lang === 'en' ? 'en' : lang === 'tw' ? 'zh-Hant' : 'zh-Hans';
+  const brandMarkEl = typeof document.querySelector === 'function' ? document.querySelector('.brandmark') : null;
+  if (brandMarkEl) brandMarkEl.textContent = lang === 'en' ? 'M' : '雀';
+  const brandTextEl = typeof document.querySelector === 'function' ? document.querySelector('.brand > span:last-child') : null;
+  if (brandTextEl && brandTextEl !== brandMarkEl) {
+    brandTextEl.innerHTML = lang === 'en' ? 'Mahjong Steps <small>4-PLAYER TABLE</small>' : '雀步 <small>MAHJONG STEPS</small>';
+  }
   document.querySelector('#homeBtn').textContent = t().home;
   const guideNavEl = document.querySelector('#guideBtn');
   if (guideNavEl) guideNavEl.textContent = t().guideNav;
@@ -630,10 +650,9 @@ function init(fromHash) {
   }
   const hasPrerendered = fromHash
     && page === 'home'
-    && lang === 'zh'
     && app
     && app.dataset
-    && app.dataset.prerendered === 'zh'
+    && app.dataset.prerendered === lang
     && app.children
     && app.children.length > 0;
   if (hasPrerendered) {
@@ -688,7 +707,7 @@ function renderHome() {
       </div>
       <p>${c.chooseDesc}</p>
     </div>
-    <div class="cards">${c.names.map((n, i) => `<button class="card" data-rule="${i}"><span class="icon">${['港', '中', '川', '美'][i]}</span><h3>${n}</h3><p>${c.summaries[i]}</p><span class="tag">${c.tags[i]} →</span></button>`).join('')}</div>
+    <div class="cards">${c.names.map((n, i) => `<button class="card" data-rule="${i}"><span class="icon">${(lang === 'en' ? ['HK', 'MCR', 'SC', 'US'] : ['港', '中', '川', '美'])[i]}</span><h3>${n}</h3><p>${c.summaries[i]}</p><span class="tag">${c.tags[i]} →</span></button>`).join('')}</div>
     <div class="gallery-link"><button class="btn alt" data-gallery>${galleryLabel}</button></div>
   </section>
   ${renderSeoOverview()}`;

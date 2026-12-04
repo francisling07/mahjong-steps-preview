@@ -145,7 +145,8 @@
       seedInputToggle: '输入好友的牌序编号（Seed）开局',
       seedPlaceholder: '输入数字 Seed（0–4294967295）或粘贴挑战链接',
       seedPlayBtn: '按此牌序开局 →',
-      seedInvalid: '请输入有效数字牌序（0–4294967295）或完整挑战链接'
+      seedInvalid: '请输入有效数字牌序（0–4294967295）或完整挑战链接',
+      headBumpNote: '截{v}说明：你本手也可{v} {tile}（{score}），但按{mode}「截{v}」规则，距放炮者{discarder}逆时针更近的{winner}优先独{v}（不支持一炮多响）。'
     },
     tw: {
       title: '完整牌桌操練',
@@ -274,7 +275,8 @@
       seedInputToggle: '輸入好友的牌序編號（Seed）開局',
       seedPlaceholder: '輸入數字 Seed（0–4294967295）或貼上挑戰連結',
       seedPlayBtn: '按此牌序開局 →',
-      seedInvalid: '請輸入有效數字牌序（0–4294967295）或完整挑戰連結'
+      seedInvalid: '請輸入有效數字牌序（0–4294967295）或完整挑戰連結',
+      headBumpNote: '截{v}說明：你本手也可{v} {tile}（{score}），但按{mode}「截{v}」規則，距放銃者{discarder}逆時針更近的{winner}優先獨{v}（不支援一炮多響）。'
     },
     en: {
       title: 'Full Table Playground',
@@ -403,7 +405,8 @@
       seedInputToggle: 'Play a specific Deal Seed',
       seedPlaceholder: 'Enter numeric Seed (0–4294967295) or paste challenge link',
       seedPlayBtn: 'Start Seed →',
-      seedInvalid: 'Please enter a valid integer Seed (0–4294967295) or challenge link.'
+      seedInvalid: 'Please enter a valid integer Seed (0–4294967295) or challenge link.',
+      headBumpNote: 'Head-bump rule: your hand could also win on {tile} ({score}), but under {mode} rules only the player closest counterclockwise to {discarder} ({winner}) claims the win (no double win).'
     }
   };
 
@@ -451,9 +454,12 @@
 
   function buildShareUrl(s) {
     const hash = buildShareHash(s);
+    if (typeof g.MAHJONG_EXTERNAL_ORIGIN === 'string' && /^https?:/.test(g.MAHJONG_EXTERNAL_ORIGIN)) {
+      return `${g.MAHJONG_EXTERNAL_ORIGIN.replace(/\/+$/, '')}/?lang=${lang}${hash}`;
+    }
     try {
       const loc = g.location;
-      if (loc && typeof loc.origin === 'string' && /^https?:/.test(loc.origin)) {
+      if (loc && typeof loc.origin === 'string' && /^https?:/.test(loc.origin) && !/itch\.(zone|io)$/i.test(loc.hostname || '')) {
         const basePath = typeof loc.pathname === 'string' && loc.pathname ? loc.pathname : '/';
         return `${loc.origin}${basePath}?lang=${lang}${hash}`;
       }
@@ -1156,6 +1162,28 @@
     </div>`;
   }
 
+  function headBumpNoticeHtml() {
+    if (!state || state.phase !== 'ended' || state.mode === 'sc' || state.winners.length !== 1 || !J) return '';
+    const w = state.winners[0];
+    if (!w || w.seat === 0 || w.source !== 'discard' || !w.tile || !Number.isInteger(w.discarder) || w.discarder === 0) return '';
+    if (!state.active?.[0]) return '';
+    const winDist = (w.seat - w.discarder + 4) % 4;
+    const myDist = (4 - w.discarder) % 4;
+    if (winDist >= myDist) return '';
+    const playerJudged = J.judge(state.mode, state, 0, 'discard', w.tile);
+    if (!playerJudged?.legal) return '';
+    const verb = state.mode === 'mcr' ? '和' : (lang === 'tw' ? '胡' : '胡');
+    const scoreText = formatWinScore(playerJudged);
+    const text = c().headBumpNote
+      .replaceAll('{v}', verb)
+      .replace('{tile}', tileName(w.tile))
+      .replace('{score}', scoreText)
+      .replace('{mode}', c().modes[state.mode] || state.mode)
+      .replace('{discarder}', c().seats[w.discarder])
+      .replace('{winner}', c().seats[w.seat]);
+    return `<div class="fp-headbump-note" role="note">💡 ${esc(text)}</div>`;
+  }
+
   function result() {
     if (state.phase !== 'ended' || !showResult) return '';
     const r = state.result || {};
@@ -1173,6 +1201,7 @@
           ${winningHandVisual(w)}
         </div>`;
       }).join('')}
+      ${headBumpNoticeHtml()}
       ${rewardBannerHtml()}
       <div class="fp-score">${state.points.map((p, i) => `<span>${c().seats[i]} <b>${p > 0 ? '+' : ''}${p}</b></span>`).join('')}</div>
       <p class="fp-result-seed">${esc(c().seed)} #${state.seed} · ${esc(c().fairShuffle)}</p>

@@ -158,14 +158,14 @@
 /* The active hand is an immersive, one-screen game. Setup stays on the site page. */
 body:has(.fp-game){overflow:hidden}
 .fp-game{position:fixed;inset:0 0 0 232px;z-index:4;display:flex;flex-direction:column;min-width:0;height:100dvh;padding:0;background:#1c4631;color:#f9f1da;overflow:hidden;overscroll-behavior:contain}
-.fp-game-head{position:relative;z-index:8;display:flex;align-items:center;gap:12px;flex:none;min-height:62px;padding:8px 14px;background:#183c2b;border-bottom:2px solid #b48a55;box-shadow:0 3px 12px #102b206b}
-.fp-game-back,.fp-game-tools>button,.fp-history-menu summary,.fp-scope-menu summary{display:inline-flex;align-items:center;justify-content:center;min-height:35px;padding:6px 10px;border:1px solid #b7c5a16b;border-radius:8px;background:#edf0de12;color:#f7f1db;font-family:inherit;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;list-style:none}
+.fp-game-head{position:relative;z-index:8;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;flex:none;min-height:58px;padding:8px 14px;background:#183c2b;border-bottom:2px solid #b48a55;box-shadow:0 3px 12px #102b206b}
+.fp-game-back,.fp-game-tools>button,.fp-history-menu summary,.fp-scope-menu summary{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:5px 9px;border:1px solid #b7c5a16b;border-radius:8px;background:#edf0de12;color:#f7f1db;font-family:inherit;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;list-style:none}
 .fp-history-menu summary::-webkit-details-marker,.fp-scope-menu summary::-webkit-details-marker{display:none}
 .fp-game-back:hover,.fp-game-tools>button:hover,.fp-history-menu summary:hover,.fp-scope-menu summary:hover,.fp-game-tools>button[aria-pressed=true]{background:#5b8054;color:#fff}
-.fp-game-title{display:flex;flex-direction:column;gap:2px;min-width:120px}
-.fp-game-title strong{font-size:16px;line-height:1.2}
+.fp-game-title{display:flex;flex-direction:column;gap:2px;min-width:120px;flex:none}
+.fp-game-title strong{font-size:15px;line-height:1.2}
 .fp-game-title small{font-size:10px;color:#d6e0c5}
-.fp-game-tools{display:flex;justify-content:flex-end;align-items:center;gap:6px;flex:1;min-width:0}
+.fp-game-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:5px;flex:1 1 auto;min-width:0}
 .fp-history-menu,.fp-scope-menu{position:relative;flex:none}
 .fp-history-menu ol,.fp-scope-menu p{position:absolute;top:calc(100% + 9px);right:0;z-index:30;width:min(350px,80vw);max-height:45dvh;overflow:auto;margin:0;padding:14px 17px;border:1px solid #c9cfb7;border-radius:11px;background:#fffdf1;color:#2e4934;box-shadow:0 14px 30px #092a2180;font-size:12px;line-height:1.55}
 .fp-history-menu li{margin:3px 0}
@@ -181,7 +181,7 @@ body:has(.fp-game){overflow:hidden}
 .fp-game .fp-rack{min-height:70px;max-height:83px;padding:8px 0 2px}
 .fp-game .fp-tile .tile{width:52px;height:72px}
 .fp-game .fp-table-center{z-index:2}
-.fp-game .fp-guide-panel{position:absolute;z-index:25;top:69px;right:18px;width:min(390px,calc(100vw - 40px));max-height:min(65dvh,560px);overflow:auto;padding:18px 19px;border:1px solid #d1d6b8;border-radius:12px;background:#fffdf0;color:#315037;box-shadow:0 16px 36px #082a207d}
+.fp-game .fp-guide-panel{position:absolute;z-index:25;top:106px;right:18px;width:min(390px,calc(100vw - 40px));max-height:min(62dvh,540px);overflow:auto;padding:18px 19px;border:1px solid #d1d6b8;border-radius:12px;background:#fffdf0;color:#315037;box-shadow:0 16px 36px #082a207d}
 .fp-guide-panel h2{font-size:16px;margin:0 30px 7px 0}
 .fp-guide-panel p{font-size:13px;line-height:1.6;margin:0 0 12px}
 .fp-guide-panel small{display:block;line-height:1.5;margin-top:6px}
@@ -574,3 +574,92 @@ body:has(.fp-game){overflow:hidden}
 .fp-game-tools .fp-share-btn:hover{background:#346144!important}
 .fp-game-toast.is-info{background:#18452c;border-color:#6bc48e;color:#eefbf3}
 .fp-result-seed{margin:8px 0 12px;font-size:11.5px;line-height:1.45;color:#4f684c}
+.fp-headbump-note{margin:10px 0 12px;padding:10px 12px;border-radius:10px;background:#fff6de;border:1px solid #e2c26b;color:#5c3f0c;font-size:12.5px;line-height:1.55;font-weight:600}
+
+/* === Boutique Parlor Mahjong Table Visual Upgrade (pure CSS, preserves all 8 Vault themes) === */
+.fp-game{max-width:none;background:radial-gradient(ellipse at 50% 0%,#1a3b2c 0%,#10251c 62%,#0a1913 100%)}
+.fp-game-head{background:linear-gradient(180deg,rgba(19,46,35,.96) 0%,rgba(13,34,25,.98) 100%);border-bottom:1px solid rgba(216,178,104,.46);box-shadow:0 4px 18px rgba(4,16,11,.55)}
+.fp-game-title strong{color:#fff3cc;letter-spacing:.01em}
+.fp-game-title small{color:#b9cdb7;font-variant-numeric:tabular-nums}
+.fp-game-back,.fp-game-tools>button,.fp-history-menu summary,.fp-scope-menu summary{border-color:rgba(214,196,148,.28);background:rgba(255,248,225,.07);transition:background .15s ease,border-color .15s ease,transform .12s ease}
+.fp-game-back:hover,.fp-game-tools>button:hover,.fp-history-menu summary:hover,.fp-scope-menu summary:hover,.fp-game-tools>button[aria-pressed=true]{background:rgba(76,128,94,.52);border-color:rgba(238,205,126,.65);color:#fff9e2}
+
+/* Sculpted Walnut Wood Frame + Inner Brass Lip */
+.fp-game .fp-table-frame{border:9px solid #52341b;border-radius:20px;background:linear-gradient(150deg,#6e4929 0%,#4b2f17 48%,#382210 100%);box-shadow:0 18px 42px rgba(3,14,10,.62),inset 0 1px 0 rgba(255,225,168,.26),inset 0 0 0 1px rgba(214,174,102,.32)}
+.fp-game .fp-table{position:relative;border:2px solid rgba(214,177,104,.62);border-radius:11px 11px 0 0;background:radial-gradient(ellipse at 50% 42%,#3a7c56 0%,#265e40 54%,#17422c 100%);box-shadow:inset 0 0 0 1px rgba(255,236,184,.16),inset 0 0 0 9px rgba(5,24,16,.18),inset 0 0 54px rgba(4,20,14,.56)}
+/* Subtle woven felt micro-texture & warm overhead parlor spotlight (works on all 8 Vault themes!) */
+.fp-game .fp-table::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 50% 40%,rgba(255,248,214,.08) 0%,rgba(255,248,214,0) 56%),repeating-linear-gradient(45deg,rgba(255,255,255,.014) 0 2px,transparent 2px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.016) 0 2px,transparent 2px 6px)}
+.fp-game .fp-table::after{bottom:5px;font-size:8.5px;letter-spacing:.26em;color:rgba(236,216,158,.42);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.fp-game .fp-play-area{z-index:1}
+
+/* Preserve & elevate all 8 Vault table themes on top of the new parlor texture */
+.fp-game[data-table-theme="bamboo"] .fp-table{background:radial-gradient(ellipse at 50% 42%,#2e8275 0%,#1d5d53 60%,#123d36 100%)}
+.fp-game[data-table-theme="bamboo"] .fp-table-frame{border-color:#2b6359;background:#24544c}
+.fp-game[data-table-theme="indigo"] .fp-table{background:radial-gradient(ellipse at 50% 42%,#2b5c8a 0%,#1b3c5e 60%,#10253d 100%)}
+.fp-game[data-table-theme="indigo"] .fp-table-frame{border-color:#2b4d70;background:#213d5c}
+.fp-game[data-table-theme="walnut"] .fp-table{background:radial-gradient(ellipse at 50% 42%,#487041 0%,#2d4c2a 60%,#1c321a 100%)}
+.fp-game[data-table-theme="walnut"] .fp-table-frame{border-color:#634125;background:#4f321a;box-shadow:0 18px 42px rgba(3,14,10,.62),inset 0 0 0 2px #c28e5466}
+.fp-game[data-table-theme="sakura"] .fp-table{background:radial-gradient(ellipse at 50% 42%,#7e3f57 0%,#562639 60%,#381523 100%)}
+.fp-game[data-table-theme="sakura"] .fp-table-frame{border-color:#7d3f56;background:#643043;box-shadow:0 18px 42px rgba(24,6,14,.62),inset 0 0 0 2px #f4bfd255}
+.fp-game[data-table-theme="midnight"] .fp-table{background:radial-gradient(ellipse at 50% 42%,#2e484f 0%,#1b2d32 60%,#0e1a1e 100%)}
+.fp-game[data-table-theme="midnight"] .fp-table-frame{border-color:#3c5860;background:#2a4046;box-shadow:0 18px 42px rgba(3,10,14,.66),inset 0 0 0 2px #89c4c744}
+.fp-game[data-table-theme="imperial"] .fp-table{background:radial-gradient(ellipse at 50% 42%,#1f4235 0%,#11261e 60%,#08140f 100%)}
+.fp-game[data-table-theme="imperial"] .fp-table-frame{border-color:#c69a38;background:#8c6a21;box-shadow:0 18px 42px rgba(3,14,10,.68),inset 0 0 0 2px #ffe07d88,0 0 24px #c99d3b33}
+.fp-game[data-table-theme="celestial"] .fp-table{background:radial-gradient(ellipse at 50% 42%,#2b3d7a 0%,#19244d 60%,#0d1430 100%)}
+.fp-game[data-table-theme="celestial"] .fp-table-frame{border-color:#9b7ad6;background:#59428c;box-shadow:0 18px 42px rgba(8,6,26,.68),inset 0 0 0 2px #ffe09466,0 0 26px #8c6cd644}
+
+/* Sleek Frosted Opponent Seat Plaques (replacing wireframe boxes) */
+.fp-game .fp-opponent{border:1px solid rgba(226,198,132,.26);border-radius:13px;background:linear-gradient(165deg,rgba(10,41,30,.82) 0%,rgba(6,27,20,.88) 100%);box-shadow:0 8px 20px rgba(2,14,10,.38),inset 0 1px 0 rgba(255,244,208,.1);backdrop-filter:blur(4px);transition:border-color .18s ease,box-shadow .18s ease}
+.fp-game .fp-opponent.is-turn{border-color:#f3cb68;background:linear-gradient(165deg,rgba(22,74,54,.92) 0%,rgba(12,48,35,.94) 100%);box-shadow:0 0 0 2px rgba(243,203,104,.38),0 0 24px rgba(243,203,104,.26),0 8px 20px rgba(2,14,10,.42)}
+.fp-game .fp-backs i,.fp-game .fp-wall-backs i{border:1.5px solid #e9deb8;border-radius:4px;background:linear-gradient(145deg,#4f9c76 0%,#2d6c50 65%,#1f503a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 2.5px 0 #113426,0 3px 5px rgba(0,0,0,.35)}
+
+/* Soft Recessed Discard Wells (replacing boxy Excel grid lines) */
+.fp-game .fp-river-top,.fp-game .fp-river-bottom{border:1px solid rgba(226,204,148,.16);border-radius:12px;background:rgba(5,26,18,.22);box-shadow:inset 0 2px 12px rgba(2,16,11,.34)}
+.fp-game .fp-river-label{padding:4px 9px 3px;font-size:10px;font-weight:750;letter-spacing:.02em;color:rgba(242,235,208,.92);background:linear-gradient(90deg,rgba(7,31,22,.62) 0%,rgba(7,31,22,.28) 100%);border-bottom:1px solid rgba(226,204,148,.12);transition:background .15s ease}
+.fp-game .fp-river-label:hover{background:linear-gradient(90deg,rgba(18,68,49,.78) 0%,rgba(14,52,38,.45) 100%);color:#ffeba8}
+.fp-game .fp-river-label small{color:rgba(222,208,162,.82)}
+.fp-game .fp-river-left .fp-river-label,.fp-game .fp-river-right .fp-river-label{border-radius:8px;border:1px solid rgba(226,204,148,.16);background:rgba(7,31,22,.54)}
+.fp-game .fp-zone-melds{border-bottom:1px solid rgba(226,204,148,.14);background:rgba(255,248,220,.04);padding:3px 6px}
+.fp-game .fp-river-left .fp-zone-melds,.fp-game .fp-river-right .fp-zone-melds{border:1px solid rgba(226,204,148,.18);border-radius:9px;background:rgba(6,28,20,.38);box-shadow:inset 0 1px 6px rgba(2,15,10,.28)}
+.fp-game .fp-meld-set{background:rgba(247,239,216,.92);border:1px solid rgba(196,178,136,.6);box-shadow:0 2px 5px rgba(2,14,10,.32)}
+
+/* Sculpted Center Compass Plaque (风圈盘) */
+.fp-game .fp-table-center{left:50%;top:32.5%;width:clamp(192px,26%,268px);height:35%;transform:translateX(-50%);border-radius:18px;background:radial-gradient(circle at 50% 42%,rgba(8,35,25,.68) 0%,rgba(5,25,18,.48) 76%,rgba(4,20,14,.32) 100%);border:1px solid rgba(226,194,118,.38);box-shadow:inset 0 0 0 4px rgba(226,194,118,.07),0 10px 28px rgba(2,14,10,.36);padding:6px 10px;gap:5px}
+.fp-game .fp-round-badge{background:linear-gradient(180deg,#184936,#0f3325);border:1px solid rgba(232,198,118,.52);color:#ffe9a4;font-weight:800;letter-spacing:.06em;box-shadow:0 2px 6px rgba(0,0,0,.28)}
+.fp-game .fp-wall-mark b{font-size:22px;color:#fff4ce;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.fp-game .fp-wall-mark small{color:rgba(228,222,196,.8);letter-spacing:.04em}
+.fp-game .fp-table-last.active{padding:5px 9px;border:1.5px solid #f7cf73;border-radius:11px;background:radial-gradient(circle,rgba(255,232,164,.18) 0%,rgba(255,232,164,.05) 100%);box-shadow:0 0 22px rgba(247,207,115,.42),0 6px 14px rgba(0,0,0,.35)}
+.fp-game .fp-table-last.draw-event{padding:4px 8px;border-radius:10px;background:rgba(226,248,214,.1);box-shadow:0 0 0 1px rgba(196,232,174,.38)}
+
+/* Tactile 3D Ivory & Jade Mahjong Tiles */
+.fp-game .tile{background:linear-gradient(168deg,#fffefb 0%,#f8f3e4 74%,#ede4cc 100%);border:1px solid #d5ccb4;border-bottom:3px solid #3f7e5f;border-radius:6px;box-shadow:0 3px 6px rgba(2,16,11,.42),inset 0 1px 0 #ffffff}
+.fp-game .fp-tile .tile{border-bottom:4.5px solid #3b7b5c;border-radius:7px;box-shadow:0 6px 12px rgba(2,14,10,.48),0 2px 3px rgba(2,14,10,.32),inset 0 1px 0 #ffffff}
+.fp-game .fp-tile{transition:transform .16s cubic-bezier(.2,.9,.3,1),filter .16s ease,border-color .16s ease}
+.fp-game .fp-tile:not(:disabled):hover{transform:translateY(-5px)}
+.fp-game .fp-tile.selected{border-color:#f5cd68;background:rgba(255,236,168,.18);transform:translateY(-10px);box-shadow:0 0 16px rgba(245,205,104,.45)}
+.fp-game .fp-tile.new-draw{border-color:#98df92;background:rgba(218,255,204,.14);box-shadow:0 0 14px rgba(152,223,146,.38)}
+
+/* Cohesive Parchment-Brass Action Bar + Velvet-Lined Hand Rack */
+.fp-game .fp-decision-bar{background:linear-gradient(180deg,#f8f2df 0%,#eee3c6 100%);border-top:2px solid #c69a52;box-shadow:inset 0 1px 0 rgba(255,255,255,.72);color:#233e28}
+.fp-game .fp-decision-bar.is-claim{background:linear-gradient(180deg,#fff3c9 0%,#fae4a4 100%);border-top-color:#d89c2e}
+.fp-game .fp-decision-bar .fp-call,.fp-game .fp-decision-bar .fp-win-button{background:linear-gradient(180deg,#306f45,#215433);color:#fff8df;border:1px solid #1a4228;box-shadow:0 2px 0 #13311d,0 4px 10px rgba(14,44,24,.28)}
+.fp-game .fp-decision-bar .fp-call:hover,.fp-game .fp-decision-bar .fp-win-button:hover{background:linear-gradient(180deg,#387f4f,#27623c)}
+.fp-game .fp-own-seat{position:relative;background:linear-gradient(180deg,#184432 0%,#113124 62%,#0b2218 100%);border-top:3px solid #bf924f;box-shadow:inset 0 8px 18px rgba(2,14,10,.42),inset 0 1px 0 rgba(255,232,172,.28)}
+.fp-game .fp-own-seat.is-turn{border-top-color:#f5cc66;box-shadow:inset 0 3px 12px rgba(245,204,102,.2),inset 0 8px 18px rgba(2,14,10,.38)}
+.fp-game .fp-rack{position:relative;padding:12px 6px 8px}
+/* Subtle carved wooden rack ledge underneath the 14 hand tiles */
+.fp-game .fp-rack::after{content:"";position:absolute;left:2%;right:2%;bottom:2px;height:5px;border-radius:999px;background:linear-gradient(180deg,#8c6134 0%,#593a1c 100%);box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,222,162,.32);pointer-events:none}
+.fp-game .fp-tile{z-index:1}
+
+@media(hover:none){.fp-game .fp-tile:not(:disabled):hover{transform:none}}
+@media(max-width:600px){
+  .fp-game-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .fp-game .fp-table-frame{border-width:5px;border-radius:14px}
+  .fp-game .fp-table-center{left:50%;top:31%;width:50%;height:38%;transform:translateX(-50%);border-radius:12px;padding:3px 4px;gap:2px}
+  .fp-game .fp-table-last .tile{width:28px;height:39px}
+  .fp-game .fp-wall-mark b{font-size:16px}
+  .fp-game .fp-rack{padding:8px 2px 5px;gap:5px 2px}
+  .fp-game .fp-tile .tile{width:clamp(36px,calc((100vw - 56px) / 8.2),45px);border-bottom-width:3px}
+  .fp-game .fp-tile.selected{transform:translateY(-6px)}
+  .fp-game .fp-rack::after{display:none}
+}

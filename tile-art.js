@@ -101,7 +101,8 @@
       : s === 'f'
         ? flowers[n - 1]
         : String(index + n).padStart(2, '0') + '-' + ({ m: 'characters', p: 'circles', s: 'bamboos' }[s]) + '-' + n;
-    return `assets/hongkong/${file}.svg`;
+    const base = typeof g.MAHJONG_ASSET_BASE === 'string' ? g.MAHJONG_ASSET_BASE : '';
+    return `${base}assets/hongkong/${file}.svg`;
   }
 
   // In-memory data-URI + decoded-image cache eliminates blank white tiles during play.

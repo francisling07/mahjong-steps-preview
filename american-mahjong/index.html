@@ -35,20 +35,23 @@
 <body>
   <div class="shell">
     <header>
-      <a class="brand" href="../" aria-label="雀步 · Mahjong Steps">
+      <a class="brand" href="../?lang=zh" aria-label="雀步 · Mahjong Steps">
         <span class="brandmark">雀</span>
         <span>雀步 <small>MAHJONG STEPS</small></span>
       </a>
       <nav class="sp-nav" aria-label="主导航">
-        <a href="../">首页</a><a href="../guide/">5 分钟入门</a><a href="../play/">在线牌桌</a><a href="../daily-mahjong-puzzle/">每日 5 题</a><a href="../hong-kong-mahjong/">香港麻将</a><a href="../mcr-mahjong-81-fans/">国标 81 番</a><a href="../sichuan-mahjong/">四川血战</a>
+        <a href="../?lang=zh">首页</a><a href="../guide/">5 分钟入门</a><a href="../play/">在线牌桌</a><a href="../daily-mahjong-puzzle/">每日 5 题</a><a href="../hong-kong-mahjong/">香港麻将</a><a href="../mcr-mahjong-81-fans/">国标 81 番</a><a href="../sichuan-mahjong/">四川血战</a>
       </nav>
-      <div class="sp-lang" aria-label="Language">
-        <a href="../american-mahjong/" hreflang="zh-Hans" aria-current="true">简</a><a href="../tw/american-mahjong/" hreflang="zh-Hant">繁</a><a href="../en/american-mahjong/" hreflang="en">EN</a>
-      </div>
+      <label class="language">
+        <span class="sr">Language</span>
+        <select aria-label="Language" onchange="if(this.value)location.href=this.value">
+          <option value="../american-mahjong/" selected>简体中文</option><option value="../tw/american-mahjong/">繁體中文</option><option value="../en/american-mahjong/">English</option>
+        </select>
+      </label>
     </header>
     <main>
       
-    <nav class="sp-crumb" aria-label="Breadcrumb"><a href="../">首页</a><span>/</span><span>美式麻将玩法指南</span></nav>
+    <nav class="sp-crumb" aria-label="Breadcrumb"><a href="../?lang=zh">首页</a><span>/</span><span>美式麻将玩法指南</span></nav>
     <section class="sp-hero">
       <div class="eyebrow">AMERICAN MAH JONGG · CHARLESTON &amp; JOKERS</div>
       <h1>美式麻将指南：Charleston 换牌、Joker 与牌型卡</h1>
