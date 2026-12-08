@@ -41,8 +41,9 @@ function copyRuntimeDir(relDir) {
         const ext = path.extname(entry.name).toLowerCase();
         const isAssetLicense = relDir === 'assets' && /^(license|attribution|readme)/i.test(entry.name);
         if (!ALLOWED_EXT.has(ext) && !isAssetLicense) continue;
-        // Never ship test files
+        // Never ship test files or large external social OG covers inside the itch.io ZIP
         if (/^test-|\.cjs$/i.test(entry.name)) continue;
+        if (relDir === 'assets' && /^og-cover/i.test(entry.name)) continue;
         const dst = path.join(STAGE_DIR, nextRel);
         fs.mkdirSync(path.dirname(dst), { recursive: true });
         fs.copyFileSync(path.join(ROOT, nextRel), dst);
@@ -54,51 +55,32 @@ function copyRuntimeDir(relDir) {
   return count;
 }
 
-function transformIndexForItch(html) {
+function transformEnHomeForItch(html) {
   let out = html;
-  // 1. Default html lang & English title for itch.io iframe
-  out = out.replace('<html lang="zh-Hans">', '<html lang="en">');
-  out = out.replace(
-    /<title>[^<]*<\/title>/,
-    '<title>Mahjong Steps — 4-Player Authentic Mahjong (Not Solitaire)</title>'
-  );
-  // 2. Replace Chinese brand/nav labels in initial paint so zero Chinese flash occurs on itch.io
-  out = out.replace(
-    /<button id="homeBtn" class="navbtn">[^<]*<\/button>/,
-    '<button id="homeBtn" class="navbtn">Home</button>'
-  );
-  out = out.replace(
-    /<button id="guideBtn" class="navbtn">[^<]*<\/button>/,
-    '<button id="guideBtn" class="navbtn">5-Min Guide</button>'
-  );
-  out = out.replace(
-    /<button id="dailyBtn" class="navbtn">[^<]*<\/button>/,
-    '<button id="dailyBtn" class="navbtn">Daily 5</button>'
-  );
-  out = out.replace(
-    /<button id="vaultBtn" class="navbtn">[^<]*<\/button>/,
-    '<button id="vaultBtn" class="navbtn">Vault &amp; Box</button>'
-  );
-  out = out.replace(
-    /<button id="learnBtn" class="navbtn">[^<]*<\/button>/,
-    '<button id="learnBtn" class="navbtn">Explore styles</button>'
-  );
-  out = out.replace('<option value="en">English</option>', '<option value="en" selected>English</option>');
-  out = out.replace(
-    /<span id="foot">[^<]*<\/span>/,
-    '<span id="foot">Authentic 4-player Mahjong practice (Not Solitaire)</span>'
-  );
-  // 3. Remove Chinese prerendered body so app.js renders English immediately on first frame
-  out = out.replace(
-    /<main id="app" data-prerendered="zh">[\s\S]*?<\/main>/,
-    '<main id="app"><section class="hero"><div><div class="eyebrow">AUTHENTIC 4-PLAYER MAHJONG (NOT SOLITAIRE)</div><h1>Mahjong Steps</h1><p>Loading 4-player table &amp; Daily 5 puzzles…</p></div></section></main>'
-  );
-  // 4. Inject itch.io runtime config (English default + mahjongsteps.com external origin for share/guide links)
-  const bootConfig = "  <script>window.MAHJONG_DEFAULT_LANG='en';window.MAHJONG_EXTERNAL_ORIGIN='https://mahjongsteps.com/';</script>\n";
-  if (!out.includes('<script src="meld.js" defer></script>')) {
-    throw new Error('Expected <script src="meld.js" defer></script> anchor in index.html');
+  // 1. Convert subdirectory ../ asset/script/style paths from en/index.html to ZIP-root paths
+  out = out.replace(/href="\.\.\/assets\/og-cover-en\.png"/g, 'href="https://mahjongsteps.com/assets/og-cover-en.png"');
+  out = out.replace(/(href|src)="\.\.\/(style\.css|course\/|playground\/|assets\/|meld\.js|tile-art\.js|tile-utils\.js|app\.js)/g, '$1="$2');
+  // 2. Point prerendered SEO guide links & language links to external mahjongsteps.com with target="_blank"
+  out = out.replace(/<a href="\.\.\/en\/([^"]+)">/g, '<a href="https://mahjongsteps.com/en/$1" target="_blank" rel="noopener">');
+  out = out.replace(/href="\.\.\/\?lang=zh"/g, 'href="https://mahjongsteps.com/?lang=zh"');
+  out = out.replace(/href="\.\.\/(tw|en)\/"/g, 'href="https://mahjongsteps.com/$1/"');
+  // 3. Replace subdirectory SPA boot config with itch.io root runtime config
+  const subCfg = "<script>window.MAHJONG_ASSET_BASE='../';window.MAHJONG_SITE_ROOT='../';window.MAHJONG_PAGE_LANG='en';</script>";
+  const itchCfg = "<script>window.MAHJONG_DEFAULT_LANG='en';window.MAHJONG_EXTERNAL_ORIGIN='https://mahjongsteps.com/';</script>";
+  if (!out.includes(subCfg)) {
+    throw new Error('Expected subdirectory SPA config anchor in en/index.html');
   }
-  out = out.replace('  <script src="meld.js" defer></script>', bootConfig + '  <script src="meld.js" defer></script>');
+  out = out.replace(subCfg, itchCfg);
+  // 4. Audit: zero leaked Chinese characters outside language switcher options
+  const cleaned = out
+    .replace(/<label class="language"[\s\S]*?<\/label>/g, ' ')
+    .replace(/<div class="seo-links-langs"[\s\S]*?<\/div>/g, ' ')
+    .replace(/<script[\s\S]*?<\/script>/g, ' ')
+    .replace(/<[^>]+>/g, ' ');
+  const leak = cleaned.match(/[\u4e00-\u9fff].{0,15}/);
+  if (leak) {
+    throw new Error(`itch.io index.html leaked Chinese text: ${leak[0]}`);
+  }
   return out;
 }
 
@@ -109,11 +91,11 @@ function build() {
 
   let totalFiles = 0;
   for (const rel of ROOT_FILES) {
-    const src = path.join(ROOT, rel);
+    const src = rel === 'index.html' ? path.join(ROOT, 'en', 'index.html') : path.join(ROOT, rel);
     const dst = path.join(STAGE_DIR, rel);
     if (rel === 'index.html') {
       const html = fs.readFileSync(src, 'utf8');
-      fs.writeFileSync(dst, transformIndexForItch(html), 'utf8');
+      fs.writeFileSync(dst, transformEnHomeForItch(html), 'utf8');
     } else {
       fs.copyFileSync(src, dst);
     }

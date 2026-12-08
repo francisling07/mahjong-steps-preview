@@ -110,5 +110,5 @@ fi
 systemctl enable --now caddy
 systemctl reload caddy
 systemctl --no-pager --full status caddy
-echo "网站文件部署完成。请确保 $domain 和 www.$domain 均解析到 192.210.136.64。"
+echo "网站文件部署完成。请确保 $domain 和 www.$domain 均已正确解析到目标 VPS IP。"
 echo '证书是否签发成功请检查：journalctl -u caddy -n 40 --no-pager'

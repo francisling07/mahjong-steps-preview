@@ -381,7 +381,7 @@ function renderSeoOverview() {
         ['mcr-mahjong-81-fans/', 'Chinese Official MCR 81 Patterns'],
         ['sichuan-mahjong/', 'Sichuan Blood Battle Rules'],
         ['american-mahjong/', 'American Mahjong Guide'],
-        ['mahjong-tiles/', 'All 43 Mahjong Tiles Explained']
+        ['mahjong-tiles/', 'All 144 Mahjong Tiles Chart & Names']
       ]
     : lang === 'tw'
       ? [
@@ -392,7 +392,7 @@ function renderSeoOverview() {
           ['mcr-mahjong-81-fans/', '中國國標麻將 MCR 81 番圖解'],
           ['sichuan-mahjong/', '四川麻將血戰到底規則與算番'],
           ['american-mahjong/', '美式麻將 Charleston 與 Joker 指南'],
-          ['mahjong-tiles/', '麻雀 43 張牌圖鑑與名稱含義']
+          ['mahjong-tiles/', '麻雀牌圖鑑大全（144張/43種名稱）']
         ]
       : [
           ['guide/', '5 分钟学会麻将入门指南'],
@@ -402,7 +402,7 @@ function renderSeoOverview() {
           ['mcr-mahjong-81-fans/', '中国国标麻将 MCR 81 番图解'],
           ['sichuan-mahjong/', '四川麻将血战到底规则与算番'],
           ['american-mahjong/', '美式麻将 Charleston 与 Joker 指南'],
-          ['mahjong-tiles/', '麻将 43 张牌图鉴与名称含义']
+          ['mahjong-tiles/', '麻将牌图鉴大全（144张/43种名称）']
         ];
   const extBase = (typeof window !== 'undefined' && typeof window.MAHJONG_EXTERNAL_ORIGIN === 'string' && /^https?:/.test(window.MAHJONG_EXTERNAL_ORIGIN))
     ? window.MAHJONG_EXTERNAL_ORIGIN.replace(/\/+$/, '') + '/'
