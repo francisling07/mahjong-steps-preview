@@ -10,7 +10,7 @@ const vm = require('node:vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const ORIGIN = 'https://mahjongsteps.com';
-const LASTMOD = '2026-12-01';
+const LASTMOD = '2026-12-08';
 
 // Load project data modules safely in a minimal sandbox
 function loadDataModules() {
@@ -130,7 +130,7 @@ const TOPICS = [
   {
     slug: 'mahjong-tiles',
     nav: L('麻将牌图鉴', '麻雀牌圖鑑', 'Tile Library'),
-    dir: L('麻将 43 张牌图鉴与名称含义', '麻雀 43 張牌圖鑑與名稱含義', 'All 43 Mahjong Tiles Explained'),
+    dir: L('麻将牌图鉴大全（144张/43种名称）', '麻雀牌圖鑑大全（144張/43種名稱）', 'All 144 Mahjong Tiles Chart & Names'),
     priority: '0.8'
   }
 ];
@@ -228,8 +228,15 @@ function renderDirectory(slug, lang, rootRel) {
   </nav>`;
 }
 
+function ogImageFor(lang) {
+  return lang === 'en'
+    ? { file: 'assets/og-cover-en.png', url: `${ORIGIN}/assets/og-cover-en.png`, width: 1200, height: 669 }
+    : { file: 'assets/og-cover.png', url: `${ORIGIN}/assets/og-cover.png`, width: 1200, height: 630 };
+}
+
 function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml }) {
   const ui = SITE_UI[lang];
+  const og = ogImageFor(lang);
   const depth = (lang === 'zh' ? 0 : 1) + (slug ? 1 : 0);
   const rootRel = depth === 0 ? './' : '../'.repeat(depth);
   const canonical = absUrl(slug, lang);
@@ -269,20 +276,21 @@ function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml }) {
   <link rel="canonical" href="${canonical}">
   ${hreflangs}
   <link rel="icon" type="image/svg+xml" href="${rootRel}assets/favicon.svg">
-  <link rel="apple-touch-icon" href="${rootRel}assets/og-cover.png">
+  <link rel="apple-touch-icon" href="${rootRel}${og.file}">
   <meta property="og:type" content="${slug ? 'article' : 'website'}">
   <meta property="og:site_name" content="${esc(ui.siteName)}">
   <meta property="og:url" content="${canonical}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(desc)}">
-  <meta property="og:image" content="${ORIGIN}/assets/og-cover.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image" content="${og.url}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="${og.width}">
+  <meta property="og:image:height" content="${og.height}">
   <meta property="og:locale" content="${ui.ogLocale}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
   <meta name="twitter:description" content="${esc(desc)}">
-  <meta name="twitter:image" content="${ORIGIN}/assets/og-cover.png">
+  <meta name="twitter:image" content="${og.url}">
   <link rel="stylesheet" href="${rootRel}style.css">
   <link rel="stylesheet" href="${rootRel}seo-pages.css">
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
@@ -294,7 +302,7 @@ function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml }) {
         <span class="brandmark">${esc(ui.brandMark)}</span>
         <span>${esc(ui.brandMain)} <small>${esc(ui.brandSub)}</small></span>
       </a>
-      <nav class="sp-nav" aria-label="${esc(lang === 'en' ? 'Primary navigation' : '主导航')}">
+      <nav class="sp-nav" aria-label="${esc(lang === 'en' ? 'Primary navigation' : (lang === 'tw' ? '主導覽' : '主导航'))}">
         ${navLinks}
       </nav>
       <label class="language">
@@ -439,8 +447,8 @@ function buildLocalizedHome(lang) {
     },
     en: {
       title: 'Free 4-Player Authentic Mahjong Online (Not Solitaire) | Mahjong Steps',
-      desc: 'Play authentic 4-player Mahjong free in your browser — NOT tile-matching Solitaire. Practise Hong Kong, Chinese Official (MCR 81 fans), Sichuan Blood Battle, and American Mah Jongg with an AI Target-Route coach, 100% local fair shuffle with shareable Deal Seeds, and Daily 5 WWYD & Scoring puzzles.',
-      keywords: '4-player mahjong online, authentic mahjong not solitaire, free online mahjong, learn mahjong, daily mahjong puzzle, hong kong mahjong scoring, mcr mahjong 81 fans, sichuan mahjong rules, american mahjong guide',
+      desc: 'Play authentic 4-player Mahjong online free — NOT tile-matching Solitaire. Hong Kong, MCR (81 fans), Sichuan & American tables with AI coach and Daily 5 puzzles.',
+      keywords: '4-player mahjong online, four player mahjong, 4 person mahjong, authentic mahjong not solitaire, free online mahjong, learn mahjong, daily mahjong puzzle, hong kong mahjong scoring, mcr mahjong 81 fans, sichuan mahjong rules, american mahjong guide',
       navLabel: 'Primary navigation',
       nav: { home: 'Home', guide: '5-Min Guide', daily: 'Daily 5', vault: 'Vault & Box', learn: 'Explore styles' },
       eyebrow: 'AUTHENTIC 4-PLAYER MAHJONG (NOT SOLITAIRE)',
@@ -477,6 +485,7 @@ function buildLocalizedHome(lang) {
     }
   }[lang];
 
+  const og = ogImageFor(lang);
   const canonical = absUrl('', lang);
   const hreflangs = [
     `<link rel="alternate" hreflang="zh-Hans" href="${absUrl('', 'zh')}">`,
@@ -496,7 +505,7 @@ function buildLocalizedHome(lang) {
         operatingSystem: 'Any (Web Browser)',
         browserRequirements: 'Requires JavaScript for interactive tables',
         inLanguage: ui.htmlLang,
-        image: `${ORIGIN}/assets/og-cover.png`,
+        image: og.url,
         description: copy.desc,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
       },
@@ -532,17 +541,17 @@ function buildLocalizedHome(lang) {
   <link rel="canonical" href="${canonical}">
   ${hreflangs}
   <link rel="icon" type="image/svg+xml" href="${rootRel}assets/favicon.svg">
-  <link rel="apple-touch-icon" href="${rootRel}assets/og-cover.png">
+  <link rel="apple-touch-icon" href="${rootRel}${og.file}">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="${esc(ui.siteName)}">
   <meta property="og:url" content="${canonical}">
   <meta property="og:title" content="${esc(copy.title)}">
   <meta property="og:description" content="${esc(copy.desc)}">
-  <meta property="og:image" content="${ORIGIN}/assets/og-cover.png">
+  <meta property="og:image" content="${og.url}">
   <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="${og.width}">
+  <meta property="og:image:height" content="${og.height}">
   <meta property="og:locale" content="${ui.ogLocale}">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:locale:alternate" content="zh_TW">
@@ -551,7 +560,7 @@ function buildLocalizedHome(lang) {
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(copy.title)}">
   <meta name="twitter:description" content="${esc(copy.desc)}">
-  <meta name="twitter:image" content="${ORIGIN}/assets/og-cover.png">
+  <meta name="twitter:image" content="${og.url}">
 
   <link rel="stylesheet" href="${rootRel}style.css">
   <link rel="stylesheet" href="${rootRel}course/course.css" media="print" onload="this.media='all'">
@@ -667,54 +676,75 @@ function buildGuidePage(lang) {
   const c = {
     zh: {
       crumb: '5 分钟学会麻将',
-      title: '5 分钟学会麻将：零基础图文入门指南（认牌、胡牌公式、吃碰杠） | 雀步',
-      desc: '零基础怎么快速学会打麻将？一页看懂麻将牌分类、4 组 1 对万能胡牌公式、摸打流程、吃碰杠胡区别与四大主流规则，看完立刻用 AI 教练免费陪打第一局。',
-      keywords: '怎么打麻将,麻将怎么玩,麻将新手教学,5分钟学会麻将,麻将胡牌公式,吃碰杠规则',
-      h1: '5 分钟学会打麻将：零基础一页图文入门',
-      lead: '把复杂的规则先放一边。像朋友面对面教你一样，记住 4 个核心概念就能上桌开打，剩下的在 AI 教练陪打中边玩边懂。',
+      title: '5 分钟学会麻将：零基础图文入门指南（认牌、开局摆牌、胡牌公式、吃碰杠） | 雀步',
+      desc: '零基础怎么快速学会打麻将？一页看懂麻将牌分类、4 人开局抓 13 张流程、4 组 1 对万能胡牌公式、吃碰杠胡区别与四大主流规则，看完立刻用 AI 教练免费陪打第一局。',
+      keywords: '怎么打麻将,麻将怎么玩,麻将新手教学,5分钟学会麻将,4人麻将怎么摆牌,麻将胡牌公式,吃碰杠规则',
+      h1: '5 分钟学会打麻将：零基础一页图文入门与开局流程',
+      lead: '把复杂的规则先放一边。像朋友面对面教你一样，记住 4 人开局抓牌与胡牌公式这几个核心概念就能上桌开打，剩下的在 AI 教练陪打中边玩边懂。',
       openInteractive: '打开互动练习版指南 →',
       steps: [
         ['01 · 认识麻将牌（3 门数字牌 + 字牌）', '标准麻将的核心只有 34 种基础牌（每种 4 张，共 136 张）：万子（一万到九万）、筒子（一筒到九筒）、条子（一条到九条），外加风牌（东、南、西、北）与三元牌（红中、发财、白板）。', [['m1', 'm5', 'm9'], ['p2', 'p5', 'p8'], ['s1', 's5', 's9'], ['z1', 'z2', 'z5', 'z6', 'z7']]],
-        ['02 · 万能胡牌公式：4 组牌 + 1 对将（共 14 张）', '手里平时有 13 张牌，摸进或胡到第 14 张时，只要能正好拆成「4 组面子（每组 3 张）+ 1 对将牌（2 张相同）」就成胡！面子只有两种：顺子（同花色 3 张连号，如四五六筒）或刻子（3 张完全相同，如三张红中）。', [['m1', 'm2', 'm3'], ['p4', 'p5', 'p6'], ['s7', 's8', 's9'], ['z5', 'z5', 'z5'], ['p8', 'p8']]],
-        ['03 · 每回合只做一件事：摸 1 张，打 1 张', '轮到你时，先从牌墙摸 1 张（手牌变 14 张），再打出 1 张最没用的孤张（变回 13 张）。新手口诀：优先留顺子、刻子和相邻搭子，先打单张字牌和孤立边张。', [['m2', 'm3', 'm4'], ['p3', 'p4', 'p5'], ['s6', 's7', 's8'], ['p8', 'p8'], ['s3', 's4'], ['z4']]],
-        ['04 · 吃、碰、杠、胡的区别', '吃（只能吃上家的牌凑顺子，四川麻将不能吃）；碰（任意三家打出的牌，手里有 2 张相同就能碰成刻子）；杠（4 张相同，开杠后补摸 1 张）；胡（差最后 1 张就能凑齐 4 组 1 对并满足起胡番数）。', [['m3', 'm4', 'm5'], ['z5', 'z5', 'z5'], ['p6', 'p6', 'p6', 'p6']]],
-        ['05 · 选一套你想先玩的规则', '香港麻将（3 番起胡，最经典）、四川血战到底（去掉字牌、定缺一门、节奏超快）、中国国标 MCR（8 分起和、81 番竞技）、美式麻将（含 Joker 与开局换牌）。新手强烈建议先从香港麻将或四川血战开始！', null]
+        ['02 · 四人开局摆牌与发牌（庄家 14 张、闲家 13 张）', '4 位玩家按东、南、西、北逆时针入座，将牌洗匀码成四面牌墙。掷骰确定庄家（东风）与开门位置后，每人依次抓满 13 张起手牌，庄家多抓第 14 张并率先打出第一张牌，牌局正式开始。', null],
+        ['03 · 万能胡牌公式：4 组牌 + 1 对将（共 14 张）', '手里平时有 13 张牌，摸进或胡到第 14 张时，只要能正好拆成「4 组面子（每组 3 张）+ 1 对将牌（2 张相同）」就成胡！面子只有两种：顺子（同花色 3 张连号，如四五六筒）或刻子（3 张完全相同，如三张红中）。', [['m1', 'm2', 'm3'], ['p4', 'p5', 'p6'], ['s7', 's8', 's9'], ['z5', 'z5', 'z5'], ['p8', 'p8']]],
+        ['04 · 每回合只做一件事：摸 1 张，打 1 张', '轮到你时，先从牌墙摸 1 张（手牌变 14 张），再打出 1 张最没用的孤张（变回 13 张）。新手口诀：优先留顺子、刻子和相邻搭子，先打单张字牌和孤立边张。', [['m2', 'm3', 'm4'], ['p3', 'p4', 'p5'], ['s6', 's7', 's8'], ['p8', 'p8'], ['s3', 's4'], ['z4']]],
+        ['05 · 吃、碰、杠、胡的区别', '吃（只能吃上家的牌凑顺子，四川麻将不能吃）；碰（任意三家打出的牌，手里有 2 张相同就能碰成刻子）；杠（4 张相同，开杠后补摸 1 张）；胡（差最后 1 张就能凑齐 4 组 1 对并满足起胡番数）。', [['m3', 'm4', 'm5'], ['z5', 'z5', 'z5'], ['p6', 'p6', 'p6', 'p6']]],
+        ['06 · 选一套你想先玩的规则', '香港麻将（3 番起胡，最经典）、四川血战到底（去掉字牌、定缺一门、节奏超快）、中国国标 MCR（8 分起和、81 番竞技）、美式麻将（含 Joker 与开局换牌）。新手强烈建议先从香港麻将或四川血战开始！', null]
+      ],
+      faqTitle: '新手常见入门问题',
+      faqs: [
+        ['四人麻将开局每人拿几张牌？', '常规 4 人麻将（香港、国标 MCR、四川）每位闲家起手拿 13 张牌，庄家多摸 1 张拿 14 张并先出牌；之后每回合维持 13 张，摸进或胡到第 14 张即可胡牌。'],
+        ['吃、碰、杠的优先级怎么算？', '同一张弃牌如果有多人想要：胡牌优先于碰/杠，碰/杠优先于吃牌；而且「吃」只能吃上家（左手边）打出的牌，碰和胡则可以接任意三家打出的牌。'],
+        ['零基础学麻将应该先练哪一种规则？', '最推荐从香港麻将（3 番起胡，节奏温和、番种经典）或四川血战到底（去掉字牌、规则极简、胡牌率高）入手。']
       ],
       bannerTitle: '看懂公式了？现在让 AI 教练陪你打第一局！',
       bannerDesc: '自动开启慢速节奏与常驻「目标路线 AI 建议」，每步告诉你该打哪张、为什么打，开局还送 +1 张免费盲盒券！'
     },
     tw: {
       crumb: '5 分鐘學會麻雀',
-      title: '5 分鐘學會打麻雀：零基礎圖文入門指南（認牌、胡牌公式、吃碰槓） | 雀步',
-      desc: '零基礎怎麼快速學會打麻雀？一頁看懂麻雀牌分類、4 組 1 對萬能胡牌公式、摸打流程、上碰槓胡區別與四大主流規則，看完立刻開啟 AI 教練免費陪打第一局。',
-      keywords: '怎麼打麻雀,麻雀新手教學,香港麻雀入門,5分鐘學會麻雀,麻雀胡牌公式',
-      h1: '5 分鐘學會打麻雀：零基礎一頁圖文入門',
-      lead: '把複雜的番數表先放一邊。像朋友面對面教你一樣，記住這 4 個核心概念就能直接上桌，剩下的在 AI 教練陪打中邊玩邊懂。',
+      title: '5 分鐘學會打麻雀：零基礎圖文入門指南（認牌、開局擺牌、胡牌公式、上碰槓） | 雀步',
+      desc: '零基礎怎麼快速學會打麻雀？一頁看懂麻雀牌分類、4 人開局抓 13 張流程、4 組 1 對萬能胡牌公式、上碰槓胡區別與四大主流規則，看完立刻開啟 AI 教練免費陪打第一局。',
+      keywords: '怎麼打麻雀,麻雀新手教學,香港麻雀入門,5分鐘學會麻雀,4人麻雀擺牌,麻雀胡牌公式',
+      h1: '5 分鐘學會打麻雀：零基礎一頁圖文入門與開局流程',
+      lead: '把複雜的番數表先放一邊。像朋友面對面教你一樣，記住 4 人開局抓牌與胡牌公式這幾個核心概念就能直接上桌，剩下的在 AI 教練陪打中邊玩邊懂。',
       openInteractive: '打開互動練習版指南 →',
       steps: [
         ['01 · 認識麻雀牌（3 門數字牌 + 字牌）', '標準麻雀核心只有 34 種基礎牌（每種 4 張，共 136 張）：萬子（一萬到九萬）、筒子（一筒到九筒）、索子（一索到九索），外加風牌（東、南、西、北）與三元牌（紅中、發財、白板）。', [['m1', 'm5', 'm9'], ['p2', 'p5', 'p8'], ['s1', 's5', 's9'], ['z1', 'z2', 'z5', 'z6', 'z7']]],
-        ['02 · 萬能胡牌公式：4 組牌 + 1 對眼（共 14 張）', '手裡平時有 13 張牌，摸進或食出第 14 張時，只要能正好拆成「4 組面子（每組 3 張）+ 1 對眼（2 張相同）」就成胡！面子只有兩種：順子（同花色 3 張連號）或刻子（3 張完全相同）。', [['m1', 'm2', 'm3'], ['p4', 'p5', 'p6'], ['s7', 's8', 's9'], ['z5', 'z5', 'z5'], ['p8', 'p8']]],
-        ['03 · 每回合只做一件事：摸 1 張，打 1 張', '輪到你時，先從牌牆摸 1 張（變 14 張），再打出 1 張最孤立的牌（變回 13 張）。新手口訣：優先留順子、刻子與相鄰搭子，先打單張字牌與孤立邊張。', [['m2', 'm3', 'm4'], ['p3', 'p4', 'p5'], ['s6', 's7', 's8'], ['p8', 'p8'], ['s3', 's4'], ['z4']]],
-        ['04 · 吃（上）、碰、槓、胡的區別', '吃／上（只能吃上家的牌湊順子，四川麻將不能吃）；碰（任意三家打出的牌，手裡有 2 張相同即可碰）；槓（4 張相同，開槓後補摸 1 張）；胡（湊齊 4 組 1 對並達起胡番數）。', [['m3', 'm4', 'm5'], ['z5', 'z5', 'z5'], ['p6', 'p6', 'p6', 'p6']]],
-        ['05 · 選一套你想先玩的規則', '香港麻雀（3 番起胡，最經典）、四川血戰到底（定缺一門、節奏最快）、中國國標 MCR（8 分起和、81 番競技）、美式麻將（含 Joker 與 Charleston 換牌）。', null]
+        ['02 · 四人開局擺牌與發牌（莊家 14 張、閒家 13 張）', '4 位玩家按東、南、西、北逆時針入座並將牌碼成四面牌牆。擲骰決定莊家與開門位置後，每人依序抓滿 13 張起手牌，莊家多抓第 14 張並率先打出第一張牌，牌局正式開始。', null],
+        ['03 · 萬能胡牌公式：4 組牌 + 1 對眼（共 14 張）', '手裡平時有 13 張牌，摸進或食出第 14 張時，只要能正好拆成「4 組面子（每組 3 張）+ 1 對眼（2 張相同）」就成胡！面子只有兩種：順子（同花色 3 張連號）或刻子（3 張完全相同）。', [['m1', 'm2', 'm3'], ['p4', 'p5', 'p6'], ['s7', 's8', 's9'], ['z5', 'z5', 'z5'], ['p8', 'p8']]],
+        ['04 · 每回合只做一件事：摸 1 張，打 1 張', '輪到你時，先從牌牆摸 1 張（變 14 張），再打出 1 張最孤立的牌（變回 13 張）。新手口訣：優先留順子、刻子與相鄰搭子，先打單張字牌與孤立邊張。', [['m2', 'm3', 'm4'], ['p3', 'p4', 'p5'], ['s6', 's7', 's8'], ['p8', 'p8'], ['s3', 's4'], ['z4']]],
+        ['05 · 吃（上）、碰、槓、胡的區別', '吃／上（只能吃上家的牌湊順子，四川麻將不能吃）；碰（任意三家打出的牌，手裡有 2 張相同即可碰）；槓（4 張相同，開槓後補摸 1 張）；胡（湊齊 4 組 1 對並達起胡番數）。', [['m3', 'm4', 'm5'], ['z5', 'z5', 'z5'], ['p6', 'p6', 'p6', 'p6']]],
+        ['06 · 選一套你想先玩的規則', '香港麻雀（3 番起胡，最經典）、四川血戰到底（定缺一門、節奏最快）、中國國標 MCR（8 分起和、81 番競技）、美式麻將（含 Joker 與 Charleston 換牌）。', null]
+      ],
+      faqTitle: '新手常見入門問題',
+      faqs: [
+        ['四人麻雀開局每人拿幾張牌？', '標準香港麻雀、國標與四川麻將中，每位閒家起手拿 13 張牌，莊家拿 14 張並先出牌；對局中維持 13 張，湊齊第 14 張即成胡。'],
+        ['上（吃）、碰、槓的優先權怎麼算？', '胡牌優先於碰／槓，碰／槓優先於上（吃）；「上」只能取上家（左手邊）打出的牌，碰與胡則可接任意三家棄牌。'],
+        ['零基礎建議從哪一套規則開始？', '推薦先從香港麻雀（3 番起胡、番種經典易懂）或四川血戰到底（無字牌、節奏快）上手。']
       ],
       bannerTitle: '看懂公式了？現在讓 AI 教練陪你打第一局！',
       bannerDesc: '自動開啟慢節奏與常駐「目標路線 AI 建議」，每步解釋該打哪張、為什麼打，開局還送 +1 張免費盲盒券！'
     },
     en: {
       crumb: '5-Minute Guide',
-      title: 'How to Play 4-Player Mahjong in 5 Minutes (Not Solitaire) | Mahjong Steps',
-      desc: 'Learn how to play authentic 4-player Mahjong (not tile-matching Solitaire) in 5 minutes with clear tile visuals: the 34 base tiles, the 4 sets + 1 pair formula, turn flow, Chow/Pung/Kong calls, and an AI-coached table.',
-      keywords: 'how to play mahjong, 4 player mahjong rules not solitaire, learn mahjong in 5 minutes, mahjong beginner guide, chow pung kong mahjong',
-      h1: 'Learn 4-Player Mahjong in 5 Minutes: Visual Beginner Guide (Not Solitaire)',
-      lead: 'Real 4-player table Mahjong — not tile-matching Solitaire. Learn the 4 core ideas the way a friend teaches you across a real table, then play your very first hand with a live AI coach.',
+      title: 'How to Play 4-Player Mahjong: 5-Min Rules & Setup (Not Solitaire) | Mahjong Steps',
+      desc: 'Learn how to play and set up authentic 4-player Mahjong (Not Solitaire) in 5 minutes: table setup, 13-tile deal, 4 sets + 1 pair formula, Chow/Pung/Kong & free AI table.',
+      keywords: 'how to play 4 player mahjong, how to play mahjong 4 players, how to set up mahjong for 4 players, 4 player mahjong, four player mahjong, 4 person mahjong, mahjong rules not solitaire',
+      h1: 'How to Play 4-Player Mahjong in 5 Minutes: Rules & Setup (Not Solitaire)',
+      lead: 'Real 4-player (four-person) table Mahjong — never tile-matching Solitaire. Learn how to set up the table, deal 13 tiles, and win with 4 sets + 1 pair, then play your first hand with a live AI coach.',
       openInteractive: 'Open Interactive Guide with Mini-Puzzles →',
       steps: [
-        ['01 · Meet the Tiles (3 Numbered Suits + Honours)', 'Standard Mahjong uses 34 unique tile types (4 copies each = 136 tiles): Characters (1–9), Dots (1–9), Bamboo (1–9), plus 4 Winds (East, South, West, North) and 3 Dragons (Red, Green, White).', [['m1', 'm5', 'm9'], ['p2', 'p5', 'p8'], ['s1', 's5', 's9'], ['z1', 'z2', 'z5', 'z6', 'z7']]],
-        ['02 · The Universal Winning Formula: 4 Sets + 1 Pair (14 Tiles)', 'You hold 13 tiles and draw or claim a 14th to win. Your 14 tiles must split cleanly into 4 sets of 3 tiles (either a Sequence like 4-5-6 Dots or a Triplet of 3 identical tiles) plus 1 Pair of 2 identical tiles.', [['m1', 'm2', 'm3'], ['p4', 'p5', 'p6'], ['s7', 's8', 's9'], ['z5', 'z5', 'z5'], ['p8', 'p8']]],
-        ['03 · Turn Flow: Draw 1, Discard 1', 'On your turn, draw 1 tile from the wall (14 tiles), then discard 1 unwanted tile face-up into your river (back to 13). Beginner rule of thumb: keep completed sets and adjacent connectors; discard lone honours first.', [['m2', 'm3', 'm4'], ['p3', 'p4', 'p5'], ['s6', 's7', 's8'], ['p8', 'p8'], ['s3', 's4'], ['z4']]],
-        ['04 · Calling Tiles: Chow, Pung, Kong & Win', 'Chow completes a 3-tile sequence using only the player to your left’s discard (disabled in Sichuan). Pung completes a triplet from any opponent’s discard. Kong declares 4 identical tiles and draws a replacement tile. Win completes your 14-tile hand!', [['m3', 'm4', 'm5'], ['z5', 'z5', 'z5'], ['p6', 'p6', 'p6', 'p6']]],
-        ['05 · Pick Your Ruleset', 'Hong Kong (3-faan minimum, classic & friendly), Sichuan Blood Battle (no honours, missing suit, blazing fast), Chinese Official MCR (8-point minimum, 81 tournament patterns), or American Mah Jongg (Charleston pass & Jokers).', null]
+        ['01 · Meet the Tiles (3 Numbered Suits + Honours)', 'Standard 4-player Mahjong uses 34 unique tile types (4 copies each = 136 tiles, or 144 with 8 bonus Flowers): Characters (1–9), Dots (1–9), Bamboo (1–9), plus 4 Winds (East, South, West, North) and 3 Dragons (Red, Green, White).', [['m1', 'm5', 'm9'], ['p2', 'p5', 'p8'], ['s1', 's5', 's9'], ['z1', 'z2', 'z5', 'z6', 'z7']]],
+        ['02 · How to Set Up Mahjong for 4 Players (Walls, Dealer & 13-Tile Deal)', 'Seat 4 players counter-clockwise as East, South, West, and North. Shuffle face-down and stack 4 straight walls (17 or 18 stacks of 2 tiles per player). Roll dice to pick the East dealer and break the wall. Starting with East, deal 13 tiles to each player (4 tiles at a time for 3 rounds, then 1 each); East draws a 14th tile and makes the first discard.', null],
+        ['03 · The Universal Winning Formula: 4 Sets + 1 Pair (14 Tiles)', 'During play you hold 13 tiles and draw or claim a 14th to win. Your 14 tiles must split cleanly into 4 sets of 3 tiles (either a Sequence like 4-5-6 Dots or a Triplet of 3 identical tiles) plus 1 Pair of 2 identical tiles.', [['m1', 'm2', 'm3'], ['p4', 'p5', 'p6'], ['s7', 's8', 's9'], ['z5', 'z5', 'z5'], ['p8', 'p8']]],
+        ['04 · Turn Flow: Draw 1, Discard 1', 'Play moves counter-clockwise. On your turn, draw 1 tile from the wall (14 tiles), then discard 1 unwanted tile face-up into the center (back to 13). Beginner rule of thumb: keep completed sets and adjacent connectors; discard lone honours first.', [['m2', 'm3', 'm4'], ['p3', 'p4', 'p5'], ['s6', 's7', 's8'], ['p8', 'p8'], ['s3', 's4'], ['z4']]],
+        ['05 · Calling Tiles: Chow, Pung, Kong & Win', 'Chow completes a 3-tile sequence using only the player to your left’s discard (disabled in Sichuan). Pung completes a triplet from any opponent’s discard. Kong declares 4 identical tiles and draws a replacement tile. Priority order: Win beats Pung/Kong, which beats Chow.', [['m3', 'm4', 'm5'], ['z5', 'z5', 'z5'], ['p6', 'p6', 'p6', 'p6']]],
+        ['06 · Pick Your 4-Player Ruleset', 'Hong Kong (3-faan minimum, classic & friendly), Sichuan Blood Battle (108 tiles, no honours, missing suit, blazing fast), Chinese Official MCR (8-point minimum, 81 tournament patterns), or American Mah Jongg (Charleston pass & Jokers).', null]
+      ],
+      faqTitle: '4-Player Mahjong Quick FAQ',
+      faqs: [
+        ['How do you set up Mahjong for 4 players?', 'Shuffle all tiles face-down, build 4 two-tier walls (17 stacks per side for 136 tiles, 18 for 144), assign East/South/West/North counter-clockwise, break the wall with dice, and deal 13 tiles each (14 to East to start).'],
+        ['How many tiles does each player hold in 4-player Mahjong?', 'Every player starts and plays with 13 tiles in hand (East draws the 14th tile on turn 1). You win when your 14th drawn or claimed tile completes 4 sets + 1 pair (or a special hand like Seven Pairs).'],
+        ['Is 4-player Mahjong the same as Mahjong Solitaire?', 'No. Mahjong Solitaire is a single-player tile-matching puzzle. Authentic 4-player (four-person) Mahjong is a strategic draw-and-discard table game closer to Rummy or Poker, played against 3 opponents.']
       ],
       bannerTitle: 'Got the Basics? Play Your First Hand with an AI Coach!',
       bannerDesc: 'Starts in beginner slow pace with live AI Target-Route advice explaining every discard and claim — plus a bonus free blind-box ticket!'
@@ -737,6 +767,12 @@ function buildGuidePage(lang) {
       <p>${esc(p)}</p>
       ${groups ? renderHand({ groups }, lang, rootRel) : ''}
     </section>`).join('')}
+    <section class="sp-sec">
+      <h2>${esc(c.faqTitle)}</h2>
+      <div class="seo-faq">
+        ${c.faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+      </div>
+    </section>
     <section class="sp-banner">
       <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
       <a class="btn" href="${appHref(lang, 'coach/hk', rootRel)}">${esc(ui.ctaCoach)}</a>
@@ -757,6 +793,14 @@ function buildGuidePage(lang) {
           position: idx + 1,
           name,
           text
+        }))
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: c.faqs.map(([q, a]) => ({
+          '@type': 'Question',
+          name: q,
+          acceptedAnswer: { '@type': 'Answer', text: a }
         }))
       }
     ]
@@ -790,11 +834,11 @@ function buildHKPage(lang) {
       bannerDesc: '雀步 AI 教练会实时帮你规划「3 番达标目标路线」，自动避开不够番死听陷阱。'
     },
     tw: {
-      crumb: '香港麻雀規則與番數表',
-      title: '香港麻雀規則與 30 組番數計番表（三番起胡、十番封頂圖解） | 雀步',
-      desc: '最清晰的香港麻雀計番速查表：完整收錄平胡、對對胡、混一色、清一色、大小三元、大小四喜、十三么等 30 組番種真實牌面圖解與三番起胡規則，附免費線上實戰牌桌。',
-      keywords: '香港麻雀,香港麻雀計番,香港麻雀番數表,三番起胡,混一色幾番,清一色幾番',
-      h1: '香港麻雀規則與 30 組番數表完整圖解',
+      crumb: '香港麻雀計番表與規則',
+      title: '香港麻雀計番表（30 組港麻番數圖解・三番起胡規則） | 雀步',
+      desc: '最清晰的香港麻雀計番表與港麻番數速查：完整收錄平胡、對對胡、混一色、清一色、大小三元、大小四喜、十三么等 30 組番種真實牌面圖解與三番起胡規則，附免費線上牌桌。',
+      keywords: '香港麻雀計番表,港麻番數,麻雀計番表,香港麻雀,香港麻雀番數表,三番起胡,混一色幾番,清一色幾番',
+      h1: '香港麻雀計番表與規則：30 組港麻番數完整圖解',
       lead: '採用香港麻雀總會（HKMA）經典無花基準：3 番起胡、10 番封頂滿貫。以下收錄全部 30 組番種與真實牌面示例，牌桌另支援可選「七對子（4 番）」桌規。',
       cta1: '立即開打香港麻雀（AI 陪打） →',
       cta2: '進入 40 課香港麻雀課程 →',
@@ -811,10 +855,10 @@ function buildHKPage(lang) {
     },
     en: {
       crumb: 'Hong Kong Mahjong',
-      title: 'Hong Kong Mahjong Rules & 30-Faan Visual Scoring Chart | Mahjong Steps',
-      desc: 'Complete Hong Kong Mahjong scoring chart with visual tile examples for all 30 faan patterns (3-faan minimum, 10-faan limit), plus a free online practice table with an AI Target-Route coach.',
-      keywords: 'hong kong mahjong rules, hong kong mahjong scoring chart, hong kong mahjong faan table, 3 faan minimum mahjong, mahjong scoring guide',
-      h1: 'Hong Kong Mahjong Rules & Complete 30-Faan Scoring Chart',
+      title: 'Hong Kong Mahjong Scoring Chart & Faan Table (30 Patterns) | Mahjong Steps',
+      desc: 'Complete Hong Kong Mahjong scoring table & faan chart with visual tile examples for all 30 patterns (3-faan minimum, 10-faan limit), plus a free AI practice table.',
+      keywords: 'hong kong mahjong scoring table, hk mahjong faan, hong kong mahjong scoring chart, hong kong mahjong faan table, hong kong mahjong rules, 3 faan minimum mahjong',
+      h1: 'Hong Kong Mahjong Scoring Chart & Faan Table (All 30 Patterns)',
       lead: 'Built on the classic no-flower HKMA baseline: 3-faan minimum to win, 10-faan limit cap. Browse all 30 scoring patterns with visual example hands below, then practise free online (with an optional 4-faan Seven Pairs house-rule toggle).',
       cta1: 'Play Hong Kong Mahjong Free →',
       cta2: 'Open 40-Lesson HK Course →',
@@ -869,7 +913,7 @@ function buildHKPage(lang) {
     '@context': 'https://schema.org',
     '@graph': [
       breadcrumbLd('hong-kong-mahjong', lang, c.crumb),
-      { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: SITE_UI[lang].htmlLang, image: `${ORIGIN}/assets/og-cover.png` }
+      { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: SITE_UI[lang].htmlLang, image: ogImageFor(lang).url }
     ]
   };
 
@@ -960,7 +1004,7 @@ function buildMCRPage(lang) {
     '@context': 'https://schema.org',
     '@graph': [
       breadcrumbLd('mcr-mahjong-81-fans', lang, c.crumb),
-      { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: SITE_UI[lang].htmlLang, image: `${ORIGIN}/assets/og-cover.png` }
+      { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: SITE_UI[lang].htmlLang, image: ogImageFor(lang).url }
     ]
   };
 
@@ -1064,7 +1108,7 @@ function buildSichuanPage(lang) {
     '@context': 'https://schema.org',
     '@graph': [
       breadcrumbLd('sichuan-mahjong', lang, c.crumb),
-      { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: SITE_UI[lang].htmlLang, image: `${ORIGIN}/assets/og-cover.png` }
+      { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: SITE_UI[lang].htmlLang, image: ogImageFor(lang).url }
     ]
   };
 
@@ -1168,7 +1212,7 @@ function buildAmericanPage(lang) {
     '@context': 'https://schema.org',
     '@graph': [
       breadcrumbLd('american-mahjong', lang, c.crumb),
-      { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: SITE_UI[lang].htmlLang, image: `${ORIGIN}/assets/og-cover.png` }
+      { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: SITE_UI[lang].htmlLang, image: ogImageFor(lang).url }
     ]
   };
 
@@ -1181,52 +1225,83 @@ function buildTilesPage(lang) {
   const ui = SITE_UI[lang];
   const c = {
     zh: {
-      crumb: '麻将 43 张牌图鉴',
-      title: '麻将全部 43 张牌图鉴：万筒条、风牌、三元牌、花牌与 Joker 含义 | 雀步',
-      desc: '高清查看全部 43 种麻将牌面与中英文名称：万子（1-9）、筒子（1-9）、条子（1-9）、东南西北风牌、中发白三元牌、春夏秋冬梅兰竹菊花牌与美式 Joker，新手认牌必备。',
-      keywords: '麻将牌图鉴,麻将牌名称,万筒条,东南西北中发白,麻将花牌,怎么认识麻将牌',
-      h1: '完整麻将牌图鉴：全部 43 种牌面高清速查',
-      lead: '刚学麻将记不住“一筒、一条（幺鸡）、发财、白板”？下方按 6 大类别完整列出全部 43 种麻将牌面、名称与规则用途，一分钟彻底认全。',
+      crumb: '麻将牌图鉴大全',
+      title: '麻将牌图鉴大全（144张/43种牌面名称）：万筒条、字牌与花牌高清对照 | 雀步',
+      desc: '一页看全 144 张麻将牌（全部 43 种牌面高清图解与中英文名称）：万子、筒子、条子（索子）、东南西北风牌、中发白三元牌、春夏秋冬梅兰竹菊花牌与美式 Joker，新手一分钟认全麻将牌。',
+      keywords: '麻将牌,麻雀牌,麻将牌面,麻将牌图鉴,麻将牌名称,144张麻将牌,万筒条,东南西北中发白,麻将花牌',
+      h1: '麻将牌图鉴大全：144 张麻将牌（43 种牌面）高清速查',
+      lead: '一副标准麻将牌共 136 张或 144 张（美式含 Joker 为 152 张），由下方 6 大类别、全部 43 种独立牌面组成。刚学麻将记不住“一筒、一条（幺鸡）、发财、白板”？一分钟高清认全所有麻将牌名称与顺子规则。',
+      eyebrow: 'ALL 144 MAHJONG TILES · 43 UNIQUE DESIGNS',
       groups: [
-        ['m', '万子（一万 — 九万 · 9 种 × 4 张）', '上方为中文数字一到九，下方为红色「萬」字，可组成顺子或刻子。'],
-        ['p', '筒子（一筒 — 九筒 · 9 种 × 4 张）', '圆形铜钱图案，数圆点个数即可辨认 1 到 9，可组成顺子或刻子。'],
-        ['s', '条子 / 索子（一条 — 九条 · 9 种 × 4 张）', '竹节图案，其中「一条」通常画成一只小鸟（俗称幺鸡），其余按竹子根数辨认。'],
-        ['z', '风牌与三元牌（字牌 · 7 种 × 4 张）', '包含东、南、西、北（风牌）与红中、发财、白板（三元牌）。字牌不能连成顺子，只能凑刻子、杠或对子。'],
-        ['f', '花牌与季节牌（8 种 × 1 张）', '春、夏、秋、冬与梅、兰、菊、竹。在国标 MCR 与美式麻将中使用，摸到通常亮出补花加分。'],
+        ['m', '万子（一万 — 九万 · 9 种 × 4 张 = 36 张）', '数字牌第一门：上方为中文数字一到九，下方为红色「萬」字，相邻 3 张（如一二三万）可组成顺子，3 张相同组成刻子。'],
+        ['p', '筒子（一筒 — 九筒 · 9 种 × 4 张 = 36 张）', '数字牌第二门：圆形铜钱图案，直接数圆点个数即可辨认 1 到 9，可组成顺子或刻子。'],
+        ['s', '条子 / 索子（一条 — 九条 · 9 种 × 4 张 = 36 张）', '数字牌第三门：竹节图案，其中「一条」通常画成一只小鸟（俗称幺鸡），其余按竹子根数辨认 2 到 9，可组成顺子或刻子。'],
+        ['z', '风牌与三元牌（字牌 · 7 种 × 4 张 = 28 张）', '包含东、南、西、北（风牌）与红中、发财、白板（三元牌）。字牌不能连成顺子，只能凑刻子、杠或对子。'],
+        ['f', '花牌与季节牌（8 种 × 1 张 = 8 张）', '春、夏、秋、冬（四季）与梅、兰、菊、竹（四君子）。用于国标 MCR、部分港麻及美式麻将，摸到亮出补花加分。'],
         ['j', 'Joker 万能牌（美式麻将专用 · 8 张）', '仅用于美式麻将，可在 3 张及以上的牌组中替代任意牌，不可用于对子。']
-      ]
+      ],
+      faqTitle: '麻将牌常见问题',
+      faqs: [
+        ['一副麻将一共有多少张牌（108 / 136 / 144 / 152 张区别）？', '基础数牌（万筒条 108 张）+ 字牌（28 张）= 136 张（经典无花香港麻将）；再加 8 张花牌 = 144 张（国标 MCR）；美式麻将再加 8 张 Joker = 152 张；四川血战只用万筒条三门共 108 张。'],
+        ['哪些麻将牌可以组成顺子？哪些不能？', '只有同一花色的数字牌（万子、筒子、条子）可以按 1-2-3 至 7-8-9 顺序组成顺子；风牌（东南西北）与三元牌（中发白）属于字牌，只能组成刻子、杠或对子。'],
+        ['为什么「一条」画成一只鸟？「白板」怎么认？', '传统麻将牌中「一条」多雕成麻雀或孔雀图案，俗称「幺鸡」；「白板」则是一块蓝框或纯白无字牌面，与红中、发财合称三元牌（箭牌）。']
+      ],
+      ctaGallery: '进入互动牌面图鉴 →',
+      bannerTitle: '牌都认全了？上桌实战练一局！',
+      bannerDesc: '零门槛浏览器直接开局，AI 教练一步步陪你出牌与鸣牌。'
     },
     tw: {
-      crumb: '麻雀 43 張牌圖鑑',
-      title: '麻雀全部 43 張牌圖鑑：萬筒索、風牌、三元牌、花牌與 Joker 含義 | 雀步',
-      desc: '高清查看全部 43 種麻雀牌面與名稱：萬子、筒子、索子、東南西北風牌、中發白三元牌、春夏秋冬梅蘭竹菊花牌與美式 Joker，零基礎認牌必備。',
-      keywords: '麻雀牌圖鑑,麻雀牌名稱,萬筒索,東南西北中發白,麻雀花牌,認牌教學',
-      h1: '完整麻雀牌圖鑑：全部 43 種牌面高清速查',
-      lead: '剛學麻雀分不清一索（么雞）、發財、白板？下方按 6 大類別完整列出全部 43 種麻雀牌面與用途，一分鐘認全。',
+      crumb: '麻雀牌圖鑑大全',
+      title: '麻雀牌圖鑑大全（144張/43種牌面名稱）：萬筒索、風牌、三元牌與花牌 | 雀步',
+      desc: '一頁看全 144 張麻雀牌（全部 43 種牌面高清圖解與名稱）：萬子、筒子、索子（條子）、東南西北風牌、中發白三元牌、春夏秋冬梅蘭竹菊花牌與美式 Joker，零基礎一分鐘認全麻雀牌。',
+      keywords: '麻雀牌,麻將牌,麻雀牌圖鑑,麻雀牌名稱,144張麻雀牌,萬筒索,東南西北中發白,麻雀花牌',
+      h1: '麻雀牌圖鑑大全：144 張麻雀牌（43 種牌面）高清速查',
+      lead: '一副標準麻雀牌共 136 張或 144 張（美式含 Joker 為 152 張），由下方 6 大類別、全部 43 種獨立牌面組成。剛學麻雀分不清一索（么雞）、發財、白板？一分鐘高清認全所有麻雀牌名稱與順子順序。',
+      eyebrow: 'ALL 144 MAHJONG TILES · 43 UNIQUE DESIGNS',
       groups: [
-        ['m', '萬子（一萬 — 九萬 · 9 種 × 4 張）', '上方為中文數字一到九，下方為紅色「萬」字，可組成順子或刻子。'],
-        ['p', '筒子（一筒 — 九筒 · 9 種 × 4 張）', '圓形圖案，數圓點數量即可辨認 1 到 9，可組成順子或刻子。'],
-        ['s', '索子 / 條子（一索 — 九索 · 9 種 × 4 張）', '竹節圖案，其中「一索」通常畫成小鳥，其餘按竹節數辨認。'],
-        ['z', '風牌與三元牌（字牌 · 7 種 × 4 張）', '包含東、南、西、北與紅中、發財、白板。字牌不能組順子，只能湊刻子、槓或對子。'],
-        ['f', '花牌與季節牌（8 種 × 1 張）', '春、夏、秋、冬與梅、蘭、菊、竹，用於國標 MCR 與美式麻將。'],
-        ['j', 'Joker 萬能牌（美式麻將專用 · 8 張）', '僅用於美式麻將，可在 3 張及以上的牌組中替代任意牌。']
-      ]
+        ['m', '萬子（一萬 — 九萬 · 9 種 × 4 張 = 36 張）', '數字牌第一門：上方為中文數字一到九，下方為紅色「萬」字，相鄰 3 張可組成順子，3 張相同組成刻子。'],
+        ['p', '筒子（一筒 — 九筒 · 9 種 × 4 張 = 36 張）', '數字牌第二門：圓形銅錢圖案，數圓點數量即可辨認 1 到 9，可組成順子或刻子。'],
+        ['s', '索子 / 條子（一索 — 九索 · 9 種 × 4 張 = 36 張）', '數字牌第三門：竹節圖案，其中「一索」通常畫成小鳥（俗稱么雞），其餘按竹節數辨認 2 到 9。'],
+        ['z', '風牌與三元牌（字牌 · 7 種 × 4 張 = 28 張）', '包含東、南、西、北與紅中、發財、白板。字牌不能組順子，只能湊刻子、槓或對子。'],
+        ['f', '花牌與季節牌（8 種 × 1 張 = 8 張）', '春、夏、秋、冬與梅、蘭、菊、竹，用於國標 MCR、帶花港麻與美式麻將。'],
+        ['j', 'Joker 萬能牌（美式麻將專用 · 8 張）', '僅用於美式麻將，可在 3 張及以上的牌組中替代任意牌，不可用於對子。']
+      ],
+      faqTitle: '麻雀牌常見問題',
+      faqs: [
+        ['一副麻雀牌總共有幾張（108 / 136 / 144 / 152 張分別）？', '數牌（萬筒索 108 張）＋字牌（28 張）＝ 136 張（無花香港麻雀）；加 8 張花牌＝ 144 張（國標 MCR／帶花港麻）；美式麻將再加 8 張 Joker＝ 152 張；四川麻將只用三門數牌共 108 張。'],
+        ['哪些麻雀牌可以組成順子？', '只有同一花色的萬子、筒子、索子能按 1-2-3 至 7-8-9 連號組成順子；東南西北風牌與中發白三元牌屬於字牌，只能組成刻子、槓或對眼。'],
+        ['為什麼一索會畫成小鳥？白板是什麼？', '傳統麻雀牌的「一索」習慣雕成麻雀或小鳥圖案（俗稱么雞）；「白板」為藍框或空白牌面，與紅中、發財合稱三元牌。']
+      ],
+      ctaGallery: '進入互動牌面圖鑑 →',
+      bannerTitle: '牌都認全了？上桌實戰練一局！',
+      bannerDesc: '零門檻瀏覽器直接開局，AI 教練一步步陪你出牌與鳴牌。'
     },
     en: {
-      crumb: 'All 43 Mahjong Tiles',
-      title: 'All 43 Mahjong Tiles Explained — Visual Tile Chart & Meanings | Mahjong Steps',
-      desc: 'Visual chart of all 43 Mahjong tiles with clear names and meanings: Characters (Craks), Dots, Bamboo (Bams), Winds, Dragons, Flowers & Seasons, and American Jokers.',
-      keywords: 'mahjong tiles explained, mahjong tile chart, mahjong tile meanings, characters dots bamboo winds dragons, mahjong symbols',
-      h1: 'Complete Mahjong Tile Library: All 43 Tiles Explained',
-      lead: 'Every Mahjong tile falls into one of six simple families. Scan the visual chart below to recognize Characters, Dots, Bamboo, Winds, Dragons, Flowers, and Jokers in under a minute.',
+      crumb: 'All 144 Mahjong Tiles',
+      title: 'All 144 Mahjong Tiles Explained — Visual Chart, Names & Meanings | Mahjong Steps',
+      desc: 'Complete visual chart of all 144 Mahjong tiles (43 unique tile names & meanings): Number tiles (Characters/Man, Dots, Bamboo), Winds, Dragons, Flowers & Jokers.',
+      keywords: 'all mahjong tiles, mahjong tile names, mahjong tiles chart, mahjong number tiles, mahjong tiles sequence, chinese mahjong tile names, mahjong tile meanings',
+      h1: 'All 144 Mahjong Tiles Explained: Visual Chart, Names & Meanings',
+      lead: 'A complete Mahjong set contains 136 to 144 tiles (or 152 in American Mah Jongg) built from 43 unique tile designs across six families. Use this visual chart to learn every Mahjong tile name, number, sequence, and meaning in under a minute.',
+      eyebrow: 'ALL 144 MAHJONG TILES · 43 UNIQUE DESIGNS',
       groups: [
-        ['m', 'Characters / Craks (1–9 · 4 copies each)', 'Chinese numeral 1–9 above the red Wan character. Can form both sequences (e.g. 1-2-3) and triplets.'],
-        ['p', 'Dots / Circles (1–9 · 4 copies each)', 'Simply count the circular pips from 1 to 9. Can form sequences and triplets.'],
-        ['s', 'Bamboo / Bams (1–9 · 4 copies each)', 'Count the bamboo stalks from 2 to 9; 1 Bamboo is traditionally illustrated as a little bird!'],
-        ['z', 'Winds & Dragons (Honour Tiles · 4 copies each)', 'East, South, West, North Winds plus Red, Green, and White Dragons. Honours cannot make sequences — only triplets, kongs, or pairs.'],
-        ['f', 'Flowers & Seasons (8 unique bonus tiles)', 'Spring, Summer, Autumn, Winter plus Plum, Orchid, Chrysanthemum, and Bamboo. Used in Chinese Official (MCR) and American Mah Jongg.'],
-        ['j', 'Joker (American Mah Jongg only · 8 copies)', 'Wild tile usable inside Pungs, Kongs, and Quints — never in pairs.']
-      ]
+        ['m', 'Characters / Man / Craks — Number Tiles (1–9 · 4 copies each = 36 tiles)', 'Chinese numeral 1–9 (yi, er, san, si, wu, liu, qi, ba, jiu) above the red Wan/Man symbol. Number tiles can form consecutive 3-tile sequences (Chows like 1-2-3 or 4-5-6) as well as triplets.'],
+        ['p', 'Dots / Circles — Number Tiles (1–9 · 4 copies each = 36 tiles)', 'Simply count the circular pips from 1 to 9. Forms both consecutive sequences (e.g. 2-3-4 Dots) and triplets.'],
+        ['s', 'Bamboo / Bams — Number Tiles (1–9 · 4 copies each = 36 tiles)', 'Count the bamboo stalks from 2 to 9; 1 Bamboo is traditionally illustrated as a little bird (sparrow/peacock). Forms sequences and triplets.'],
+        ['z', 'Winds & Dragons — Honour Tiles (7 unique × 4 copies = 28 tiles)', 'East, South, West, and North Winds plus Red, Green, and White Dragons. Honour tiles cannot form sequences — only triplets (Pungs), Kongs, or pairs.'],
+        ['f', 'Flowers & Seasons — Bonus Tiles (8 unique × 1 copy = 8 tiles)', 'Spring, Summer, Autumn, and Winter (Seasons) plus Plum, Orchid, Chrysanthemum, and Bamboo (Flowers). Used in Chinese Official (MCR) and American Mah Jongg for bonus points.'],
+        ['j', 'Joker — Wild Tile (American Mah Jongg only · 8 copies)', 'Used only in American Mah Jongg (bringing the deck to 152 tiles). Substitutes inside Pungs, Kongs, and Quints — never in singles or pairs.']
+      ],
+      faqTitle: 'Mahjong Tiles FAQ: Counts, Names & Sequences',
+      faqs: [
+        ['How many tiles are in a complete Mahjong set (136 vs 144 vs 152)?', 'Standard 4-player sets have 34 unique base tiles x 4 copies = 136 tiles (used in classic no-flower Hong Kong & Riichi). Adding 8 unique Flower & Season tiles makes 144 tiles (Chinese Official MCR). Adding 8 Jokers makes 152 tiles (American Mah Jongg), while Sichuan uses only the 108 numbered suit tiles.'],
+        ['What are the names of the Mahjong number tiles (including Man/Characters)?', 'The three numbered suits (1 to 9 each) are Characters (also called Man, Wan, or Craks, reading 1–9 as yi, er, san, si, wu, liu, qi, ba, jiu), Dots (Circles/Pin), and Bamboo (Bams/Sou, where 1 Bamboo shows a bird).'],
+        ['Which Mahjong tiles can form a sequence (Chow)?', 'Only three consecutive numbers of the same numbered suit (such as 1-2-3 Characters, 4-5-6 Dots, or 7-8-9 Bamboo) can form a sequence. Winds, Dragons, and Flowers can never make sequences.'],
+        ['How many tiles does each player hold in a Mahjong hand (13 vs 14)?', 'Players keep 13 tiles in hand during normal play and draw or claim a 14th tile to complete a winning hand of 4 sets (sequences or triplets) + 1 pair.']
+      ],
+      ctaGallery: 'Open Interactive Tile Gallery →',
+      bannerTitle: 'Recognize the Tiles? Try Your First Hand!',
+      bannerDesc: 'Launch a beginner-friendly live table with real-time AI coaching and zero sign-up.'
     }
   }[lang];
 
@@ -1244,17 +1319,23 @@ function buildTilesPage(lang) {
   const bodyHtml = `
     ${breadcrumbHtml(lang, rootRel, c.crumb)}
     <section class="sp-hero">
-      <div class="eyebrow">THE COMPLETE TILE LIBRARY · 43 TILES</div>
+      <div class="eyebrow">${esc(c.eyebrow)}</div>
       <h1>${esc(c.h1)}</h1>
       <p class="sp-lead">${esc(c.lead)}</p>
       <div class="sp-cta-row">
         <a class="btn" href="${appHref(lang, 'guide', rootRel)}">${esc(pick(TOPICS[0].dir, lang))} →</a>
-        <a class="btn alt" href="${appHref(lang, 'gallery', rootRel)}">${esc(lang === 'en' ? 'Open Interactive Tile Gallery →' : '进入互动牌面图鉴 →')}</a>
+        <a class="btn alt" href="${appHref(lang, 'gallery', rootRel)}">${esc(c.ctaGallery)}</a>
       </div>
     </section>
     ${sections}
+    <section class="sp-sec">
+      <h2>${esc(c.faqTitle)}</h2>
+      <div class="seo-faq">
+        ${c.faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+      </div>
+    </section>
     <section class="sp-banner">
-      <div><h2>${esc(lang === 'en' ? 'Recognize the Tiles? Try Your First Hand!' : '牌都认全了？上桌实战练一局！')}</h2><p>${esc(lang === 'en' ? 'Launch a beginner-friendly live table with real-time AI coaching and zero sign-up.' : '零门槛浏览器直接开局，AI 教练一步步陪你出牌与鸣牌。')}</p></div>
+      <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
       <a class="btn" href="${appHref(lang, 'coach/hk', rootRel)}">${esc(ui.ctaCoach)}</a>
     </section>`;
 
@@ -1262,7 +1343,15 @@ function buildTilesPage(lang) {
     '@context': 'https://schema.org',
     '@graph': [
       breadcrumbLd('mahjong-tiles', lang, c.crumb),
-      { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: ui.htmlLang, image: `${ORIGIN}/assets/og-cover.png` }
+      { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: ui.htmlLang, image: ogImageFor(lang).url },
+      {
+        '@type': 'FAQPage',
+        mainEntity: c.faqs.map(([q, a]) => ({
+          '@type': 'Question',
+          name: q,
+          acceptedAnswer: { '@type': 'Answer', text: a }
+        }))
+      }
     ]
   };
 
@@ -1313,8 +1402,8 @@ function buildPlayPage(lang) {
     en: {
       crumb: 'Play 4-Player Online',
       title: 'Play Free 4-Player Authentic Mahjong Online (Not Solitaire) | Mahjong Steps',
-      desc: 'Play authentic 4-player Mahjong free in your browser — NOT tile-matching Solitaire. Hong Kong, Sichuan Blood Battle, Chinese Official (MCR), and American Mah Jongg with AI coaching, 100% local deterministic fair shuffle, and shareable Deal Seed links.',
-      keywords: 'play 4-player mahjong online free, authentic mahjong not solitaire, free browser mahjong game, online mahjong practice with AI, hong kong mahjong online, mcr mahjong online, sichuan mahjong online',
+      desc: 'Play free 4-player Mahjong online in your browser — NOT Solitaire. Hong Kong, Sichuan, MCR & American tables with AI coaching, local fair shuffle & Deal Seeds.',
+      keywords: 'play 4-player mahjong online free, four player mahjong, 4 person mahjong, authentic mahjong not solitaire, free browser mahjong game, online mahjong practice with AI, hong kong mahjong online, mcr mahjong online, sichuan mahjong online',
       h1: 'Play Free 4-Player Authentic Mahjong Online (Not Solitaire)',
       lead: 'Launch a genuine 4-player table directly in your browser — never tile-matching Solitaire, never a paywall, completely SFW. Includes live AI Target-Route coaching, 100% local deterministic shuffle (with shareable Deal Seed challenge links), and adjustable pacing.',
       modes: [
@@ -1343,7 +1432,7 @@ function buildPlayPage(lang) {
       </div>
     </section>
     <section class="sp-sec">
-      <h2>${esc(lang === 'en' ? 'Choose Your 4-Player Table' : '选择牌桌玩法即刻开局')}</h2>
+      <h2>${esc(lang === 'en' ? 'Choose Your 4-Player Table' : (lang === 'tw' ? '選擇牌桌玩法即刻開局' : '选择牌桌玩法即刻开局'))}</h2>
       <div class="sp-grid">
         ${c.modes.map(([hash, h3, p, link]) => `<article class="sp-card">
           <h3>${esc(h3)}</h3>
@@ -1505,7 +1594,7 @@ function buildDailyPuzzlePage(lang) {
         applicationCategory: 'GameApplication',
         operatingSystem: 'Any (Web Browser)',
         inLanguage: ui.htmlLang,
-        image: `${ORIGIN}/assets/og-cover.png`,
+        image: ogImageFor(lang).url,
         description: c.desc,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
       },

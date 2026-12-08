@@ -89,9 +89,12 @@ for (const url of locs) {
     assert.ok(html.includes('<script src="../app.js" defer></script>'), `${relPath}: localized SPA home must load ../app.js`);
   }
 
-  // Strict zero-Chinese leak audit on all /en/ pages (excluding explicit language switcher options)
+  // Strict zero-Chinese leak & English OG cover audit on all /en/ pages
   if (url.startsWith(`${ORIGIN}/en/`)) {
     assert.ok(html.includes('<html lang="en">'), `${relPath}: must declare lang="en"`);
+    assert.ok(html.includes(`property="og:image" content="${ORIGIN}/assets/og-cover-en.png"`), `${relPath}: English page must use og-cover-en.png for og:image`);
+    assert.ok(html.includes(`name="twitter:image" content="${ORIGIN}/assets/og-cover-en.png"`), `${relPath}: English page must use og-cover-en.png for twitter:image`);
+    assert.ok(!html.includes('og-cover.png'), `${relPath}: English page must not reference Chinese og-cover.png`);
     const cleaned = html
       .replace(/<label class="language"[\s\S]*?<\/label>/g, ' ')
       .replace(/<div class="seo-links-langs"[\s\S]*?<\/div>/g, ' ')
