@@ -42,7 +42,8 @@ const suites = [
   'qa/vault-check.cjs',
   'qa/seo-pages-check.cjs',
   'qa/seed-share-check.cjs',
-  'qa/daily-puzzle-check.cjs'
+  'qa/daily-puzzle-check.cjs',
+  'qa/tools-check.cjs'
 ];
 
 let passed = 0;

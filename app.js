@@ -381,7 +381,9 @@ function renderSeoOverview() {
         ['mcr-mahjong-81-fans/', 'Chinese Official MCR 81 Patterns'],
         ['sichuan-mahjong/', 'Sichuan Blood Battle Rules'],
         ['american-mahjong/', 'American Mahjong Guide'],
-        ['mahjong-tiles/', 'All 144 Mahjong Tiles Chart & Names']
+        ['mahjong-tiles/', 'All 144 Mahjong Tiles Chart & Names'],
+        ['tools/wait-calculator/', 'Mahjong Wait & Discard Calculator'],
+        ['tools/hk-faan-calculator/', 'Hong Kong Mahjong Faan Calculator']
       ]
     : lang === 'tw'
       ? [
@@ -392,7 +394,9 @@ function renderSeoOverview() {
           ['mcr-mahjong-81-fans/', '中國國標麻將 MCR 81 番圖解'],
           ['sichuan-mahjong/', '四川麻將血戰到底規則與算番'],
           ['american-mahjong/', '美式麻將 Charleston 與 Joker 指南'],
-          ['mahjong-tiles/', '麻雀牌圖鑑大全（144張/43種名稱）']
+          ['mahjong-tiles/', '麻雀牌圖鑑大全（144張/43種名稱）'],
+          ['tools/wait-calculator/', '麻雀聽牌與何切牌效計算器'],
+          ['tools/hk-faan-calculator/', '香港麻雀計番器（自動拆牌計分）']
         ]
       : [
           ['guide/', '5 分钟学会麻将入门指南'],
@@ -402,7 +406,9 @@ function renderSeoOverview() {
           ['mcr-mahjong-81-fans/', '中国国标麻将 MCR 81 番图解'],
           ['sichuan-mahjong/', '四川麻将血战到底规则与算番'],
           ['american-mahjong/', '美式麻将 Charleston 与 Joker 指南'],
-          ['mahjong-tiles/', '麻将牌图鉴大全（144张/43种名称）']
+          ['mahjong-tiles/', '麻将牌图鉴大全（144张/43种名称）'],
+          ['tools/wait-calculator/', '麻将听牌与何切牌效计算器'],
+          ['tools/hk-faan-calculator/', '香港麻将算番器（自动拆牌计分）']
         ];
   const extBase = (typeof window !== 'undefined' && typeof window.MAHJONG_EXTERNAL_ORIGIN === 'string' && /^https?:/.test(window.MAHJONG_EXTERNAL_ORIGIN))
     ? window.MAHJONG_EXTERNAL_ORIGIN.replace(/\/+$/, '') + '/'

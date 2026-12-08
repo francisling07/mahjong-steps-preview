@@ -1,0 +1,110 @@
+/* Shared styles for interactive Mahjong utility tools (/tools/wait-calculator/, /tools/hk-faan-calculator/).
+   Pairs with style.css + seo-pages.css. Zero external dependencies. */
+
+.mj-tool-wrap{margin:18px 0 26px;display:flex;flex-direction:column;gap:16px}
+.mj-tool-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:#f2f5e9;border:1px solid #d5dfc6}
+.mj-tool-presets{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.mj-tool-presets>span{font-size:12px;font-weight:800;color:#4a5e47;margin-right:2px}
+.mj-tool-chip{border:1px solid #c3d2b4;background:#fffdf6;color:#214626;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,transform .12s}
+.mj-tool-chip:hover{background:#e6f0da;border-color:#7ea674}
+.mj-tool-chip.active{background:#24502b;border-color:#24502b;color:#ffe68a}
+.mj-tool-chip.danger{color:#8c2f23;border-color:#dfb7ae;background:#fff7f5}
+.mj-tool-chip.danger:hover{background:#fce7e2;border-color:#c98a7c}
+.mj-tool-toggles{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:12.5px;font-weight:700;color:#2b462d}
+.mj-tool-toggles label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+.mj-tool-toggles input[type="checkbox"]{width:15px;height:15px;accent-color:#24502b}
+.mj-tool-toggles select{padding:5px 9px;border-radius:8px;border:1px solid #c3d2b4;background:#fffdf6;color:#1f3822;font-size:12.5px;font-weight:700}
+
+/* Boutique Emerald Felt Hand Tray */
+.mj-tool-rack-box{padding:14px 16px 16px;border-radius:16px;border:5px solid #52341b;background:radial-gradient(ellipse at 50% 35%,#35744f 0%,#225539 62%,#163c27 100%);box-shadow:inset 0 0 0 1.5px #d4ab62,inset 0 0 28px rgba(4,20,14,.42),0 8px 22px rgba(16,38,22,.24);color:#f8f3db}
+.mj-tool-rack-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.mj-tool-rack-head strong{font-size:14px;color:#ffeba4;letter-spacing:.02em}
+.mj-tool-rack-status{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(8,32,22,.56);border:1px solid rgba(226,194,118,.38);font-size:12px;font-weight:750;color:#f6ecc4}
+.mj-tool-rack-status.is-ready{background:#1b5a34;border-color:#8fe096;color:#e7ffe8}
+.sp-sec .mj-tool-rack-hint,.mj-tool-rack-hint{font-size:12px;color:#dcebd4;margin:8px 0 0;max-width:none;line-height:1.55}
+
+.mj-tool-hand{display:flex;flex-wrap:wrap;align-items:flex-end;gap:5px 4px;min-height:68px;padding:8px 10px;border-radius:11px;background:rgba(6,28,20,.34);border:1px solid rgba(226,194,118,.18)}
+.mj-tool-hand-empty{margin:auto;font-size:13px;color:#cde0c7;opacity:.85}
+.mj-tool-hand-tile{position:relative;border:0;padding:0;background:none;cursor:pointer;line-height:0;transition:transform .14s ease}
+.mj-tool-hand-tile:hover{transform:translateY(-5px)}
+.mj-tool-hand-tile .tile{width:44px;height:62px;border-bottom:4px solid #3c7d5d;box-shadow:0 4px 8px rgba(2,16,11,.42),inset 0 1px 0 #fff}
+.mj-tool-hand-tile::after{content:"×";position:absolute;top:-5px;right:-4px;width:16px;height:16px;border-radius:999px;background:#b93829;color:#fff;font-size:11px;font-weight:900;line-height:16px;text-align:center;opacity:0;transition:opacity .12s;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.mj-tool-hand-tile:hover::after,.mj-tool-hand-tile:focus-visible::after{opacity:1}
+
+/* Melds Strip (for HK Faan Calculator) */
+.mj-tool-melds{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.mj-tool-meld-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 7px 4px 5px;border-radius:9px;background:rgba(248,243,222,.94);border:1px solid #d2c49e;color:#223f26;box-shadow:0 3px 8px rgba(0,0,0,.26)}
+.mj-tool-meld-chip small{font-size:10.5px;font-weight:800;color:#2e5934;padding:0 3px}
+.mj-tool-meld-chip .tile{width:28px;height:39px;border-bottom:3px solid #3c7d5d}
+.mj-tool-meld-del{border:0;background:#b93829;color:#fff;width:19px;height:19px;border-radius:999px;font-size:12px;font-weight:900;line-height:1;cursor:pointer;margin-left:2px}
+.mj-tool-meld-builder{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:9px 11px;border-radius:10px;background:rgba(7,31,22,.44);border:1px solid rgba(226,194,118,.22);font-size:12px;color:#f1ebd2}
+.mj-tool-meld-builder strong{color:#ffe694}
+.mj-tool-mode-btn{border:1px solid rgba(226,194,118,.38);background:rgba(255,250,232,.1);color:#f7f2dc;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:750;cursor:pointer}
+.mj-tool-mode-btn.active{background:#f3cb68;border-color:#f3cb68;color:#1e2d14}
+
+/* Visual Tile Picker */
+.mj-tool-picker{padding:14px 16px;border-radius:14px;background:#fffdf6;border:1px solid #dae2cc;display:flex;flex-direction:column;gap:9px}
+.mj-tool-picker-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mj-tool-suit-lbl{width:64px;flex:none;font-size:12px;font-weight:800;color:#475c45}
+.mj-tool-picker-tiles{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:0}
+.mj-pick-btn{position:relative;border:1.5px solid transparent;padding:1px;background:none;border-radius:7px;cursor:pointer;line-height:0;transition:transform .12s,opacity .12s}
+.mj-pick-btn:hover:not(:disabled){transform:translateY(-3px);border-color:#3a7a4f}
+.mj-pick-btn:disabled{opacity:.32;cursor:not-allowed}
+.mj-pick-btn .tile{width:38px;height:53px;border-bottom:3px solid #488365}
+.mj-pick-cnt{position:absolute;right:-3px;bottom:-4px;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:#24502b;color:#ffec9c;font-size:9.5px;font-weight:900;line-height:15px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+
+/* Result Card */
+.mj-tool-result{padding:18px 20px;border-radius:16px;background:#fffdf7;border:1.5px solid #cfdcb9;box-shadow:0 4px 16px rgba(25,52,29,.08)}
+.mj-tool-res-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #e4ebd7;margin-bottom:14px}
+.mj-tool-res-title{margin:0;font-size:18px;color:#1b381f}
+.mj-tool-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:850}
+.mj-tool-badge.ok{background:#dff2da;color:#1a5226;border:1px solid #96c98e}
+.mj-tool-badge.warn{background:#fff1d6;color:#7a4508;border:1px solid #e3b45b}
+.mj-tool-badge.bad{background:#fde6e2;color:#8e2519;border:1px solid #e39f95}
+.mj-tool-badge.gold{background:linear-gradient(135deg,#ffe799,#f2c14b);color:#3f2604;border:1px solid #d4961a}
+
+.mj-waits-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mj-wait-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:10px;background:#f4f8ec;border:1px solid #c6d9b8}
+.mj-wait-pill .tile{width:34px;height:47px}
+.mj-wait-pill strong{display:block;font-size:13px;color:#1d3e22;line-height:1.2}
+.mj-wait-pill small{display:block;font-size:11px;color:#4f684e;font-weight:700}
+
+/* Top 5 WWYD Table */
+.mj-wwyd-list{display:flex;flex-direction:column;gap:9px}
+.mj-wwyd-row{display:grid;grid-template-columns:34px 132px 118px 1fr 78px;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#f7faef;border:1px solid #dce5cd}
+.mj-wwyd-row.is-best{background:linear-gradient(135deg,#eef7e5,#fffbe8);border-color:#88b878;box-shadow:0 3px 10px rgba(38,88,45,.1)}
+.mj-wwyd-rank{width:28px;height:28px;border-radius:999px;background:#dce6cf;color:#27442a;font-size:12.5px;font-weight:900;display:grid;place-items:center}
+.mj-wwyd-row.is-best .mj-wwyd-rank{background:#24502b;color:#ffe68a}
+.mj-wwyd-cut{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:0;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.mj-wwyd-cut:hover .tile{transform:translateY(-2px)}
+.mj-wwyd-cut .tile{width:34px;height:47px;flex:none}
+.mj-wwyd-cut span{font-size:12.5px;font-weight:800;color:#1d3a21;line-height:1.25}
+.mj-wwyd-sh{font-size:12.5px;font-weight:800;color:#23522b}
+.mj-wwyd-draws{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.mj-mini-draw{display:inline-flex;align-items:center;gap:2px;padding:2px 5px 2px 2px;border-radius:6px;background:#fffdf6;border:1px solid #d1dec4}
+.mj-mini-draw .tile{width:24px;height:33px}
+.mj-mini-draw em{font-style:normal;font-size:10.5px;font-weight:800;color:#295531}
+.mj-wwyd-total{text-align:right;font-size:14px;font-weight:900;color:#1b4b25;white-space:nowrap}
+.mj-wwyd-total small{display:block;font-size:10.5px;font-weight:700;color:#5a7058}
+
+/* HK Faan Breakdown & Decomposition */
+.mj-hk-decomp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:#1c4731;margin-bottom:14px}
+.mj-hk-group{display:inline-flex;align-items:center;gap:2px;padding:4px 6px;border-radius:8px;background:rgba(255,252,240,.12);border:1px solid rgba(226,194,118,.28)}
+.mj-hk-group.is-pair{border-color:#f4ca64;background:rgba(244,202,100,.14)}
+.mj-hk-group small{font-size:10px;font-weight:800;color:#ffea9e;margin-right:3px}
+.mj-hk-group .tile{width:32px;height:44px}
+.mj-hk-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:10px 0 14px}
+.mj-hk-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:10px;background:#f5f8ee;border:1px solid #d7e2c8;font-size:13.5px;font-weight:750;color:#1e3b22}
+.mj-hk-item b{color:#23582c;font-size:14px}
+.mj-hk-settlement{padding:11px 14px;border-radius:11px;background:#f8f4e2;border:1px solid #dfd3ad;font-size:13.5px;line-height:1.6;color:#39321a}
+.mj-hk-note{margin:10px 0 0;font-size:12px;color:#5c6c59;line-height:1.55}
+
+@media(max-width:760px){
+  .mj-wwyd-row{grid-template-columns:28px 82px 1fr;gap:8px}
+  .mj-wwyd-sh{grid-column:3;text-align:right}
+  .mj-wwyd-draws{grid-column:1 / -1}
+  .mj-wwyd-total{grid-column:1 / -1;text-align:left;padding-top:4px;border-top:1px dashed #d5dfc8}
+  .mj-tool-hand-tile .tile{width:37px;height:52px}
+  .mj-pick-btn .tile{width:33px;height:46px}
+  .mj-tool-suit-lbl{width:100%}
+}

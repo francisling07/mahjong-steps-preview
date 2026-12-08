@@ -229,7 +229,7 @@ body:has(.fp-game){overflow:hidden}
   .fp-game .fp-table-center{gap:3px}
   .fp-game .fp-table-last .tile{width:30px;height:42px}
 }
-@media(max-height:680px){.fp-game{overflow-y:auto}.fp-game .fp-table-frame{flex:none;height:590px}.fp-game .fp-table{min-height:365px}}
+@media(max-height:580px){.fp-game{overflow-y:auto}.fp-game .fp-table-frame{flex:none;height:520px}.fp-game .fp-table{min-height:310px}}
 /* Side seats are compact racks; public melds wrap on felt and never require horizontal swiping. */
 .fp-game .fp-opponent-left,.fp-game .fp-opponent-right{top:50%;bottom:auto;width:92px;max-height:78%;padding:8px;transform:translateY(-50%)}
 .fp-game .fp-opponent-left .fp-opponent-label,.fp-game .fp-opponent-right .fp-opponent-label{display:block;text-align:center}
@@ -521,9 +521,14 @@ body:has(.fp-game){overflow:hidden}
 .fp-win-flowers{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;color:#4f684c}
 .fp-win-flowers .tile{width:24px;height:33px}
 
+/* Compact desktop / itch.io embed (<=1060px): full-bleed table with zero sidebar squeeze */
+@media(max-width:1060px){
+  .fp-game{inset:0;z-index:20;height:100dvh}
+  .fp-game .fp-tile .tile{width:clamp(34px,calc((100vw - 72px) / 14.8),50px)}
+  .fp-game .fp-guide-panel{top:78px;right:12px}
+}
 @media(max-width:960px){
   .fp-keys-hint{display:none}
-  .fp-game .fp-tile .tile{width:clamp(32px,calc((100vw - 270px) / 15),48px)}
 }
 
 /* Mobile immersive full-screen table & 2-row full-visibility ergonomic hand rack */
@@ -624,7 +629,9 @@ body:has(.fp-game){overflow:hidden}
 .fp-game .fp-meld-set{background:rgba(247,239,216,.92);border:1px solid rgba(196,178,136,.6);box-shadow:0 2px 5px rgba(2,14,10,.32)}
 
 /* Sculpted Center Compass Plaque (风圈盘) */
-.fp-game .fp-table-center{left:50%;top:32.5%;width:clamp(192px,26%,268px);height:35%;transform:translateX(-50%);border-radius:18px;background:radial-gradient(circle at 50% 42%,rgba(8,35,25,.68) 0%,rgba(5,25,18,.48) 76%,rgba(4,20,14,.32) 100%);border:1px solid rgba(226,194,118,.38);box-shadow:inset 0 0 0 4px rgba(226,194,118,.07),0 10px 28px rgba(2,14,10,.36);padding:6px 10px;gap:5px}
+.fp-game .fp-table-center{left:50%;top:31%;width:clamp(192px,26%,268px);height:38%;transform:translateX(-50%);border-radius:18px;background:radial-gradient(circle at 50% 42%,rgba(8,35,25,.68) 0%,rgba(5,25,18,.48) 76%,rgba(4,20,14,.32) 100%);border:1px solid rgba(226,194,118,.38);box-shadow:inset 0 0 0 4px rgba(226,194,118,.07),0 10px 28px rgba(2,14,10,.36);padding:5px 10px;gap:3px}
+.fp-game .fp-wall-backs i{width:15px;height:21px}
+.fp-game .fp-table-last .tile{width:42px;height:58px}
 .fp-game .fp-round-badge{background:linear-gradient(180deg,#184936,#0f3325);border:1px solid rgba(232,198,118,.52);color:#ffe9a4;font-weight:800;letter-spacing:.06em;box-shadow:0 2px 6px rgba(0,0,0,.28)}
 .fp-game .fp-wall-mark b{font-size:22px;color:#fff4ce;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.4)}
 .fp-game .fp-wall-mark small{color:rgba(228,222,196,.8);letter-spacing:.04em}
@@ -652,6 +659,36 @@ body:has(.fp-game){overflow:hidden}
 .fp-game .fp-tile{z-index:1}
 
 @media(hover:none){.fp-game .fp-tile:not(:disabled):hover{transform:none}}
+@media(max-width:1360px){
+  .fp-game-head{gap:4px 6px;padding:5px 10px;min-height:48px}
+  .fp-game-title{min-width:104px}
+  .fp-game-title strong{font-size:13.5px}
+  .fp-game-tools{gap:4px}
+  .fp-game-back,.fp-game-tools>button,.fp-history-menu summary,.fp-scope-menu summary{min-height:27px;padding:3px 6.5px;font-size:10.5px}
+}
+@media(max-width:1060px){
+  .fp-game-head{min-height:44px;padding:4px 8px;gap:4px 5px}
+  .fp-game-title{min-width:86px}
+  .fp-game-title strong{font-size:12.5px}
+  .fp-game-back,.fp-game-tools>button,.fp-history-menu summary,.fp-scope-menu summary{min-height:26px;padding:3px 5.5px;font-size:10px}
+  .fp-game .fp-table-frame{margin:5px 7px 6px;border-width:6px;border-radius:15px}
+}
+@media(max-height:700px) and (min-width:601px){
+  .fp-game .fp-table-frame{margin:4px 7px 6px;border-width:6px}
+  .fp-game .fp-decision-bar{min-height:40px;padding:5px 12px;gap:4px}
+  .fp-game .fp-own-seat{padding:4px 10px 6px}
+  .fp-game .fp-rack{min-height:62px;padding:7px 4px 5px}
+  .fp-game .fp-tile .tile{width:clamp(34px,calc((100vw - 88px) / 15.2),45px)}
+  .fp-game .fp-opponent-top{top:5px;min-height:50px;padding:4px 8px}
+  .fp-game .fp-play-area{inset:62px 92px 8px}
+  .fp-game .fp-river-top,.fp-game .fp-river-bottom{height:28%}
+  .fp-game .fp-table-center{top:29%;height:42%;padding:4px 8px;gap:2px}
+  .fp-game .fp-wall-backs i{width:13px;height:18px}
+  .fp-game .fp-table-last{gap:1px}
+  .fp-game .fp-table-last .tile{width:34px;height:47px}
+  .fp-game .fp-wall-mark{gap:1px}
+  .fp-game .fp-wall-mark b{font-size:16px}
+}
 @media(max-width:600px){
   .fp-game-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .fp-game .fp-table-frame{border-width:5px;border-radius:14px}

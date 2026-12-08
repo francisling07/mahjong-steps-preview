@@ -132,6 +132,18 @@ const TOPICS = [
     nav: L('麻将牌图鉴', '麻雀牌圖鑑', 'Tile Library'),
     dir: L('麻将牌图鉴大全（144张/43种名称）', '麻雀牌圖鑑大全（144張/43種名稱）', 'All 144 Mahjong Tiles Chart & Names'),
     priority: '0.8'
+  },
+  {
+    slug: 'tools/wait-calculator',
+    nav: L('听牌何切计算器', '聽牌何切計算器', 'Wait Calculator'),
+    dir: L('麻将听牌与何切牌效计算器', '麻雀聽牌與何切牌效計算器', 'Mahjong Wait & Discard Calculator'),
+    priority: '0.9'
+  },
+  {
+    slug: 'tools/hk-faan-calculator',
+    nav: L('香港麻将算番器', '香港麻雀計番器', 'HK Faan Calculator'),
+    dir: L('香港麻将算番器（自动拆牌计分）', '香港麻雀計番器（自動拆牌計分）', 'Hong Kong Mahjong Faan Calculator'),
+    priority: '0.9'
   }
 ];
 
@@ -234,12 +246,17 @@ function ogImageFor(lang) {
     : { file: 'assets/og-cover.png', url: `${ORIGIN}/assets/og-cover.png`, width: 1200, height: 630 };
 }
 
-function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml }) {
+function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml, extraStyles, extraScripts }) {
   const ui = SITE_UI[lang];
   const og = ogImageFor(lang);
-  const depth = (lang === 'zh' ? 0 : 1) + (slug ? 1 : 0);
+  const slugSegments = slug ? slug.split('/').filter(Boolean).length : 0;
+  const depth = (lang === 'zh' ? 0 : 1) + slugSegments;
   const rootRel = depth === 0 ? './' : '../'.repeat(depth);
   const canonical = absUrl(slug, lang);
+  const styleTags = (extraStyles || []).map(s => `  <link rel="stylesheet" href="${rootRel}${s}">`).join('\n');
+  const scriptBlock = (extraScripts && extraScripts.length)
+    ? `\n  <script>window.MAHJONG_ASSET_BASE='${rootRel}';</script>\n` + extraScripts.map(s => `  <script src="${rootRel}${s}" defer></script>`).join('\n')
+    : '';
 
   const hreflangs = [
     `<link rel="alternate" hreflang="zh-Hans" href="${absUrl(slug, 'zh')}">`,
@@ -293,7 +310,7 @@ function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml }) {
   <meta name="twitter:image" content="${og.url}">
   <link rel="stylesheet" href="${rootRel}style.css">
   <link rel="stylesheet" href="${rootRel}seo-pages.css">
-  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+${styleTags ? styleTags + '\n' : ''}  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 </head>
 <body>
   <div class="shell">
@@ -319,7 +336,7 @@ function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml }) {
     <footer>
       <span>${esc(ui.foot)}</span>
     </footer>
-  </div>
+  </div>${scriptBlock}
 </body>
 </html>
 `;
@@ -1612,6 +1629,274 @@ function buildDailyPuzzlePage(lang) {
   return wrapPage({ slug: 'daily-mahjong-puzzle', lang, title: c.title, desc: c.desc, keywords: c.keywords, jsonLd, bodyHtml });
 }
 
+function buildWaitCalculatorPage(lang) {
+  const depth = (lang === 'zh' ? 0 : 1) + 2;
+  const rootRel = '../'.repeat(depth);
+  const ui = SITE_UI[lang];
+  const c = {
+    zh: {
+      crumb: '听牌与何切计算器',
+      title: '麻将听牌计算器与何切牌效分析（向听数 / 有效进张） | 雀步',
+      desc: '免费在线麻将听牌计算器与何切计算器：点选 13 张秒查全部听牌与理论余张，输入 14 张自动对比 Top 5 推荐切牌、向听数与有效进张（Ukeire），支持七对与十三幺。',
+      keywords: '麻将听牌计算器,麻将何切计算器,向听数计算器,有效进张,麻将听什么牌,麻将牌效分析',
+      eyebrow: 'WAIT & DISCARD EFFICIENCY CALCULATOR',
+      h1: '麻将听牌 & 何切牌效计算器（向听数 / 进张）',
+      lead: '免安装、纯浏览器秒算：点选 13 张手牌即时查出全部听牌与理论剩余张数；点选 14 张自动对比 Top 5 推荐切牌、切后向听数与有效进张（Ukeire）。默认已载入经典 14 张手牌，点选牌面即可修改。',
+      noscript: '请启用浏览器 JavaScript 以使用互动麻将听牌与何切计算器。',
+      howTitle: '怎么看懂「向听数」与「有效进张（Ukeire）」？',
+      howBody: '向听数（Shanten）代表距离听牌还差几步有效进张：0 向听就是已经听牌（差 1 张成胡），1 向听代表再摸 1 张有效牌就能听牌。何切模式下，计算器会穷举每一张可切手牌，按「切后向听数最小 → 有效进张总数最多」排序列出 Top 5 方案。',
+      faqTitle: '听牌与何切计算器常见问题',
+      faqs: [
+        ['13 张听牌模式和 14 张何切模式有什么区别？', '输入 13 张手牌时，计算器直接列出所有能降低向听数的有效牌（0 向听即全部胡牌听口）与场上理论余张；输入 14 张时，计算器会模拟切掉每一张牌，并横向对比 Top 5 最佳切牌的进张宽度。'],
+        ['支持清一色多面听、七对子和十三幺吗？', '完全支持！引擎内置精确的标准 4 组 1 对向听拆解，并可勾选「计入七对子」与「计入十三幺」，即使是复杂的清一色五面听或九莲宝灯也能毫秒级列出全部听口。'],
+        ['算完牌效后想实战练手怎么办？', '可以直接点击下方「每日 5 题何切快练」每天 2 分钟刷题，或直接进入免费 4 人实战牌桌，牌桌内置同源 AI 建议实时提示你的切牌牌效。']
+      ],
+      bannerTitle: '想把牌效直觉练到脱口而出？',
+      bannerDesc: '去「每日 5 题」每天 2 分钟刷何切与算番题，或直接上免费 4 人牌桌边打边看 AI 牌效分析！'
+    },
+    tw: {
+      crumb: '聽牌與何切計算器',
+      title: '麻雀聽牌計算器與何切牌效分析（向聽數／有效進張） | 雀步',
+      desc: '免費線上麻雀聽牌計算器與何切計算器：點選 13 張秒查全部聽牌與理論餘張，輸入 14 張自動對比 Top 5 推薦切牌、向聽數與有效進張（Ukeire），支援七對與十三么。',
+      keywords: '麻雀聽牌計算器,麻將聽牌計算器,麻將何切計算器,向聽數計算器,麻雀聽咩牌,有效進張',
+      eyebrow: 'WAIT & DISCARD EFFICIENCY CALCULATOR',
+      h1: '麻雀聽牌 & 何切牌效計算器（向聽數／進張）',
+      lead: '免安裝、純瀏覽器秒算：點選 13 張手牌即時查出全部聽牌與理論剩餘張數；點選 14 張自動對比 Top 5 推薦切牌、切後向聽數與有效進張（Ukeire）。預設已載入經典 14 張手牌，點選牌面即可修改。',
+      noscript: '請啟用瀏覽器 JavaScript 以使用互動麻雀聽牌與何切計算器。',
+      howTitle: '怎麼看懂「向聽數」與「有效進張（Ukeire）」？',
+      howBody: '向聽數（Shanten）代表距離聽牌還差幾步有效進張：0 向聽就是已經聽牌（差 1 張成胡），1 向聽代表再摸 1 張有效牌就能聽牌。何切模式下，計算器會窮舉每一張可切手牌，按「切後向聽數最小 → 有效進張總數最多」排序列出 Top 5 方案。',
+      faqTitle: '聽牌與何切計算器常見問題',
+      faqs: [
+        ['13 張聽牌模式和 14 張何切模式有什麼區別？', '輸入 13 張手牌時，計算器直接列出所有能推進向聽的有效牌（0 向聽即全部食胡聽口）與理論餘張；輸入 14 張時，會模擬切掉每一張牌並橫向對比 Top 5 最佳切牌的進張寬度。'],
+        ['支援清一色多面聽、七對子和十三么嗎？', '完全支援！引擎內建精確的標準 4 組 1 對向聽拆解，並可勾選「計入七對子」與「計入十三么」，再複雜的清一色多面聽也能毫秒級列出全部聽口。'],
+        ['算完牌效後想實戰練手怎麼辦？', '可直接點下方「每日 5 題快練」每天 2 分鐘刷題，或直接進入免費 4 人實戰牌桌，牌桌內建同源 AI 建議即時提示你的切牌效率。']
+      ],
+      bannerTitle: '想把牌效直覺練到脫口而出？',
+      bannerDesc: '去「每日 5 題」每天 2 分鐘刷何切與算番題，或直接上免費 4 人牌桌邊打邊看 AI 牌效分析！'
+    },
+    en: {
+      crumb: 'Wait & Discard Calculator',
+      title: 'Mahjong Wait & Discard Calculator (Shanten & Ukeire Tenpai Tool) | Mahjong Steps',
+      desc: 'Free online Mahjong wait calculator & WWYD discard efficiency trainer: enter 13 tiles to see every Tenpai wait and live count, or 14 tiles to compare Top 5 discards by Shanten and Ukeire.',
+      keywords: 'mahjong wait calculator, mahjong tenpai calculator, mahjong discard calculator, shanten ukeire calculator, mahjong wwyd calculator, what tiles am i waiting on mahjong',
+      eyebrow: 'FREE MAHJONG SHANTEN & UKEIRE TOOL',
+      h1: 'Mahjong Wait & Discard Efficiency Calculator (Tenpai / Shanten / Ukeire)',
+      lead: 'Instant browser-native Mahjong hand analyzer — zero sign-up. Enter 13 tiles to reveal your exact Shanten and every winning wait, or enter 14 tiles to compare the Top 5 optimal discards by Shanten and Ukeire (live improving draws).',
+      noscript: 'Enable JavaScript in your browser to use the interactive Mahjong Wait & Discard Calculator.',
+      howTitle: 'How Shanten & Ukeire Work',
+      howBody: 'Shanten measures how many tile improvements away your hand is from Tenpai (0-shanten = ready to win on 1 tile; 1-shanten = one draw away from Tenpai). Ukeire counts the exact number of live remaining tiles (out of 4 copies each) that lower your Shanten. In 14-tile WWYD mode, the calculator tests every possible discard and ranks the Top 5 plays.',
+      faqTitle: 'Mahjong Wait & Discard Calculator FAQ',
+      faqs: [
+        ['What is the difference between 13-tile mode and 14-tile mode?', 'With 13 tiles, the calculator shows your current Shanten and lists every tile that improves your hand (or wins immediately at 0-shanten) along with theoretical remaining copies. With 14 tiles, it simulates every legal discard and ranks the Top 5 cuts by post-discard Shanten and total Ukeire.'],
+        ['Does this wait calculator support complex flush waits, Seven Pairs, and Thirteen Orphans?', 'Yes. The pure-JS engine evaluates exact standard 4-sets + 1-pair decompositions (including multi-sided pure flush waits) plus optional Seven Pairs and Thirteen Orphans toggles.'],
+        ['How can I practise tile efficiency after testing my hand?', 'Try our Daily 5 WWYD & Scoring Puzzles for a 2-minute daily workout, or jump straight into a free 4-player Mahjong table with the exact same live AI Shanten & Ukeire advisor.']
+      ],
+      bannerTitle: 'Ready to Sharpen Your Discard Instincts?',
+      bannerDesc: 'Drill 5 daily WWYD & scoring hands in 2 minutes, or practise at a free 4-player table with live AI tile-efficiency hints!'
+    }
+  }[lang];
+
+  const bodyHtml = `
+    ${breadcrumbHtml(lang, rootRel, c.crumb)}
+    <section class="sp-hero">
+      <div class="eyebrow">${esc(c.eyebrow)}</div>
+      <h1>${esc(c.h1)}</h1>
+      <p class="sp-lead">${esc(c.lead)}</p>
+    </section>
+    <section class="sp-sec">
+      <div id="toolRoot" data-tool="wait" data-lang="${lang}">
+        <noscript><p class="noscript-banner">${esc(c.noscript)}</p></noscript>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.howTitle)}</h2>
+      <p>${esc(c.howBody)}</p>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.faqTitle)}</h2>
+      <div class="seo-faq">
+        ${c.faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+      </div>
+    </section>
+    <section class="sp-banner">
+      <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
+      <div class="sp-cta-row">
+        <a class="btn" href="${appHref(lang, 'daily', rootRel)}">${esc(ui.ctaDaily)}</a>
+        <a class="btn alt" href="${appHref(lang, 'play', rootRel)}">${esc(ui.ctaPlay)}</a>
+      </div>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd('tools/wait-calculator', lang, c.crumb),
+      {
+        '@type': 'WebApplication',
+        name: c.crumb,
+        url: absUrl('tools/wait-calculator', lang),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (Web Browser)',
+        inLanguage: ui.htmlLang,
+        image: ogImageFor(lang).url,
+        description: c.desc,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: c.faqs.map(([q, a]) => ({
+          '@type': 'Question',
+          name: q,
+          acceptedAnswer: { '@type': 'Answer', text: a }
+        }))
+      }
+    ]
+  };
+
+  return wrapPage({
+    slug: 'tools/wait-calculator',
+    lang,
+    title: c.title,
+    desc: c.desc,
+    keywords: c.keywords,
+    jsonLd,
+    bodyHtml,
+    extraStyles: ['tools/tools.css'],
+    extraScripts: ['meld.js', 'tile-art.js', 'tile-utils.js', 'playground/efficiency.js', 'tools/wait-calculator.js']
+  });
+}
+
+function buildHKFaanCalculatorPage(lang) {
+  const depth = (lang === 'zh' ? 0 : 1) + 2;
+  const rootRel = '../'.repeat(depth);
+  const ui = SITE_UI[lang];
+  const c = {
+    zh: {
+      crumb: '香港麻将算番器',
+      title: '香港麻将算番器（三番起胡 · 十番封顶自动计番计分） | 雀步',
+      desc: '免费在线香港麻将算番器（港麻算番器）：支持 14 张暗牌与明牌吃碰杠副露录入、自摸/点炮与圈风门风设置，自动高亮 4 组 1 对拆牌、校验 3 番起胡与 10 番封顶积分。',
+      keywords: '香港麻将算番器,港麻算番器,香港麻将计番器,三番起胡计算,香港麻将积分表,香港麻将怎么算番',
+      eyebrow: 'HONG KONG MAHJONG FAAN CALCULATOR',
+      h1: '香港麻将算番器（3 番起胡 · 10 番封顶自动计分）',
+      lead: '打完一手港麻拿不准到底几番、够不够 3 番起胡？点选暗牌与吃/碰/杠副露，实时自动拆分「4 组面子 + 1 对将牌」、列出逐项番种明细与香港半辣上积分结算。默认已载入混一色碰红中 4 番示例。',
+      noscript: '请启用浏览器 JavaScript 以使用互动香港麻将算番器。',
+      faqTitle: '香港麻将算番器常见问题',
+      faqs: [
+        ['香港麻将「3 番起胡、10 番封顶」是怎么判定的？', '传统无花香港麻将要求胡牌手牌的所有加番合计至少达到 3 番才能宣告胡牌（低于 3 番视为鸡胡不能胡）；合计超过 10 番时统一按 10 番满贯封顶结算。'],
+        ['吃、碰、明杠和暗杠怎么输入到算番器里？', '在牌桌面板下方的「点选下方牌面时」切换为「+ 明吃」「+ 明碰」「+ 明杠」或「+ 暗杠」，再点击下方牌面即可一键生成副露（添加顺子时点击顺子最小的那张 1–7 即可）。'],
+        ['支持七对子桌规吗？', '支持！勾选顶部的「启用七对子（4 番桌规）」即可按 4 番起算并叠加混一色、清一色、自摸等番种（与雀步实战牌桌的七对开关完全一致）。']
+      ],
+      ctaChart: '查看香港麻将 30 组完整番数表 →',
+      ctaTable: '去免费香港麻将牌桌实战 →',
+      bannerTitle: '想查阅全部 30 组香港麻将番型或直接打一局？',
+      bannerDesc: '查看带真实牌面示例的 30 番完整速查表，或直接进入带 AI 达标路线提示的香港麻将实战牌桌！'
+    },
+    tw: {
+      crumb: '香港麻雀計番器',
+      title: '香港麻雀計番器（三番起胡・十番封頂自動算番計分） | 雀步',
+      desc: '免費線上香港麻雀計番器（港麻算番器）：支援 14 張暗牌與上碰槓副露錄入、自摸／出銃與圈風門風設定，自動高亮 4 組 1 對拆牌、校驗 3 番起胡與 10 番封頂積分。',
+      keywords: '香港麻雀計番器,港麻算番器,麻雀計番器,香港麻雀算番,三番起胡,香港麻雀計分',
+      eyebrow: 'HONG KONG MAHJONG FAAN CALCULATOR',
+      h1: '香港麻雀計番器（3 番起胡 · 10 番封頂自動計分）',
+      lead: '食完一手香港麻雀不確定有幾番、夠不夠 3 番起胡？點選暗牌與上／碰／槓副露，即時自動拆牌「4 組面子 + 1 對眼」、列出逐項番種明細與香港半辣上積分結算。預設已載入混一色碰紅中 4 番示例。',
+      noscript: '請啟用瀏覽器 JavaScript 以使用互動香港麻雀計番器。',
+      faqTitle: '香港麻雀計番器常見問題',
+      faqs: [
+        ['香港麻雀「3 番起胡、10 番封頂」是怎麼判定的？', '傳統無花香港麻雀要求食胡手牌的所有番種合計至少達到 3 番才可宣告食胡（不足 3 番不能食胡）；合計超過 10 番時統一按 10 番滿貫封頂結算。'],
+        ['上（吃）、碰、明槓和暗槓怎麼輸入？', '在牌桌面板下方切換為「+ 上」「+ 碰」「+ 明槓」或「+ 暗槓」，再點擊下方牌面即可一鍵加入副露（加入順子時點擊最小的那張 1–7 即可）。'],
+        ['支援七對子桌規嗎？', '支援！勾選頂部的「啟用七對子（4 番桌規）」即可按 4 番起算並疊加混一色、清一色、自摸等番種，與雀步實戰牌桌完全一致。']
+      ],
+      ctaChart: '查看香港麻雀 30 組完整番數表 →',
+      ctaTable: '去免費香港麻雀牌桌實戰 →',
+      bannerTitle: '想查閱全部 30 組香港麻雀番型或直接打一局？',
+      bannerDesc: '瀏覽附真實牌面示例的 30 番完整計番表，或直接進入帶 AI 達標路線提示的香港麻雀實戰牌桌！'
+    },
+    en: {
+      crumb: 'HK Faan Calculator',
+      title: 'Hong Kong Mahjong Faan Calculator (3-Faan Min · 10-Faan Cap) | Mahjong Steps',
+      desc: 'Free online Hong Kong Mahjong faan & scoring calculator: enter 14 concealed tiles or Chow/Pung/Kong melds, toggle self-draw, round/seat wind & Seven Pairs to see itemized faan and payout.',
+      keywords: 'hong kong mahjong faan calculator, hk mahjong scoring calculator, hong kong mahjong score calculator, mahjong faan calculator, 3 faan minimum calculator',
+      eyebrow: 'FREE HONG KONG MAHJONG SCORING TOOL',
+      h1: 'Hong Kong Mahjong Faan & Points Calculator (3-Faan Min · 10-Faan Limit)',
+      lead: 'Calculate your Hong Kong Mahjong hand score instantly in your browser. Add concealed tiles plus 0–4 exposed Chow, Pung, or Kong melds, choose Self-Draw vs Discard Win and Round/Seat Winds, and see the 4-sets + 1-pair breakdown, 3-faan minimum check, and HKMA payout.',
+      noscript: 'Enable JavaScript in your browser to use the interactive Hong Kong Mahjong Faan Calculator.',
+      faqTitle: 'Hong Kong Mahjong Faan Calculator FAQ',
+      faqs: [
+        ['How do the 3-faan minimum and 10-faan limit cap work?', 'Classic no-flower Hong Kong Mahjong requires at least 3 total faan to declare a legal win. Hands below 3 faan are flagged in red, while hands scoring 10 or more faan cap at the 10-faan Limit Hand payout.'],
+        ['How do I enter exposed Chows, Pungs, and Kongs?', 'Click "+ Chow", "+ Pung", "+ Open Kong", or "+ Closed Kong" inside the green felt tray, then click the tile in the picker below (for a Chow, click the lowest tile 1–7 of the sequence).'],
+        ['Does this calculator support the Seven Pairs house rule?', 'Yes! Tick "Allow Seven Pairs (4-faan house rule)" at the top to score Seven Pairs (4 faan) combined with Half Flush, Full Flush, or Self-Draw — matching our live HK table option.']
+      ],
+      ctaChart: 'Browse All 30 HK Faan Patterns →',
+      ctaTable: 'Play Free Hong Kong Mahjong Table →',
+      bannerTitle: 'Need the Full 30-Faan Chart or a Live Practice Table?',
+      bannerDesc: 'Review all 30 visual Hong Kong Mahjong scoring hands, or play free online with our AI Target-Route coach!'
+    }
+  }[lang];
+
+  const bodyHtml = `
+    ${breadcrumbHtml(lang, rootRel, c.crumb)}
+    <section class="sp-hero">
+      <div class="eyebrow">${esc(c.eyebrow)}</div>
+      <h1>${esc(c.h1)}</h1>
+      <p class="sp-lead">${esc(c.lead)}</p>
+    </section>
+    <section class="sp-sec">
+      <div id="toolRoot" data-tool="hk" data-lang="${lang}">
+        <noscript><p class="noscript-banner">${esc(c.noscript)}</p></noscript>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.faqTitle)}</h2>
+      <div class="seo-faq">
+        ${c.faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+      </div>
+    </section>
+    <section class="sp-banner">
+      <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
+      <div class="sp-cta-row">
+        <a class="btn" href="${relHref('hong-kong-mahjong', lang, rootRel)}">${esc(c.ctaChart)}</a>
+        <a class="btn alt" href="${appHref(lang, 'play/hk', rootRel)}">${esc(c.ctaTable)}</a>
+      </div>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd('tools/hk-faan-calculator', lang, c.crumb),
+      {
+        '@type': 'WebApplication',
+        name: c.crumb,
+        url: absUrl('tools/hk-faan-calculator', lang),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (Web Browser)',
+        inLanguage: ui.htmlLang,
+        image: ogImageFor(lang).url,
+        description: c.desc,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: c.faqs.map(([q, a]) => ({
+          '@type': 'Question',
+          name: q,
+          acceptedAnswer: { '@type': 'Answer', text: a }
+        }))
+      }
+    ]
+  };
+
+  return wrapPage({
+    slug: 'tools/hk-faan-calculator',
+    lang,
+    title: c.title,
+    desc: c.desc,
+    keywords: c.keywords,
+    jsonLd,
+    bodyHtml,
+    extraStyles: ['tools/tools.css'],
+    extraScripts: ['meld.js', 'tile-art.js', 'tile-utils.js', 'course/hk-rules.js', 'playground/judges.js', 'tools/hk-faan-calculator.js']
+  });
+}
+
 const BUILDERS = {
   guide: buildGuidePage,
   'daily-mahjong-puzzle': buildDailyPuzzlePage,
@@ -1620,7 +1905,9 @@ const BUILDERS = {
   'sichuan-mahjong': buildSichuanPage,
   'american-mahjong': buildAmericanPage,
   'mahjong-tiles': buildTilesPage,
-  play: buildPlayPage
+  play: buildPlayPage,
+  'tools/wait-calculator': buildWaitCalculatorPage,
+  'tools/hk-faan-calculator': buildHKFaanCalculatorPage
 };
 
 function writeOut(relPath, content) {

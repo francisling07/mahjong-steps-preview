@@ -50,7 +50,7 @@ for name in files:
     p = pathlib.PurePosixPath(name)
     if any(part.startswith('.') for part in p.parts):
         continue
-    if len(p.parts) > 1 and p.parts[0] not in {'course', 'playground', 'assets', 'en', 'tw', 'guide', 'play', 'daily-mahjong-puzzle', 'hong-kong-mahjong', 'mcr-mahjong-81-fans', 'sichuan-mahjong', 'american-mahjong', 'mahjong-tiles'}:
+    if len(p.parts) > 1 and p.parts[0] not in {'course', 'playground', 'assets', 'tools', 'en', 'tw', 'guide', 'play', 'daily-mahjong-puzzle', 'hong-kong-mahjong', 'mcr-mahjong-81-fans', 'sichuan-mahjong', 'american-mahjong', 'mahjong-tiles'}:
         continue
     if p.suffix not in extensions and not (p.parts[0] == 'assets' and p.name.lower().startswith(('license', 'attribution', 'readme'))):
         continue

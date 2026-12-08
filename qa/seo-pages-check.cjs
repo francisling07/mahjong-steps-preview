@@ -8,12 +8,12 @@ const assert = require('node:assert/strict');
 const ROOT = path.resolve(__dirname, '..');
 const ORIGIN = 'https://mahjongsteps.com';
 
-// 1. Parse sitemap.xml and validate 27 indexable URLs
+// 1. Parse sitemap.xml and validate 33 indexable URLs
 const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-assert.equal(locs.length, 27, `sitemap.xml must list exactly 27 URLs (found ${locs.length})`);
+assert.equal(locs.length, 33, `sitemap.xml must list exactly 33 URLs (found ${locs.length})`);
 const locSet = new Set(locs);
-assert.equal(locSet.size, 27, 'All sitemap URLs must be unique');
+assert.equal(locSet.size, 33, 'All sitemap URLs must be unique');
 
 function urlToFile(url) {
   assert.ok(url.startsWith(ORIGIN + '/'), `Sitemap URL must start with ${ORIGIN}/: ${url}`);
@@ -76,6 +76,16 @@ for (const url of locs) {
   }
   if (url.includes('/mahjong-tiles/')) {
     assert.equal((html.match(/class="sp-tile-fig"/g) || []).length, 43, `${relPath}: must render all 43 Mahjong tiles`);
+  }
+  if (url.includes('/tools/wait-calculator/')) {
+    assert.ok(html.includes('id="toolRoot" data-tool="wait"'), `${relPath}: must mount wait calculator #toolRoot`);
+    assert.ok(html.includes('playground/efficiency.js') && html.includes('tools/wait-calculator.js'), `${relPath}: must load efficiency & wait-calculator scripts`);
+    assert.ok(html.includes('MAHJONG_ASSET_BASE='), `${relPath}: must set MAHJONG_ASSET_BASE`);
+  }
+  if (url.includes('/tools/hk-faan-calculator/')) {
+    assert.ok(html.includes('id="toolRoot" data-tool="hk"'), `${relPath}: must mount HK faan calculator #toolRoot`);
+    assert.ok(html.includes('playground/judges.js') && html.includes('tools/hk-faan-calculator.js'), `${relPath}: must load judges & hk-faan-calculator scripts`);
+    assert.ok(html.includes('MAHJONG_ASSET_BASE='), `${relPath}: must set MAHJONG_ASSET_BASE`);
   }
 
   // Unified language dropdown on all 27 pages
