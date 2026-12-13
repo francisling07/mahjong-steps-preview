@@ -2,7 +2,7 @@
 
 /* Offline static SEO page & sitemap generator for Mahjong Steps (mahjongsteps.com).
    Zero external dependencies. Reads real trilingual course/pattern data and generates
-   26 static HTML landing pages (/tw/, /en/, and 8 topic hubs x 3 languages) + sitemap.xml (27 total URLs). */
+   41 static HTML landing pages (/tw/, /en/, and 13 topic hubs x 3 languages) + sitemap.xml (42 total URLs). */
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -10,7 +10,7 @@ const vm = require('node:vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const ORIGIN = 'https://mahjongsteps.com';
-const LASTMOD = '2026-12-08';
+const LASTMOD = '2026-12-13';
 
 // Load project data modules safely in a minimal sandbox
 function loadDataModules() {
@@ -130,7 +130,7 @@ const TOPICS = [
   {
     slug: 'mahjong-tiles',
     nav: L('麻将牌图鉴', '麻雀牌圖鑑', 'Tile Library'),
-    dir: L('麻将牌图鉴大全（144张/43种名称）', '麻雀牌圖鑑大全（144張/43種名稱）', 'All 144 Mahjong Tiles Chart & Names'),
+    dir: L('麻将牌图鉴大全（144张/43种名称）', '麻雀牌圖鑑大全（144張/43種名稱）', 'Full 144 Mahjong Tiles Chart (Names & Numbers)'),
     priority: '0.8'
   },
   {
@@ -143,6 +143,24 @@ const TOPICS = [
     slug: 'tools/hk-faan-calculator',
     nav: L('香港麻将算番器', '香港麻雀計番器', 'HK Faan Calculator'),
     dir: L('香港麻将算番器（自动拆牌计分）', '香港麻雀計番器（自動拆牌計分）', 'Hong Kong Mahjong Faan Calculator'),
+    priority: '0.9'
+  },
+  {
+    slug: 'tools/weekend-table',
+    nav: L('周末组局热身', '週末組局熱身', 'Weekend Table'),
+    dir: L('周末 4 人麻将组局邀请 & 10 分钟牌友热身', '週末 4 人麻雀組局邀請 & 10 分鐘牌友熱身', 'Weekend 4-Player Table Warmup Invite'),
+    priority: '0.9'
+  },
+  {
+    slug: 'tools/sichuan-fan-calculator',
+    nav: L('四川麻将算番器', '四川麻將算番器', 'Sichuan Calculator'),
+    dir: L('四川血战到底算番器（定缺校验/带根/封顶）', '四川血戰到底算番器（定缺校驗/帶根/封頂）', 'Sichuan Blood Battle Fan Calculator'),
+    priority: '0.9'
+  },
+  {
+    slug: 'tools/american-charleston-trainer',
+    nav: L('美式换牌与 Joker', '美式換牌與 Joker', 'Charleston & Joker'),
+    dir: L('美式麻将 Charleston 换牌 & Joker 规则训练器', '美式麻將 Charleston 換牌 & Joker 規則訓練器', 'American Charleston & Joker Trainer'),
     priority: '0.9'
   }
 ];
@@ -246,7 +264,7 @@ function ogImageFor(lang) {
     : { file: 'assets/og-cover.png', url: `${ORIGIN}/assets/og-cover.png`, width: 1200, height: 630 };
 }
 
-function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml, extraStyles, extraScripts }) {
+function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml, extraStyles, extraScripts, extraHeadHtml }) {
   const ui = SITE_UI[lang];
   const og = ogImageFor(lang);
   const slugSegments = slug ? slug.split('/').filter(Boolean).length : 0;
@@ -257,6 +275,7 @@ function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml, extraSt
   const scriptBlock = (extraScripts && extraScripts.length)
     ? `\n  <script>window.MAHJONG_ASSET_BASE='${rootRel}';</script>\n` + extraScripts.map(s => `  <script src="${rootRel}${s}" defer></script>`).join('\n')
     : '';
+  const headExtra = extraHeadHtml ? `\n  ${extraHeadHtml}` : '';
 
   const hreflangs = [
     `<link rel="alternate" hreflang="zh-Hans" href="${absUrl(slug, 'zh')}">`,
@@ -310,7 +329,7 @@ function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml, extraSt
   <meta name="twitter:image" content="${og.url}">
   <link rel="stylesheet" href="${rootRel}style.css">
   <link rel="stylesheet" href="${rootRel}seo-pages.css">
-${styleTags ? styleTags + '\n' : ''}  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+${styleTags ? styleTags + '\n' : ''}  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>${headExtra}
 </head>
 <body>
   <div class="shell">
@@ -359,6 +378,22 @@ function breadcrumbLd(slug, lang, pageName) {
     });
   }
   return { '@type': 'BreadcrumbList', itemListElement: items };
+}
+
+function weekendCtaLabel(lang) {
+  return lang === 'en'
+    ? 'Hosting Mahjong Night? Prep your table in 10 min →'
+    : lang === 'tw'
+      ? '組局前發給牌友 10 分鐘熱身 →'
+      : '组局前发给牌友 10 分钟热身 →';
+}
+
+function tilesChartAnchor(lang) {
+  return lang === 'en'
+    ? 'Full 144 Mahjong Tiles Chart (Names & Numbers)'
+    : lang === 'tw'
+      ? '完整 144 張麻雀牌圖鑑速查表（含名稱與數字）'
+      : '完整 144 张麻将牌图鉴速查表（含名称与数字）';
 }
 
 function breadcrumbHtml(lang, rootRel, pageName) {
@@ -650,7 +685,11 @@ function buildLocalizedHome(lang) {
             `<button class="card" data-rule="${i}"><span class="icon">${esc(icon)}</span><h3>${esc(name)}</h3><p>${esc(summary)}</p><span class="tag">${esc(tag)}</span></button>`
           ).join('\n          ')}
         </div>
-        <div class="gallery-link"><button class="btn alt" data-gallery>${esc(copy.galleryLabel)}</button></div>
+        <div class="gallery-link">
+          <button class="btn alt" data-gallery>${esc(copy.galleryLabel)}</button>
+          <a class="btn alt" href="${rootRel}${lang}/tools/weekend-table/" style="text-decoration:none">${esc(weekendCtaLabel(lang))}</a>
+          <a class="btn alt" href="${rootRel}${lang}/mahjong-tiles/" style="text-decoration:none">${esc(tilesChartAnchor(lang))}</a>
+        </div>
       </section>
       <section class="seo-overview" aria-label="${esc(copy.overviewAria)}">
         <div class="eyebrow">${esc(copy.overviewEyebrow)}</div>
@@ -777,6 +816,11 @@ function buildGuidePage(lang) {
       <div class="sp-cta-row">
         <a class="btn" href="${appHref(lang, 'guide', rootRel)}">${esc(c.openInteractive)}</a>
         <a class="btn alt" href="${appHref(lang, 'coach/hk', rootRel)}">${esc(ui.ctaCoach)}</a>
+      </div>
+      <div class="sp-inline-links">
+        <a href="${relHref('tools/weekend-table', lang, rootRel)}">${esc(weekendCtaLabel(lang))}</a>
+        <span>·</span>
+        <a href="${relHref('mahjong-tiles', lang, rootRel)}">${esc(tilesChartAnchor(lang))}</a>
       </div>
     </section>
     ${c.steps.map(([h2, p, groups], i) => `<section class="sp-sec" id="step-${i + 1}">
@@ -910,7 +954,13 @@ function buildHKPage(lang) {
       <p class="sp-lead">${esc(c.lead)}</p>
       <div class="sp-cta-row">
         <a class="btn" href="${appHref(lang, 'play/hk', rootRel)}">${esc(c.cta1)}</a>
+        <a class="btn alt" href="${relHref('tools/hk-faan-calculator', lang, rootRel)}">${esc(pick(TOPICS.find(t => t.slug === 'tools/hk-faan-calculator').nav, lang))} →</a>
         <a class="btn alt" href="${appHref(lang, 'course', rootRel)}">${esc(c.cta2)}</a>
+      </div>
+      <div class="sp-inline-links">
+        <a href="${relHref('tools/weekend-table', lang, rootRel)}">${esc(weekendCtaLabel(lang))}</a>
+        <span>·</span>
+        <a href="${relHref('mahjong-tiles', lang, rootRel)}">${esc(tilesChartAnchor(lang))}</a>
       </div>
     </section>
     <section class="sp-sec">
@@ -1105,7 +1155,13 @@ function buildSichuanPage(lang) {
       <p class="sp-lead">${esc(c.lead)}</p>
       <div class="sp-cta-row">
         <a class="btn" href="${appHref(lang, 'play/sc', rootRel)}">${esc(c.cta1)}</a>
+        <a class="btn alt" href="${relHref('tools/sichuan-fan-calculator', lang, rootRel)}">${esc(pick(TOPICS.find(t => t.slug === 'tools/sichuan-fan-calculator').nav, lang))} →</a>
         <a class="btn alt" href="${appHref(lang, 'bridge/sichuan', rootRel)}">${esc(c.cta2)}</a>
+      </div>
+      <div class="sp-inline-links">
+        <a href="${relHref('tools/weekend-table', lang, rootRel)}">${esc(weekendCtaLabel(lang))}</a>
+        <span>·</span>
+        <a href="${relHref('mahjong-tiles', lang, rootRel)}">${esc(tilesChartAnchor(lang))}</a>
       </div>
     </section>
     <section class="sp-sec">
@@ -1209,7 +1265,13 @@ function buildAmericanPage(lang) {
       <p class="sp-lead">${esc(c.lead)}</p>
       <div class="sp-cta-row">
         <a class="btn" href="${appHref(lang, 'play/am', rootRel)}">${esc(c.cta1)}</a>
+        <a class="btn alt" href="${relHref('tools/american-charleston-trainer', lang, rootRel)}">${esc(pick(TOPICS.find(t => t.slug === 'tools/american-charleston-trainer').nav, lang))} →</a>
         <a class="btn alt" href="${appHref(lang, 'american', rootRel)}">${esc(c.cta2)}</a>
+      </div>
+      <div class="sp-inline-links">
+        <a href="${relHref('tools/weekend-table', lang, rootRel)}">${esc(weekendCtaLabel(lang))}</a>
+        <span>·</span>
+        <a href="${relHref('mahjong-tiles', lang, rootRel)}">${esc(tilesChartAnchor(lang))}</a>
       </div>
     </section>
     <section class="sp-sec">
@@ -1250,13 +1312,16 @@ function buildTilesPage(lang) {
       lead: '一副标准麻将牌共 136 张或 144 张（美式含 Joker 为 152 张），由下方 6 大类别、全部 43 种独立牌面组成。刚学麻将记不住“一筒、一条（幺鸡）、发财、白板”？一分钟高清认全所有麻将牌名称与顺子规则。',
       eyebrow: 'ALL 144 MAHJONG TILES · 43 UNIQUE DESIGNS',
       groups: [
-        ['m', '万子（一万 — 九万 · 9 种 × 4 张 = 36 张）', '数字牌第一门：上方为中文数字一到九，下方为红色「萬」字，相邻 3 张（如一二三万）可组成顺子，3 张相同组成刻子。'],
-        ['p', '筒子（一筒 — 九筒 · 9 种 × 4 张 = 36 张）', '数字牌第二门：圆形铜钱图案，直接数圆点个数即可辨认 1 到 9，可组成顺子或刻子。'],
-        ['s', '条子 / 索子（一条 — 九条 · 9 种 × 4 张 = 36 张）', '数字牌第三门：竹节图案，其中「一条」通常画成一只小鸟（俗称幺鸡），其余按竹子根数辨认 2 到 9，可组成顺子或刻子。'],
-        ['z', '风牌与三元牌（字牌 · 7 种 × 4 张 = 28 张）', '包含东、南、西、北（风牌）与红中、发财、白板（三元牌）。字牌不能连成顺子，只能凑刻子、杠或对子。'],
-        ['f', '花牌与季节牌（8 种 × 1 张 = 8 张）', '春、夏、秋、冬（四季）与梅、兰、菊、竹（四君子）。用于国标 MCR、部分港麻及美式麻将，摸到亮出补花加分。'],
-        ['j', 'Joker 万能牌（美式麻将专用 · 8 张）', '仅用于美式麻将，可在 3 张及以上的牌组中替代任意牌，不可用于对子。']
+        ['p', 'suit-p', '筒子（36）', '筒子（一筒 — 九筒 · 9 种 × 4 张 = 36 张）', '数字牌第一门：圆形铜钱图案，直接数圆点个数即可辨认 1 到 9，可组成顺子或刻子。'],
+        ['s', 'suit-s', '条子（36）', '条子 / 索子（一条 — 九条 · 9 种 × 4 张 = 36 张）', '数字牌第二门：竹节图案，其中「一条」通常画成一只小鸟（俗称幺鸡），其余按竹子根数辨认 2 到 9，可组成顺子或刻子。'],
+        ['m', 'suit-m', '万子（36）', '万子（一万 — 九万 · 9 种 × 4 张 = 36 张）', '数字牌第三门：上方为中文数字一到九，下方为红色「萬」字，相邻 3 张（如一二三万）可组成顺子，3 张相同组成刻子。'],
+        ['winds', 'suit-winds', '风牌（16）', '风牌（东、南、西、北 · 4 种 × 4 张 = 16 张）', '字牌中的四风牌，不能连成顺子，只能凑刻子、杠或对子；符合圈风或门风时可加番。'],
+        ['dragons', 'suit-dragons', '三元牌（12）', '三元牌 / 箭牌（红中、发财、白板 · 3 种 × 4 张 = 12 张）', '字牌中的三元牌，不能连成顺子，碰出或暗刻任意三元牌即可直接计番。'],
+        ['f', 'suit-f', '花牌（8）', '花牌与季节牌（8 种 × 1 张 = 8 张）', '春、夏、秋、冬（四季）与梅、兰、菊、竹（四君子）。用于国标 MCR、部分港麻及美式麻将，摸到亮出补花加分。'],
+        ['j', 'suit-j', '美式 Joker（8）', 'Joker 万能牌（美式麻将专用 · 8 张）', '仅用于美式麻将，可在 3 张及以上的牌组中替代任意牌，不可用于对子。']
       ],
+      printLabel: '打印牌面速查表',
+      toolsTitle: '用完图鉴？试试这些免费互动麻将工具',
       faqTitle: '麻将牌常见问题',
       faqs: [
         ['一副麻将一共有多少张牌（108 / 136 / 144 / 152 张区别）？', '基础数牌（万筒条 108 张）+ 字牌（28 张）= 136 张（经典无花香港麻将）；再加 8 张花牌 = 144 张（国标 MCR）；美式麻将再加 8 张 Joker = 152 张；四川血战只用万筒条三门共 108 张。'],
@@ -1276,13 +1341,16 @@ function buildTilesPage(lang) {
       lead: '一副標準麻雀牌共 136 張或 144 張（美式含 Joker 為 152 張），由下方 6 大類別、全部 43 種獨立牌面組成。剛學麻雀分不清一索（么雞）、發財、白板？一分鐘高清認全所有麻雀牌名稱與順子順序。',
       eyebrow: 'ALL 144 MAHJONG TILES · 43 UNIQUE DESIGNS',
       groups: [
-        ['m', '萬子（一萬 — 九萬 · 9 種 × 4 張 = 36 張）', '數字牌第一門：上方為中文數字一到九，下方為紅色「萬」字，相鄰 3 張可組成順子，3 張相同組成刻子。'],
-        ['p', '筒子（一筒 — 九筒 · 9 種 × 4 張 = 36 張）', '數字牌第二門：圓形銅錢圖案，數圓點數量即可辨認 1 到 9，可組成順子或刻子。'],
-        ['s', '索子 / 條子（一索 — 九索 · 9 種 × 4 張 = 36 張）', '數字牌第三門：竹節圖案，其中「一索」通常畫成小鳥（俗稱么雞），其餘按竹節數辨認 2 到 9。'],
-        ['z', '風牌與三元牌（字牌 · 7 種 × 4 張 = 28 張）', '包含東、南、西、北與紅中、發財、白板。字牌不能組順子，只能湊刻子、槓或對子。'],
-        ['f', '花牌與季節牌（8 種 × 1 張 = 8 張）', '春、夏、秋、冬與梅、蘭、菊、竹，用於國標 MCR、帶花港麻與美式麻將。'],
-        ['j', 'Joker 萬能牌（美式麻將專用 · 8 張）', '僅用於美式麻將，可在 3 張及以上的牌組中替代任意牌，不可用於對子。']
+        ['p', 'suit-p', '筒子（36）', '筒子（一筒 — 九筒 · 9 種 × 4 張 = 36 張）', '數字牌第一門：圓形銅錢圖案，數圓點數量即可辨認 1 到 9，可組成順子或刻子。'],
+        ['s', 'suit-s', '索子（36）', '索子 / 條子（一索 — 九索 · 9 種 × 4 張 = 36 張）', '數字牌第二門：竹節圖案，其中「一索」通常畫成小鳥（俗稱么雞），其餘按竹節數辨認 2 到 9。'],
+        ['m', 'suit-m', '萬子（36）', '萬子（一萬 — 九萬 · 9 種 × 4 張 = 36 張）', '數字牌第三門：上方為中文數字一到九，下方為紅色「萬」字，相鄰 3 張可組成順子，3 張相同組成刻子。'],
+        ['winds', 'suit-winds', '風牌（16）', '風牌（東、南、西、北 · 4 種 × 4 張 = 16 張）', '字牌中的四風牌，不能組順子，只能湊刻子、槓或對眼；合圈風或門風可計番。'],
+        ['dragons', 'suit-dragons', '三元牌（12）', '三元牌 / 箭牌（紅中、發財、白板 · 3 種 × 4 張 = 12 張）', '字牌中的三元牌，不能組順子，碰出或暗刻任意三元牌即可直接計番。'],
+        ['f', 'suit-f', '花牌（8）', '花牌與季節牌（8 種 × 1 張 = 8 張）', '春、夏、秋、冬與梅、蘭、菊、竹，用於國標 MCR、帶花港麻與美式麻將。'],
+        ['j', 'suit-j', '美式 Joker（8）', 'Joker 萬能牌（美式麻將專用 · 8 張）', '僅用於美式麻將，可在 3 張及以上的牌組中替代任意牌，不可用於對子。']
       ],
+      printLabel: '列印牌面速查表',
+      toolsTitle: '認完牌面？試試這些免費互動麻雀工具',
       faqTitle: '麻雀牌常見問題',
       faqs: [
         ['一副麻雀牌總共有幾張（108 / 136 / 144 / 152 張分別）？', '數牌（萬筒索 108 張）＋字牌（28 張）＝ 136 張（無花香港麻雀）；加 8 張花牌＝ 144 張（國標 MCR／帶花港麻）；美式麻將再加 8 張 Joker＝ 152 張；四川麻將只用三門數牌共 108 張。'],
@@ -1295,20 +1363,23 @@ function buildTilesPage(lang) {
     },
     en: {
       crumb: 'All 144 Mahjong Tiles',
-      title: 'All 144 Mahjong Tiles Explained — Visual Chart, Names & Meanings | Mahjong Steps',
-      desc: 'Complete visual chart of all 144 Mahjong tiles (43 unique tile names & meanings): Number tiles (Characters/Man, Dots, Bamboo), Winds, Dragons, Flowers & Jokers.',
-      keywords: 'all mahjong tiles, mahjong tile names, mahjong tiles chart, mahjong number tiles, mahjong tiles sequence, chinese mahjong tile names, mahjong tile meanings',
-      h1: 'All 144 Mahjong Tiles Explained: Visual Chart, Names & Meanings',
-      lead: 'A complete Mahjong set contains 136 to 144 tiles (or 152 in American Mah Jongg) built from 43 unique tile designs across six families. Use this visual chart to learn every Mahjong tile name, number, sequence, and meaning in under a minute.',
-      eyebrow: 'ALL 144 MAHJONG TILES · 43 UNIQUE DESIGNS',
+      title: 'All 144 Mahjong Tiles Chart: Names, Numbers & Visual Guide | Mahjong Steps',
+      desc: 'Printable visual chart of all 144 Mahjong tiles (43 unique designs with English corner indices): Dots, Bamboos, Characters, Winds, Dragons, Flowers & American Jokers — for authentic 4-player Mahjong (Not Solitaire).',
+      keywords: 'all mahjong tiles, mahjong tiles chart, 144 mahjong tiles, mahjong tile names and numbers, printable mahjong tile chart, mahjong number tiles, mahjong tiles sequence, chinese mahjong tile names',
+      h1: 'All 144 Mahjong Tiles Chart: Names, Numbers & Visual Guide',
+      lead: 'A complete authentic 4-player Mahjong set (not tile-matching Solitaire) contains 136 to 144 tiles — or 152 with American Jokers — built from 43 unique tile designs with crisp English corner indices. Jump to any suit below or print this chart for your weekend table.',
+      eyebrow: 'ALL 144 MAHJONG TILES · PRINTABLE VISUAL REFERENCE (NOT SOLITAIRE)',
       groups: [
-        ['m', 'Characters / Man / Craks — Number Tiles (1–9 · 4 copies each = 36 tiles)', 'Chinese numeral 1–9 (yi, er, san, si, wu, liu, qi, ba, jiu) above the red Wan/Man symbol. Number tiles can form consecutive 3-tile sequences (Chows like 1-2-3 or 4-5-6) as well as triplets.'],
-        ['p', 'Dots / Circles — Number Tiles (1–9 · 4 copies each = 36 tiles)', 'Simply count the circular pips from 1 to 9. Forms both consecutive sequences (e.g. 2-3-4 Dots) and triplets.'],
-        ['s', 'Bamboo / Bams — Number Tiles (1–9 · 4 copies each = 36 tiles)', 'Count the bamboo stalks from 2 to 9; 1 Bamboo is traditionally illustrated as a little bird (sparrow/peacock). Forms sequences and triplets.'],
-        ['z', 'Winds & Dragons — Honour Tiles (7 unique × 4 copies = 28 tiles)', 'East, South, West, and North Winds plus Red, Green, and White Dragons. Honour tiles cannot form sequences — only triplets (Pungs), Kongs, or pairs.'],
-        ['f', 'Flowers & Seasons — Bonus Tiles (8 unique × 1 copy = 8 tiles)', 'Spring, Summer, Autumn, and Winter (Seasons) plus Plum, Orchid, Chrysanthemum, and Bamboo (Flowers). Used in Chinese Official (MCR) and American Mah Jongg for bonus points.'],
-        ['j', 'Joker — Wild Tile (American Mah Jongg only · 8 copies)', 'Used only in American Mah Jongg (bringing the deck to 152 tiles). Substitutes inside Pungs, Kongs, and Quints — never in singles or pairs.']
+        ['p', 'suit-p', 'Dots (36)', 'Dots / Circles — Number Tiles (1–9 · 4 copies each = 36 tiles)', 'Simply count the circular pips from 1 to 9. Forms both consecutive 3-tile sequences (Chows like 2-3-4 Dots) and triplets (Pungs).'],
+        ['s', 'suit-s', 'Bamboos (36)', 'Bamboos / Bams — Number Tiles (1–9 · 4 copies each = 36 tiles)', 'Count the bamboo stalks from 2 to 9; 1 Bamboo is traditionally illustrated as a little bird (sparrow/peacock). Forms sequences and triplets.'],
+        ['m', 'suit-m', 'Characters (36)', 'Characters / Man / Craks — Number Tiles (1–9 · 4 copies each = 36 tiles)', 'Chinese numeral 1–9 (yi, er, san, si, wu, liu, qi, ba, jiu) above the red Wan/Man symbol. Forms consecutive 3-tile sequences (Chows) and triplets.'],
+        ['winds', 'suit-winds', 'Winds (16)', 'Winds — Honour Tiles (4 unique × 4 copies = 16 tiles)', 'East, South, West, and North Winds. Wind tiles cannot form sequences — only triplets (Pungs), Kongs, or pairs. Matching your Seat or Round Wind scores bonus faan.'],
+        ['dragons', 'suit-dragons', 'Dragons (12)', 'Dragons — Honour Tiles (3 unique × 4 copies = 12 tiles)', 'Red, Green, and White Dragons. Dragon tiles cannot form sequences — any Dragon triplet scores instant faan in Hong Kong and MCR Mahjong.'],
+        ['f', 'suit-f', 'Flowers & Seasons (8)', 'Flowers & Seasons — Bonus Tiles (8 unique × 1 copy = 8 tiles)', 'Spring, Summer, Autumn, and Winter (Seasons) plus Plum, Orchid, Chrysanthemum, and Bamboo (Flowers). Used in Chinese Official (MCR) and American Mah Jongg for bonus points.'],
+        ['j', 'suit-j', 'American Jokers (8)', 'American Jokers — Wild Tiles (American Mah Jongg only · 8 copies)', 'Used only in American Mah Jongg (bringing the deck to 152 tiles). Substitutes inside Pungs, Kongs, and Quints — never in singles or pairs.']
       ],
+      printLabel: 'Print Tile Chart',
+      toolsTitle: 'Put Your Tile Reading to Work with Free Interactive Tools',
       faqTitle: 'Mahjong Tiles FAQ: Counts, Names & Sequences',
       faqs: [
         ['How many tiles are in a complete Mahjong set (136 vs 144 vs 152)?', 'Standard 4-player sets have 34 unique base tiles x 4 copies = 136 tiles (used in classic no-flower Hong Kong & Riichi). Adding 8 unique Flower & Season tiles makes 144 tiles (Chinese Official MCR). Adding 8 Jokers makes 152 tiles (American Mah Jongg), while Sichuan uses only the 108 numbered suit tiles.'],
@@ -1322,15 +1393,37 @@ function buildTilesPage(lang) {
     }
   }[lang];
 
-  const sections = c.groups.map(([prefix, h2, desc]) => {
-    const tiles = Art.ids.filter(id => id[0] === prefix);
-    return `<section class="sp-sec">
+  const filterTilesForGroup = (key) => {
+    if (key === 'winds') return ['z1', 'z2', 'z3', 'z4'];
+    if (key === 'dragons') return ['z5', 'z6', 'z7'];
+    return Art.ids.filter(id => id[0] === key);
+  };
+
+  const tocHtml = c.groups.map(([, anchorId, jumpLabel]) =>
+    `<a href="#${anchorId}">${esc(jumpLabel)}</a>`
+  ).join('');
+
+  const sections = c.groups.map(([key, anchorId, , h2, desc]) => {
+    const tiles = filterTilesForGroup(key);
+    return `<section class="sp-sec" id="${anchorId}">
       <h2>${esc(h2)}</h2>
       <p>${esc(desc)}</p>
       <div class="sp-tile-grid">
         ${tiles.map(id => `<figure class="sp-tile-fig">${tileHtml(id, lang, rootRel, false, 'lg')}<figcaption>${esc(Utils.tileName(id, lang, 'default'))}</figcaption></figure>`).join('')}
       </div>
     </section>`;
+  }).join('');
+
+  const toolSlugs = [
+    'tools/weekend-table',
+    'tools/wait-calculator',
+    'tools/hk-faan-calculator',
+    'tools/sichuan-fan-calculator',
+    'tools/american-charleston-trainer'
+  ];
+  const toolCardsHtml = toolSlugs.map(s => {
+    const tp = TOPICS.find(t => t.slug === s);
+    return `<article class="sp-card"><h3>${esc(pick(tp.nav, lang))}</h3><p>${esc(pick(tp.dir, lang))}</p><a class="sp-card-link" href="${relHref(s, lang, rootRel)}">${esc(lang === 'en' ? 'Open tool →' : (lang === 'tw' ? '立即開啟 →' : '立即打开 →'))}</a></article>`;
   }).join('');
 
   const bodyHtml = `
@@ -1340,12 +1433,18 @@ function buildTilesPage(lang) {
       <h1>${esc(c.h1)}</h1>
       <p class="sp-lead">${esc(c.lead)}</p>
       <div class="sp-cta-row">
-        <a class="btn" href="${appHref(lang, 'guide', rootRel)}">${esc(pick(TOPICS[0].dir, lang))} →</a>
+        <button type="button" class="btn sp-print-btn" onclick="window.print()">${esc(c.printLabel)}</button>
+        <a class="btn alt" href="${appHref(lang, 'guide', rootRel)}">${esc(pick(TOPICS[0].dir, lang))} →</a>
         <a class="btn alt" href="${appHref(lang, 'gallery', rootRel)}">${esc(c.ctaGallery)}</a>
       </div>
+      <nav class="sp-toc" aria-label="${esc(lang === 'en' ? 'Jump to tile suit' : (lang === 'tw' ? '快速跳轉牌面類別' : '快速跳转牌面类别'))}">${tocHtml}</nav>
     </section>
     ${sections}
-    <section class="sp-sec">
+    <section class="sp-sec sp-no-print">
+      <h2>${esc(c.toolsTitle)}</h2>
+      <div class="sp-grid">${toolCardsHtml}</div>
+    </section>
+    <section class="sp-sec sp-no-print">
       <h2>${esc(c.faqTitle)}</h2>
       <div class="seo-faq">
         ${c.faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
@@ -1626,7 +1725,10 @@ function buildDailyPuzzlePage(lang) {
     ]
   };
 
-  return wrapPage({ slug: 'daily-mahjong-puzzle', lang, title: c.title, desc: c.desc, keywords: c.keywords, jsonLd, bodyHtml });
+  const pkRedirectBase = lang === 'zh' ? '../?lang=zh&pk=' : '../?pk=';
+  const pkRedirectScript = `<script>(function(){try{var s=location.search||'';var m=s.match(/(?:^\\?|&)pk=([^&]+)/i);if(m&&m[1]){location.replace('${pkRedirectBase}'+m[1]+'&ref=pk#daily');}}catch(_){}})();</script>`;
+
+  return wrapPage({ slug: 'daily-mahjong-puzzle', lang, title: c.title, desc: c.desc, keywords: c.keywords, jsonLd, bodyHtml, extraHeadHtml: pkRedirectScript });
 }
 
 function buildWaitCalculatorPage(lang) {
@@ -1702,6 +1804,11 @@ function buildWaitCalculatorPage(lang) {
       <div class="eyebrow">${esc(c.eyebrow)}</div>
       <h1>${esc(c.h1)}</h1>
       <p class="sp-lead">${esc(c.lead)}</p>
+      <div class="sp-inline-links">
+        <a href="${relHref('mahjong-tiles', lang, rootRel)}">${esc(tilesChartAnchor(lang))}</a>
+        <span>·</span>
+        <a href="${relHref('tools/weekend-table', lang, rootRel)}">${esc(weekendCtaLabel(lang))}</a>
+      </div>
     </section>
     <section class="sp-sec">
       <div id="toolRoot" data-tool="wait" data-lang="${lang}">
@@ -1838,6 +1945,11 @@ function buildHKFaanCalculatorPage(lang) {
       <div class="eyebrow">${esc(c.eyebrow)}</div>
       <h1>${esc(c.h1)}</h1>
       <p class="sp-lead">${esc(c.lead)}</p>
+      <div class="sp-inline-links">
+        <a href="${relHref('mahjong-tiles', lang, rootRel)}">${esc(tilesChartAnchor(lang))}</a>
+        <span>·</span>
+        <a href="${relHref('tools/weekend-table', lang, rootRel)}">${esc(weekendCtaLabel(lang))}</a>
+      </div>
     </section>
     <section class="sp-sec">
       <div id="toolRoot" data-tool="hk" data-lang="${lang}">
@@ -1897,6 +2009,528 @@ function buildHKFaanCalculatorPage(lang) {
   });
 }
 
+function buildWeekendTablePage(lang) {
+  const depth = (lang === 'zh' ? 0 : 1) + 2;
+  const rootRel = '../'.repeat(depth);
+  const ui = SITE_UI[lang];
+  const c = {
+    zh: {
+      crumb: '周末 4 人组局热身',
+      title: '周末麻将组局邀请 & 10 分钟牌友热身工具（免注册） | 雀步',
+      desc: '周末约好友打麻将怕新手上桌卡壳？10 秒生成专属 4 人牌桌热身邀请函（支持香港、四川血战、国标 MCR、美式麻将），牌友打开链接花 10 分钟过完 3 步热身并一键回复“我准备好啦”。',
+      keywords: '麻将组局邀请,周末麻将热身,麻将新手上桌前准备,四人麻将约局工具,朋友聚会打麻将教学',
+      eyebrow: 'WEEKEND 4-PLAYER TABLE WARMUP · ZERO SIGN-UP',
+      h1: '周末 4 人麻将组局邀请 & 10 分钟牌友热身',
+      lead: '约了朋友周末线下打麻将，但有两位新手怕冷场？在这里 10 秒生成专属牌局热身链接发到微信群 / WhatsApp：受邀好友点开后只需完成 3 步（认牌 + 3 题规则自测 + 试打 1 局 AI 牌桌），即可点亮“已就座”徽章并复制群聊回复！',
+      noscript: '请启用浏览器 JavaScript 以使用互动周末 4 人牌桌热身与邀请生成器。',
+      howTitle: '为什么老手组局前都在用 3 步热身卡？',
+      cards: [
+        ['10 秒生成专属 4 人座位卡', '填好东道主昵称、今晚玩法（港麻 / 四川 / 国标 / 美式）与开局时间，纯 URL 承载全部信息，无需建房或注册。'],
+        ['牌友 10 分钟私下完成热身', '新手在家里就能先认清万筒条字牌、通过 3 道核心规则快测并去 AI 牌桌免费试打 1 局，真正上桌不慌不怯。'],
+        ['一键确认就座 & 反向开下一局', '进度实时保存在本地浏览器，打满 3/3 立即解锁“已就座！”印章，复制现成群聊回复，还能一键发起下周末的新牌局。']
+      ],
+      faqTitle: '周末组局热身常见问题',
+      faqs: [
+        ['生成组局链接需要注册账号或下载 App 吗？', '完全不需要。所有邀请信息（东道主昵称、规则版本与时间标签）均安全编码在网页 URL 参数中，手机和电脑浏览器打开即用，零后端、零广告。'],
+        ['支持哪些麻将规则的热身自测？', '同时内置香港麻将（3 番起胡）、四川血战到底（108 张定缺）、中国国标 MCR（8 分起和）与美式麻将（Charleston 与 Joker）四套专属 3 题热身自测与对应 AI 实战牌桌。'],
+        ['链接发给新手安全吗？会不会泄露隐私？', '非常安全。系统不收集手机号或账号数据，热身打卡进度仅保存在受邀好友自己的浏览器 localStorage 中，且对昵称与时间文字执行严格防注入清洗。']
+      ],
+      bannerTitle: '想先带朋友看一遍 5 分钟零基础图文指南？',
+      bannerDesc: '搭配 144 张高清麻将牌速查表与 5 分钟图文指南，零基础新手上桌更快上手！'
+    },
+    tw: {
+      crumb: '週末 4 人組局熱身',
+      title: '週末麻雀組局邀請 & 10 分鐘牌友熱身工具（免註冊） | 雀步',
+      desc: '週末約好友打麻雀怕新手上桌卡關？10 秒生成專屬 4 人牌桌熱身邀請函（支援香港、四川血戰、國標 MCR、美式麻將），牌友點開連結花 10 分鐘完成 3 步熱身並一鍵回覆群組。',
+      keywords: '麻雀組局邀請,週末麻雀熱身,麻雀新手上桌準備,四人麻雀約局,香港麻雀聚會熱身',
+      eyebrow: 'WEEKEND 4-PLAYER TABLE WARMUP · ZERO SIGN-UP',
+      h1: '週末 4 人麻雀組局邀請 & 10 分鐘牌友熱身',
+      lead: '約了朋友週末線下打麻雀，怕新手還沒熟規則？10 秒生成專屬牌局熱身連結發到群組：受邀好友點開後完成 3 步（認牌 + 3 題規則快測 + AI 牌桌試打 1 局），即可解鎖「已就座」徽章並一鍵複製回覆！',
+      noscript: '請啟用瀏覽器 JavaScript 以使用互動週末 4 人牌桌熱身工具。',
+      howTitle: '為什麼開局前都推薦用 3 步熱身卡？',
+      cards: [
+        ['10 秒生成專屬 4 人座位卡', '填寫莊主暱稱、今晚玩法（港麻／四川／國標／美式）與開桌時間，純 URL 承載資訊，無需註冊帳號。'],
+        ['牌友 10 分鐘私下完成熱身', '新手先認全萬筒索字牌、做完 3 道核心規則快測並到 AI 牌桌試打 1 局，真正上桌更有自信。'],
+        ['一鍵確認就座 & 發起下一局', '打卡進度保存於本地瀏覽器，完成 3/3 即解鎖「已就座！」印章與現成群組回覆文案。']
+      ],
+      faqTitle: '週末組局熱身常見問題',
+      faqs: [
+        ['生成組局連結需要註冊或下載 App 嗎？', '完全不需要。邀請參數直接編碼在網頁 URL 中，手機與電腦打開即用，免註冊、零廣告。'],
+        ['支援哪些麻雀規則的熱身自測？', '支援香港麻雀（3 番起胡）、四川血戰到底（定缺）、中國國標 MCR（8 分起和）與美式麻將（Charleston 與 Joker）四套專屬題庫與牌桌。'],
+        ['這套工具會記錄我的個人資料嗎？', '不會。本工具純靜態運行、零後端，打卡狀態僅保存在受邀牌友自己的瀏覽器 localStorage。']
+      ],
+      bannerTitle: '想先讓朋友瀏覽 5 分鐘圖文入門與牌面圖鑑？',
+      bannerDesc: '搭配 144 張高清麻雀牌圖鑑速查表與 5 分鐘指南，新手上桌零壓力！'
+    },
+    en: {
+      crumb: 'Weekend Table Warmup',
+      title: 'Weekend 4-Player Mahjong Night Invite & 10-Min Guest Warmup | Mahjong Steps',
+      desc: 'Hosting Mahjong Night with friends or beginners? Create a shareable 4-player table warmup invite in 10 seconds for American, Hong Kong, Sichuan, or MCR Mahjong — zero sign-up.',
+      keywords: 'mahjong night invite, host mahjong game night, mahjong beginner warmup, 4 player mahjong night, teach friends mahjong before game night',
+      eyebrow: 'WEEKEND 4-PLAYER TABLE WARMUP · ZERO SIGN-UP',
+      h1: 'Weekend 4-Player Mahjong Table Warmup & Host Invite',
+      lead: 'Hosting Mahjong Night and want first-time guests ready before they sit down? Build a shareable 4-seat warmup invite in 10 seconds for American, Hong Kong, Sichuan, or Chinese Official (MCR) Mahjong. Guests finish 3 quick steps in 10 minutes and copy a one-tap "I’m Ready!" reply for your group chat.',
+      noscript: 'Enable JavaScript in your browser to use the interactive Weekend 4-Player Table Warmup builder.',
+      howTitle: 'How the 10-Minute Mahjong Night Warmup Works',
+      cards: [
+        ['10-Second Host Invite Link', 'Pick your host name, table ruleset (American, Hong Kong, Sichuan, or MCR), and optional time label. Everything lives cleanly in the share URL — zero sign-up or app install.'],
+        ['3-Step Self-Paced Guest Prep', 'Invited players review the visual tile families, ace 3 ruleset-specific quick questions, and play 1 stress-free practice hand at our live AI table before game night.'],
+        ['Seat Confirmed & Ready Reply', 'Checklist progress saves locally in the guest’s browser. Reaching 3/3 unlocks a Seat Confirmed badge, a one-tap group-chat reply, and a button to host the next weekend table.']
+      ],
+      faqTitle: 'Weekend Mahjong Night Warmup FAQ',
+      faqs: [
+        ['Do I or my guests need an account to use the table invite?', 'No. All invite details (host name, ruleset, and game-night label) are encoded safely in the link itself, and each guest’s 0/3 to 3/3 warmup progress stays privately in their own browser.'],
+        ['Which 4-player Mahjong rulesets are supported?', 'All four authentic 4-player styles: American Mah Jongg (Charleston & Jokers), Hong Kong Mahjong (3-faan minimum), Sichuan Blood Battle (108 tiles & missing suit), and Chinese Official MCR (8-point minimum).'],
+        ['Is this real 4-player table Mahjong or Mahjong Solitaire?', '100% authentic 4-player table Mahjong — never tile-matching Solitaire. Every warmup quiz and practice table teaches real draw-and-discard table play.']
+      ],
+      bannerTitle: 'Need a Printable Tile Reference for Your Table?',
+      bannerDesc: 'Print our clean 144-tile visual chart or send guests straight to the 5-Minute 4-Player Guide.'
+    }
+  }[lang];
+
+  const bodyHtml = `
+    ${breadcrumbHtml(lang, rootRel, c.crumb)}
+    <section class="sp-hero">
+      <div class="eyebrow">${esc(c.eyebrow)}</div>
+      <h1>${esc(c.h1)}</h1>
+      <p class="sp-lead">${esc(c.lead)}</p>
+      <div class="sp-inline-links">
+        <a href="${relHref('mahjong-tiles', lang, rootRel)}">${esc(tilesChartAnchor(lang))}</a>
+        <span>·</span>
+        <a href="${relHref('guide', lang, rootRel)}">${esc(pick(TOPICS[0].dir, lang))}</a>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <div id="toolRoot" data-tool="weekend" data-lang="${lang}" data-root-rel="${rootRel}">
+        <noscript><p class="noscript-banner">${esc(c.noscript)}</p></noscript>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.howTitle)}</h2>
+      <div class="sp-grid">
+        ${c.cards.map(([h3, p]) => `<article class="sp-card"><h3>${esc(h3)}</h3><p>${esc(p)}</p></article>`).join('')}
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.faqTitle)}</h2>
+      <div class="seo-faq">
+        ${c.faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+      </div>
+    </section>
+    <section class="sp-banner">
+      <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
+      <div class="sp-cta-row">
+        <a class="btn" href="${relHref('mahjong-tiles', lang, rootRel)}">${esc(tilesChartAnchor(lang))}</a>
+        <a class="btn alt" href="${appHref(lang, 'play', rootRel)}">${esc(ui.ctaPlay)}</a>
+      </div>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd('tools/weekend-table', lang, c.crumb),
+      {
+        '@type': 'WebApplication',
+        name: c.crumb,
+        url: absUrl('tools/weekend-table', lang),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (Web Browser)',
+        inLanguage: ui.htmlLang,
+        image: ogImageFor(lang).url,
+        description: c.desc,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: c.faqs.map(([q, a]) => ({
+          '@type': 'Question',
+          name: q,
+          acceptedAnswer: { '@type': 'Answer', text: a }
+        }))
+      }
+    ]
+  };
+
+  return wrapPage({
+    slug: 'tools/weekend-table',
+    lang,
+    title: c.title,
+    desc: c.desc,
+    keywords: c.keywords,
+    jsonLd,
+    bodyHtml,
+    extraStyles: ['tools/tools.css'],
+    extraScripts: ['tile-art.js', 'tile-utils.js', 'tools/weekend-table.js']
+  });
+}
+
+function buildSichuanFanCalculatorPage(lang) {
+  const depth = (lang === 'zh' ? 0 : 1) + 2;
+  const rootRel = '../'.repeat(depth);
+  const ui = SITE_UI[lang];
+  const c = {
+    zh: {
+      crumb: '四川麻将算番器',
+      title: '四川麻将血战到底算番器（定缺花猪校验 / 带根 / 封顶倍数） | 雀步',
+      desc: '免费在线四川麻将算番器（血战到底计番器）：点选 108 张万筒条与碰/明杠/暗杠副露，实时校验定缺花猪、自动识别清一色/对对胡/七对/龙七对/金钩钓与带根数量，支持 3/4/5 番封顶与一键分享牌面链接。',
+      keywords: '四川麻将算番器,血战到底算番器,四川麻将怎么算番,四川麻将带根倍数,定缺花猪判定,龙七对几番,清一色对对胡几番',
+      eyebrow: 'SICHUAN BLOOD BATTLE FAN CALCULATOR',
+      h1: '四川麻将血战到底算番器（定缺校验 · 带根翻倍 · 3/4/5 番封顶）',
+      lead: '打完一手血战到底吵不清清一色七对加一根到底算几番几倍？选好定缺花色，点选暗牌与碰/杠副露，毫秒级自动检测花猪违例、拆分 4 组 1 对、统计全部带根与杠上花/抢杠胡加番，并支持复制带牌面 URL 发群复核。',
+      noscript: '请启用浏览器 JavaScript 以使用互动四川麻将算番器。',
+      tableTitle: '四川血战到底常用番型与倍数速查表（支持复合叠加）',
+      tableCols: ['番型 / 加番项', '番数', '倍率参考', '说明'],
+      tableRows: [
+        ['平胡（基本胡）', '0 番', '1×', '满足定缺且 4 组 1 对即可起胡'],
+        ['对对胡（碰碰胡）', '+1 番', '2×', '4 组全为刻子/杠 + 1 对将'],
+        ['清一色 / 暗七对 / 金钩钓', '+2 番', '4×', '可复合叠加（如清一色 + 对对胡 = 3 番，清一色 + 七对 = 4 番）'],
+        ['龙七对 / 全幺九 / 将对', '+3 番', '8×', '龙七对含自带 1 根；其余额外 4 张同牌继续每根 +1 番'],
+        ['带根 / 自摸 / 杠上花 / 抢杠胡 / 海底', '每项 +1 番', '×2 递增', '支持自由切换 3 番（8×）/ 4 番（16×）/ 5 番（32×）封顶桌规']
+      ],
+      faqTitle: '四川麻将算番器常见问题',
+      faqs: [
+        ['什么是「定缺」和「花猪」？算番器会自动拦截吗？', '四川血战到底要求每位玩家开局选定一门缺门花色（万、筒或条）。若胡牌手牌或碰/杠副露中仍留有缺门牌，即属「未缺门（花猪）」违例，算番器会立即标红拦截并提示具体缺门牌张。'],
+        ['「带根」是怎么统计和翻倍的？', '手牌加碰/杠副露中，每凑齐 4 张相同的牌即记为 1 根（暗杠、明杠或手里 4 张同牌皆算），每 1 根额外 +1 番（即总倍率 ×2）。算番器会自动扫描所有 4 张同牌并计入总番。'],
+        ['清一色七对、清一色对对胡支持复合叠加吗？', '支持！本计算器启用完整民间/线上主流复合叠加计番（例如清一色 + 对对胡 = 3 番、清一色 + 七对 = 4 番，再叠带根与杠上花），并可在顶部自由切换 3 番 / 4 番 / 5 番封顶。'],
+        ['怎么把算好的牌发给微信群牌友一起核对？', '点击结果区旁的「复制此手牌分享链接」，即可生成带 ?hand=...&miss=...&cap=... 的纯静态链接，好友点开即可还原一模一样的牌面与算番明细。']
+      ],
+      ctaRules: '查看四川血战规则与 9 组图解 →',
+      ctaTable: '去免费四川血战牌桌实战 →',
+      bannerTitle: '算清楚番数了？来一局停不下来的四川血战到底！',
+      bannerDesc: '支持 108 张纯数牌、实时定缺高亮、可选换三张与三家胡完为止的真正血战模式。'
+    },
+    tw: {
+      crumb: '四川麻將算番器',
+      title: '四川麻將血戰到底算番器（定缺花豬校驗／帶根／封頂倍數） | 雀步',
+      desc: '免費線上四川麻將算番器（血戰到底計番器）：點選 108 張萬筒條與碰／明槓／暗槓副露，即時校驗定缺花豬、自動識別清一色／對對胡／七對／龍七對與帶根數量，支援 3/4/5 番封頂與一鍵分享連結。',
+      keywords: '四川麻將算番器,血戰到底算番器,四川麻將帶根,定缺花豬,龍七對幾番,清一色七對',
+      eyebrow: 'SICHUAN BLOOD BATTLE FAN CALCULATOR',
+      h1: '四川麻將血戰到底算番器（定缺校驗 · 帶根翻倍 · 3/4/5 番封頂）',
+      lead: '選好定缺花色並點選暗牌與碰／槓副露，毫秒級自動檢測花豬違例、拆分 4 組 1 對、統計帶根與槓上花加番，支援 3/4/5 番封頂與複製牌面連結給牌友核對。',
+      noscript: '請啟用瀏覽器 JavaScript 以使用互動四川麻將算番器。',
+      tableTitle: '四川血戰到底常用番型與倍數速查表（支援複合疊加）',
+      tableCols: ['番型 / 加番項', '番數', '倍率參考', '說明'],
+      tableRows: [
+        ['平胡（基本胡）', '0 番', '1×', '滿足定缺且 4 組 1 對即可起胡'],
+        ['對對胡（碰碰胡）', '+1 番', '2×', '4 組全為刻子／槓 + 1 對將'],
+        ['清一色 / 暗七對 / 金鉤釣', '+2 番', '4×', '支援複合疊加（如清一色 + 對對胡 = 3 番、清一色 + 七對 = 4 番）'],
+        ['龍七對 / 全么九 / 將對', '+3 番', '8×', '龍七對含自帶 1 根；額外 4 張同牌每根續加 +1 番'],
+        ['帶根 / 自摸 / 槓上花 / 搶槓胡 / 海底', '每項 +1 番', '×2 遞增', '可自由切換 3 番（8×）／4 番（16×）／5 番（32×）封頂桌規']
+      ],
+      faqTitle: '四川麻將算番器常見問題',
+      faqs: [
+        ['什麼是「定缺」與「花豬」？', '四川血戰到底開局每人必須選定一門缺門花色。若胡牌時手牌或副露仍含缺門牌即屬花豬違例，算番器會立即標紅提醒。'],
+        ['「帶根」怎麼計算？', '手牌加碰／槓中每湊齊 4 張同牌記為 1 根，每根 +1 番（倍率 ×2），算番器自動掃描計入。'],
+        ['支援清一色對對胡、清一色七對複合疊加嗎？', '支援！並可在上方自由切換 3 番 / 4 番 / 5 番封頂桌規。'],
+        ['可以把算好的牌分享給牌友覆核嗎？', '點擊「複製此手牌分享連結」即可產生帶參數連結，好友打開立即還原完全一致的牌面與番數明細。']
+      ],
+      ctaRules: '查看四川血戰規則與 9 組圖解 →',
+      ctaTable: '去免費四川血戰牌桌實戰 →',
+      bannerTitle: '算清楚番數了？來打一局真正的四川血戰到底！',
+      bannerDesc: '支援 108 張純數牌、即時定缺高亮與可選換三張，打開瀏覽器免費開打。'
+    },
+    en: {
+      crumb: 'Sichuan Fan Calculator',
+      title: 'Sichuan Blood Battle Mahjong Fan Calculator (Missing Suit, Roots & Cap) | Mahjong Steps',
+      desc: 'Free online Sichuan Blood Battle (Xuezhan Daodi) Mahjong fan & multiplier calculator: verify Missing Suit (Piggy), auto-count Roots (x2), score Full Flush, Seven Pairs, Dragon Seven Pairs & 3/4/5-fan caps with shareable hand links.',
+      keywords: 'sichuan mahjong fan calculator, sichuan blood battle scoring calculator, xuezhan daodi calculator, sichuan mahjong roots multiplier, mahjong missing suit piggy check',
+      eyebrow: 'FREE SICHUAN BLOOD BATTLE SCORING TOOL',
+      h1: 'Sichuan Blood Battle Mahjong Fan & Multiplier Calculator',
+      lead: 'Verify any Sichuan Blood Battle (Xuezhan Daodi) hand in milliseconds. Select your Missing Suit (Characters, Dots, or Bamboo), click concealed tiles plus Pungs/Kongs, and get automatic Piggy validation, compound pattern stacking (Full Flush + Seven Pairs, All Triplets, Dragon Seven Pairs), Root (+1 fan / x2) counts, and a shareable hand URL.',
+      noscript: 'Enable JavaScript in your browser to use the interactive Sichuan Blood Battle Fan Calculator.',
+      tableTitle: 'Sichuan Blood Battle Fan & Multiplier Quick Chart (Compound Stacking)',
+      tableCols: ['Pattern / Bonus', 'Fan', 'Multiplier', 'Notes'],
+      tableRows: [
+        ['Ordinary Win (Ping Hu)', '0 fan', '1x', 'Legal win as long as Missing Suit is completely void'],
+        ['All Triplets (Dui Dui Hu)', '+1 fan', '2x', '4 triplets/Kongs + 1 pair'],
+        ['Full Flush / Seven Pairs / Golden Hook', '+2 fan', '4x', 'Stacks cleanly (Full Flush + All Triplets = 3 fan; Full Flush + Seven Pairs = 4 fan)'],
+        ['Dragon Seven Pairs / All Terminals / 2-5-8 Pair', '+3 fan', '8x', 'Dragon Seven Pairs counts 7 pairs with a 4-of-a-kind root'],
+        ['Each Root / Self-Draw / Kong Draw / Robbing Kong / Last Tile', '+1 fan each', 'x2 per fan', 'Toggle 3-fan (8x), 4-fan (16x), or 5-fan (32x) table cap anytime']
+      ],
+      faqTitle: 'Sichuan Blood Battle Fan Calculator FAQ',
+      faqs: [
+        ['How does the Missing Suit (Piggy / Hua Zhu) check work?', 'In Sichuan Blood Battle, every player chooses one suit (Characters, Dots, or Bamboo) to void at the start of the hand. If any tile of that suit remains in your hand or melds, the calculator flags an illegal Piggy hand immediately.'],
+        ['How are Roots (Gen) counted in Sichuan Mahjong?', 'Every set of 4 identical tiles across your concealed hand and exposed Pungs/Kongs counts as 1 Root, adding +1 fan (doubling your payout multiplier) automatically.'],
+        ['Does this calculator stack compound Sichuan patterns?', 'Yes — compound patterns such as Full Flush + All Triplets (3 fan) and Full Flush + Seven Pairs (4 fan) stack cleanly alongside Roots and table bonuses, with a configurable 3-fan, 4-fan, or 5-fan cap toggle.'],
+        ['Can I share a disputed table hand with friends?', 'Click "Copy Shareable Hand Link" to create a compact URL encoding the exact hand, melds, missing suit, bonuses, and cap so friends see the exact same breakdown.']
+      ],
+      ctaRules: 'Read Full Sichuan Rules & 9 Visual Patterns →',
+      ctaTable: 'Play Free Sichuan Blood Battle Table →',
+      bannerTitle: 'Ready to Play a Live Sichuan Blood Battle Hand?',
+      bannerDesc: '108 suited tiles, live missing-suit badges, optional 3-tile exchange, and continuous Blood Battle play.'
+    }
+  }[lang];
+
+  const bodyHtml = `
+    ${breadcrumbHtml(lang, rootRel, c.crumb)}
+    <section class="sp-hero">
+      <div class="eyebrow">${esc(c.eyebrow)}</div>
+      <h1>${esc(c.h1)}</h1>
+      <p class="sp-lead">${esc(c.lead)}</p>
+      <div class="sp-inline-links">
+        <a href="${relHref('mahjong-tiles', lang, rootRel)}">${esc(tilesChartAnchor(lang))}</a>
+        <span>·</span>
+        <a href="${relHref('sichuan-mahjong', lang, rootRel)}">${esc(c.ctaRules)}</a>
+        <span>·</span>
+        <a href="${relHref('tools/weekend-table', lang, rootRel)}">${esc(weekendCtaLabel(lang))}</a>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <div id="toolRoot" data-tool="sichuan" data-lang="${lang}" data-root-rel="${rootRel}">
+        <noscript><p class="noscript-banner">${esc(c.noscript)}</p></noscript>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.tableTitle)}</h2>
+      <div class="sp-quick-table-wrap">
+        <table class="sp-quick-table">
+          <thead><tr>${c.tableCols.map(col => `<th>${esc(col)}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${c.tableRows.map(row => `<tr>${row.map(cell => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.faqTitle)}</h2>
+      <div class="seo-faq">
+        ${c.faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+      </div>
+    </section>
+    <section class="sp-banner">
+      <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
+      <div class="sp-cta-row">
+        <a class="btn" href="${appHref(lang, 'play/sc', rootRel)}">${esc(c.ctaTable)}</a>
+        <a class="btn alt" href="${relHref('sichuan-mahjong', lang, rootRel)}">${esc(c.ctaRules)}</a>
+      </div>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd('tools/sichuan-fan-calculator', lang, c.crumb),
+      {
+        '@type': 'WebApplication',
+        name: c.crumb,
+        url: absUrl('tools/sichuan-fan-calculator', lang),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (Web Browser)',
+        inLanguage: ui.htmlLang,
+        image: ogImageFor(lang).url,
+        description: c.desc,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: c.faqs.map(([q, a]) => ({
+          '@type': 'Question',
+          name: q,
+          acceptedAnswer: { '@type': 'Answer', text: a }
+        }))
+      }
+    ]
+  };
+
+  return wrapPage({
+    slug: 'tools/sichuan-fan-calculator',
+    lang,
+    title: c.title,
+    desc: c.desc,
+    keywords: c.keywords,
+    jsonLd,
+    bodyHtml,
+    extraStyles: ['tools/tools.css'],
+    extraScripts: ['meld.js', 'tile-art.js', 'tile-utils.js', 'course/hk-rules.js', 'course/sichuan-rules.js', 'course/sichuan-score.js', 'playground/judges.js', 'tools/sichuan-fan-calculator.js']
+  });
+}
+
+function buildAmericanTrainerPage(lang) {
+  const depth = (lang === 'zh' ? 0 : 1) + 2;
+  const rootRel = '../'.repeat(depth);
+  const ui = SITE_UI[lang];
+  const c = {
+    zh: {
+      crumb: '美式 Charleston & Joker 训练器',
+      title: '美式麻将 Charleston 换牌模拟器 & Joker 规则 10 题训练器 | 雀步',
+      desc: '免费互动美式麻将（American Mah Jongg）专项训练器：一步步演练第一/第二轮 Charleston（右-对-左 / 左-对-右）、盲传与友情换牌（内置 Joker 禁传防呆），外加 10 道最易争议的 Joker 牌桌判例快测。',
+      keywords: '美式麻将Charleston换牌,Charleston模拟器,美式麻将Joker规则,Joker交换规则,American Mah Jongg训练',
+      eyebrow: 'AMERICAN MAH JONGG · CHARLESTON & JOKER TRAINER',
+      h1: '美式麻将 Charleston 换牌模拟器 & Joker 争议判例训练器',
+      lead: '把美式麻将新手最容易卡壳的两个环节拆开练透：模块 1 带你手把手走完第一轮（右→对→左）、可选第二轮（左→对→右）、盲传与友情换牌（实时防呆拦截误传 Joker）；模块 2 收录 10 道线下牌桌最常争论的 Joker 判例题，支持单题分享链接。',
+      disclaimer: '原创教学声明：本工具仅提供通用 Charleston 换牌流程演练与 Joker 核心规则教学，使用雀步原创示例手牌，不复制、不替代任何受版权保护的 NMJL 官方年度牌型卡。',
+      noscript: '请启用浏览器 JavaScript 以使用互动美式麻将 Charleston 与 Joker 训练器。',
+      cheatTitle: 'Charleston 换牌顺序速查 & Joker 五条铁律',
+      cheatCols: ['阶段 / 铁律', '关键规则'],
+      cheatRows: [
+        ['第一轮 Charleston（必做）', '右（Right）→ 对家（Across）→ 左（Left），最后一次左传允许「盲传（Blind Pass）」1–3 张。'],
+        ['第二轮 Charleston（四家全同意）', '左（Left）→ 对家（Across）→ 右（Right），最后一次右传允许盲传；任一家叫停则跳过。'],
+        ['友情换牌（Courtesy Pass）', '与对家协商互换 0–3 张牌，以双方愿意交换的较小张数为准。'],
+        ['Joker 铁律 1–3', '① 严禁在任何 Charleston 或友情换牌中传出 Joker；② Joker 只能放进 3 张及以上的牌组（Pung/Kong/Quint），绝不可做单张或对子；③ 无人可碰/叫打出的 Joker。'],
+        ['Joker 铁律 4–5', '④ 轮到自己回合时（摸牌或鸣牌后、打牌前），可用对应自然牌换出桌面任意公开牌组里的 Joker；⑤ 只要符合 3+ 组规定，可以用 1 张 Joker 在公开组内替代，甚至用于自摸或接炮胡牌。']
+      ],
+      faqTitle: '美式麻将 Charleston 与 Joker 常见问题',
+      faqs: [
+        ['Charleston 换牌时可以把 Joker 传给别人吗？', '绝对不可以！无论第一轮、第二轮、盲传还是友情换牌，任何时候都严禁传出 Joker。模拟器中若误点 Joker 会立即触发防呆提示。'],
+        ['什么叫「盲传（Blind Pass）」？哪两步可以盲传？', '仅在第一轮的「最后左传（First Left）」和第二轮的「最后右传（Last Right）」可以使用：如果你手牌里凑不出 3 张想舍弃的牌，可以只出 1–2 张，再直接把刚收到的牌不看/顺手补足 3 张传出去。'],
+        ['Joker 可以用在「对子（Pair）」或「单张（Single）」里吗？', '不可以。Joker 只能在 3 张及以上的同牌组合（Pung 刻子、Kong 杠、Quint 五张、Sextet 六张）中替代自然牌，绝不能替代单张、对子，也不能替代如 2026 年份牌型中的单张数字。'],
+        ['什么时候可以去换桌面别人公开的 Joker？', '必须是轮到你出牌的回合（已经从牌墙摸牌或刚完成鸣牌，且还未打出手牌之前），才能用手里对应的自然牌去交换自己或对手桌面公开组里的 Joker；一次回合可以连续换多张。'],
+        ['别人打出一张 Joker 到弃牌区，我可以叫牌拿走吗？', '不可以！被打出到桌面中央的 Joker 属于「死牌（Dead Tile）」，任何人都不能叫牌去碰、杠或胡这张被打出的 Joker。']
+      ],
+      ctaGuide: '阅读美式麻将完整图文指南 →',
+      ctaTable: '去免费美式麻将牌桌实战 →',
+      bannerTitle: '练熟 Charleston 与 Joker 了？去免费美式牌桌打一局！',
+      bannerDesc: '内置原创教学牌型卡、换牌方向提示与桌面一键换 Joker 按钮，打开浏览器即玩。'
+    },
+    tw: {
+      crumb: '美式 Charleston & Joker 訓練器',
+      title: '美式麻將 Charleston 換牌模擬器 & Joker 規則 10 題訓練器 | 雀步',
+      desc: '免費互動美式麻將（American Mah Jongg）專項訓練器：一步步演練第一／第二輪 Charleston（右-對-左／左-對-右）、盲傳與友情換牌（內建 Joker 禁傳防呆），外加 10 道最常爭議的 Joker 判例快測。',
+      keywords: '美式麻將Charleston換牌,Charleston模擬器,美式麻將Joker規則,American Mah Jongg訓練',
+      eyebrow: 'AMERICAN MAH JONGG · CHARLESTON & JOKER TRAINER',
+      h1: '美式麻將 Charleston 換牌模擬器 & Joker 爭議判例訓練器',
+      lead: '把美式麻將最容易混淆的兩大環節一次練透：模組 1 逐步演練第一輪（右→對→左）、第二輪（左→對→右）、盲傳與友情換牌（即時攔截誤傳 Joker）；模組 2 收錄 10 道牌桌最常爭論的 Joker 判例題，支援單題分享。',
+      disclaimer: '原創教學聲明：本工具僅提供通用 Charleston 換牌流程與 Joker 核心規則教學，使用雀步原創示例手牌，不複製、不替代任何受版權保護的 NMJL 官方年度牌型卡。',
+      noscript: '請啟用瀏覽器 JavaScript 以使用互動美式麻將 Charleston 與 Joker 訓練器。',
+      cheatTitle: 'Charleston 換牌順序速查 & Joker 五條鐵律',
+      cheatCols: ['階段 / 鐵律', '關鍵規則'],
+      cheatRows: [
+        ['第一輪 Charleston（必做）', '右（Right）→ 對家（Across）→ 左（Left），最後左傳支援盲傳（Blind Pass）1–3 張。'],
+        ['第二輪 Charleston（全員同意）', '左（Left）→ 對家（Across）→ 右（Right），最後右傳支援盲傳；任一家叫停即跳過。'],
+        ['友情換牌（Courtesy Pass）', '與對家協商互換 0–3 張牌，以雙方較小張數為準。'],
+        ['Joker 鐵律 1–3', '① 嚴禁在任何換牌階段傳出 Joker；② Joker 只能放進 3 張以上的同牌組（Pung/Kong/Quint），絕不可做單張或對子；③ 打出的 Joker 為死牌，無人可叫走。'],
+        ['Joker 鐵律 4–5', '④ 輪到自己回合（摸牌／鳴牌後、打牌前），可用對應自然牌換出桌面任意公開組裡的 Joker；⑤ 符合 3+ 張組別規則時可用 Joker 助胡。']
+      ],
+      faqTitle: '美式麻將 Charleston 與 Joker 常見問題',
+      faqs: [
+        ['Charleston 換牌時可以傳出 Joker 嗎？', '絕對不可以！無論任何輪次、盲傳或友情換牌都嚴禁傳出 Joker。'],
+        ['哪兩步允許盲傳（Blind Pass）？', '僅限第一輪最後左傳（First Left）與第二輪最後右傳（Last Right），可出 1–2 張並直接用收到的牌湊滿 3 張傳出。'],
+        ['Joker 可以用來代替對子或單張嗎？', '不可以，Joker 只能放進 3 張及以上的同牌組合（Pung/Kong/Quint）。'],
+        ['什麼時候可以換桌面公開組裡的 Joker？', '輪到你的回合（摸牌或鳴牌後、棄牌前），用對應自然牌即可交換自己或對手公開組的 Joker。'],
+        ['別人打出 Joker 到棄牌區能搶走嗎？', '不能，被打出的 Joker 是死牌，任何玩家皆不可叫走。']
+      ],
+      ctaGuide: '閱讀美式麻將完整圖文指南 →',
+      ctaTable: '去免費美式麻將牌桌實戰 →',
+      bannerTitle: '練熟 Charleston 與 Joker 了？來免費美式牌桌實戰一局！',
+      bannerDesc: '內建原創教學牌型卡、換牌方向提示與桌面一鍵換 Joker 按鈕，免下載即玩。'
+    },
+    en: {
+      crumb: 'Charleston & Joker Trainer',
+      title: 'American Mah Jongg Charleston Simulator & Joker Rules Quiz (10 Scenarios) | Mahjong Steps',
+      desc: 'Free interactive American Mah Jongg trainer: drill First & Second Charleston (R-A-L / L-A-R), Blind Pass & Courtesy Pass with a live Joker Guard, plus 10 real-world Joker table-dispute quizzes.',
+      keywords: 'american mah jongg charleston practice, charleston mahjong simulator, american mahjong joker rules quiz, blind pass mahjong, courtesy pass mahjong, can you pass a joker in charleston',
+      eyebrow: 'AMERICAN MAH JONGG · CHARLESTON & JOKER TRAINER',
+      h1: 'American Mah Jongg Charleston Pass Simulator & Joker Rules Trainer',
+      lead: 'Master the two parts of American Mah Jongg that trip up beginners and spark weekend table debates. Module 1 walks you step-by-step through First Charleston (Right-Across-Left), optional Second Charleston (Left-Across-Right), Blind Pass, and Courtesy Pass with a real-time Joker Guard. Module 2 tests 10 classic Joker table rulings with shareable links.',
+      disclaimer: 'Original Teaching Drills Notice: This free trainer teaches universal Charleston pass mechanics and core Joker rulings using original practice hands. It does not copy, host, or replace the copyrighted National Mah Jongg League (NMJL) Annual Card.',
+      noscript: 'Enable JavaScript in your browser to use the interactive American Mah Jongg Charleston & Joker Trainer.',
+      cheatTitle: 'Charleston Pass Order Cheat-Sheet & 5 Joker Iron Rules',
+      cheatCols: ['Phase / Rule', 'How It Works at the Table'],
+      cheatRows: [
+        ['First Charleston (Mandatory)', 'Right -> Across -> Left. Blind Pass (1-3 tiles) is allowed only on the First Left pass.'],
+        ['Second Charleston (Unanimous Vote)', 'Left -> Across -> Right. If any single player votes Stop, skip straight to Courtesy Pass. Blind Pass is allowed on the Last Right pass.'],
+        ['Courtesy Pass (Across Only)', 'Negotiate 0, 1, 2, or 3 tiles with the player across from you — both pass the lower number offered.'],
+        ['Joker Rules 1-3', '1) Never pass a Joker in any Charleston or Courtesy pass; 2) Jokers belong ONLY in sets of 3+ identical tiles (Pungs, Kongs, Quints) — never Singles or Pairs; 3) A discarded Joker is dead and can never be called.'],
+        ['Joker Rules 4-5', '4) On your turn (after drawing/calling and before discarding), you may redeem an exposed Joker from any player’s rack (including your own) using the matching natural tile; 5) Jokers inside valid 3+ groups can complete a winning hand.']
+      ],
+      faqTitle: 'American Mah Jongg Charleston & Joker FAQ',
+      faqs: [
+        ['Can you ever pass a Joker during the Charleston or Courtesy Pass?', 'Never! Passing a Joker is strictly illegal in First Charleston, Second Charleston, Blind Pass, and Courtesy Pass. Our simulator blocks any Joker click with an instant guard alert.'],
+        ['When is a Blind Pass legal in American Mah Jongg?', 'A Blind Pass (stealing 1, 2, or 3 tiles straight from the incoming pass without adding them to your hand) is legal ONLY on First Left (end of First Charleston) and Last Right (end of Second Charleston).'],
+        ['Can a Joker be used in a Pair, a Single, or a 2026-style year group?', 'No. Jokers can substitute only inside groups of 3 or more identical tiles (Pung, Kong, Quint, Sextet). They can never represent a Single, a Pair, or individual digits in a year hand.'],
+        ['When am I allowed to exchange a natural tile for an exposed Joker?', 'Only during your own turn — after drawing from the wall (or claiming a discard) and before making your discard. You may redeem an exposed Joker from any player’s exposure, including your own, and even make multiple exchanges in one turn.'],
+        ['What happens if someone discards a Joker?', 'A discarded Joker is immediately dead. No player may call a discarded Joker for a Pung, Kong, or Mah Jongg — play simply moves to the next player in turn.']
+      ],
+      ctaGuide: 'Read the Full American Mah Jongg Guide →',
+      ctaTable: 'Play Free American Mah Jongg Table →',
+      bannerTitle: 'Ready to Try a Full American Mah Jongg Hand?',
+      bannerDesc: 'Practice Charleston passes, wild Jokers, and on-table Joker swaps free in your browser.'
+    }
+  }[lang];
+
+  const bodyHtml = `
+    ${breadcrumbHtml(lang, rootRel, c.crumb)}
+    <section class="sp-hero">
+      <div class="eyebrow">${esc(c.eyebrow)}</div>
+      <h1>${esc(c.h1)}</h1>
+      <p class="sp-lead">${esc(c.lead)}</p>
+      <div class="sp-disclaimer">${esc(c.disclaimer)}</div>
+      <div class="sp-inline-links">
+        <a href="${relHref('mahjong-tiles', lang, rootRel)}">${esc(tilesChartAnchor(lang))}</a>
+        <span>·</span>
+        <a href="${relHref('american-mahjong', lang, rootRel)}">${esc(c.ctaGuide)}</a>
+        <span>·</span>
+        <a href="${relHref('tools/weekend-table', lang, rootRel)}">${esc(weekendCtaLabel(lang))}</a>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <div id="toolRoot" data-tool="american" data-lang="${lang}" data-root-rel="${rootRel}">
+        <noscript><p class="noscript-banner">${esc(c.noscript)}</p></noscript>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.cheatTitle)}</h2>
+      <div class="sp-quick-table-wrap">
+        <table class="sp-quick-table">
+          <thead><tr>${c.cheatCols.map(col => `<th>${esc(col)}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${c.cheatRows.map(row => `<tr>${row.map(cell => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.faqTitle)}</h2>
+      <div class="seo-faq">
+        ${c.faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+      </div>
+    </section>
+    <section class="sp-banner">
+      <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
+      <div class="sp-cta-row">
+        <a class="btn" href="${appHref(lang, 'play/am', rootRel)}">${esc(c.ctaTable)}</a>
+        <a class="btn alt" href="${relHref('american-mahjong', lang, rootRel)}">${esc(c.ctaGuide)}</a>
+      </div>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd('tools/american-charleston-trainer', lang, c.crumb),
+      {
+        '@type': 'WebApplication',
+        name: c.crumb,
+        url: absUrl('tools/american-charleston-trainer', lang),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (Web Browser)',
+        inLanguage: ui.htmlLang,
+        image: ogImageFor(lang).url,
+        description: c.desc,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: c.faqs.map(([q, a]) => ({
+          '@type': 'Question',
+          name: q,
+          acceptedAnswer: { '@type': 'Answer', text: a }
+        }))
+      }
+    ]
+  };
+
+  return wrapPage({
+    slug: 'tools/american-charleston-trainer',
+    lang,
+    title: c.title,
+    desc: c.desc,
+    keywords: c.keywords,
+    jsonLd,
+    bodyHtml,
+    extraStyles: ['tools/tools.css'],
+    extraScripts: ['tile-art.js', 'tile-utils.js', 'tools/american-charleston-trainer.js']
+  });
+}
+
 const BUILDERS = {
   guide: buildGuidePage,
   'daily-mahjong-puzzle': buildDailyPuzzlePage,
@@ -1907,7 +2541,10 @@ const BUILDERS = {
   'mahjong-tiles': buildTilesPage,
   play: buildPlayPage,
   'tools/wait-calculator': buildWaitCalculatorPage,
-  'tools/hk-faan-calculator': buildHKFaanCalculatorPage
+  'tools/hk-faan-calculator': buildHKFaanCalculatorPage,
+  'tools/weekend-table': buildWeekendTablePage,
+  'tools/sichuan-fan-calculator': buildSichuanFanCalculatorPage,
+  'tools/american-charleston-trainer': buildAmericanTrainerPage
 };
 
 function writeOut(relPath, content) {

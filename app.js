@@ -381,9 +381,12 @@ function renderSeoOverview() {
         ['mcr-mahjong-81-fans/', 'Chinese Official MCR 81 Patterns'],
         ['sichuan-mahjong/', 'Sichuan Blood Battle Rules'],
         ['american-mahjong/', 'American Mahjong Guide'],
-        ['mahjong-tiles/', 'All 144 Mahjong Tiles Chart & Names'],
+        ['mahjong-tiles/', 'Full 144 Mahjong Tiles Chart (Names & Numbers)'],
         ['tools/wait-calculator/', 'Mahjong Wait & Discard Calculator'],
-        ['tools/hk-faan-calculator/', 'Hong Kong Mahjong Faan Calculator']
+        ['tools/hk-faan-calculator/', 'Hong Kong Mahjong Faan Calculator'],
+        ['tools/weekend-table/', 'Weekend 4-Player Table Warmup Invite'],
+        ['tools/sichuan-fan-calculator/', 'Sichuan Blood Battle Fan Calculator'],
+        ['tools/american-charleston-trainer/', 'American Charleston & Joker Trainer']
       ]
     : lang === 'tw'
       ? [
@@ -396,7 +399,10 @@ function renderSeoOverview() {
           ['american-mahjong/', '美式麻將 Charleston 與 Joker 指南'],
           ['mahjong-tiles/', '麻雀牌圖鑑大全（144張/43種名稱）'],
           ['tools/wait-calculator/', '麻雀聽牌與何切牌效計算器'],
-          ['tools/hk-faan-calculator/', '香港麻雀計番器（自動拆牌計分）']
+          ['tools/hk-faan-calculator/', '香港麻雀計番器（自動拆牌計分）'],
+          ['tools/weekend-table/', '週末 4 人麻雀組局邀請 &amp; 10 分鐘牌友熱身'],
+          ['tools/sichuan-fan-calculator/', '四川血戰到底算番器（定缺校驗/帶根/封頂）'],
+          ['tools/american-charleston-trainer/', '美式麻將 Charleston 換牌 &amp; Joker 規則訓練器']
         ]
       : [
           ['guide/', '5 分钟学会麻将入门指南'],
@@ -408,7 +414,10 @@ function renderSeoOverview() {
           ['american-mahjong/', '美式麻将 Charleston 与 Joker 指南'],
           ['mahjong-tiles/', '麻将牌图鉴大全（144张/43种名称）'],
           ['tools/wait-calculator/', '麻将听牌与何切牌效计算器'],
-          ['tools/hk-faan-calculator/', '香港麻将算番器（自动拆牌计分）']
+          ['tools/hk-faan-calculator/', '香港麻将算番器（自动拆牌计分）'],
+          ['tools/weekend-table/', '周末 4 人麻将组局邀请 &amp; 10 分钟牌友热身'],
+          ['tools/sichuan-fan-calculator/', '四川血战到底算番器（定缺校验/带根/封顶）'],
+          ['tools/american-charleston-trainer/', '美式麻将 Charleston 换牌 &amp; Joker 规则训练器']
         ];
   const extBase = (typeof window !== 'undefined' && typeof window.MAHJONG_EXTERNAL_ORIGIN === 'string' && /^https?:/.test(window.MAHJONG_EXTERNAL_ORIGIN))
     ? window.MAHJONG_EXTERNAL_ORIGIN.replace(/\/+$/, '') + '/'
@@ -506,6 +515,31 @@ function syncHash() {
   }
 }
 
+function readUrlPk(hashQuery) {
+  try {
+    const sources = [
+      typeof hashQuery === 'string' ? hashQuery : '',
+      typeof location !== 'undefined' && location && typeof location.search === 'string' ? location.search.replace(/^\?/, '') : ''
+    ];
+    for (const q of sources) {
+      if (!q) continue;
+      const m = q.match(/(?:^|&)pk=([^&]+)/i);
+      if (m && m[1]) {
+        try { return decodeURIComponent(m[1]); } catch (_) { return m[1]; }
+      }
+    }
+  } catch (_) {}
+  return null;
+}
+
+function hydrateSafeText(root) {
+  if (!root || typeof root.querySelectorAll !== 'function') return;
+  const nodes = root.querySelectorAll('[data-safe-text]');
+  for (let i = 0; i < nodes.length; i++) {
+    nodes[i].textContent = nodes[i].dataset.safeText || '';
+  }
+}
+
 function applyHash(rawHash, shouldRender) {
   const fullClean = String(rawHash || '').replace(/^#\/?/, '').trim();
   const qIdx = fullClean.indexOf('?');
@@ -520,8 +554,9 @@ function applyHash(rawHash, shouldRender) {
     MahjongQuickGuideUI.enter(['hk', 'sc', 'mcr', 'am'].includes(sub) ? sub : undefined);
   } else if ((clean === 'daily' || clean.startsWith('daily/')) && window.MahjongDailyUI) {
     const sub = clean.split('/')[1];
+    const pkRaw = readUrlPk(hashQuery);
     page = 'daily';
-    MahjongDailyUI.enter(sub || undefined);
+    MahjongDailyUI.enter(sub || undefined, pkRaw || undefined);
   } else if ((clean === 'vault' || clean.startsWith('vault/')) && window.MahjongVaultUI) {
     const sub = clean.split('/')[1];
     page = 'vault';
@@ -653,6 +688,9 @@ function init(fromHash) {
   document.querySelector('#foot').textContent = t().foot;
   if (fromHash && typeof location !== 'undefined' && location && location.hash && location.hash !== '#' && location.hash !== '#home') {
     applyHash(location.hash, false);
+  } else if (fromHash && window.MahjongDailyUI && readUrlPk('')) {
+    page = 'daily';
+    MahjongDailyUI.enter(undefined, readUrlPk(''));
   }
   const hasPrerendered = fromHash
     && page === 'home'
@@ -678,6 +716,22 @@ function renderHome() {
   const c = t();
   const boardFooter = lang === 'en' ? 'Your seat is waiting' : lang === 'tw' ? '準備好，一起學麻雀' : '准备好，一起学麻将';
   const galleryLabel = lang === 'en' ? 'Explore all tiles →' : lang === 'tw' ? '查看完整麻雀圖鑑 →' : '查看完整麻将图鉴 →';
+  const prefix = lang === 'zh' ? '' : `${lang}/`;
+  const extBase = (typeof window !== 'undefined' && typeof window.MAHJONG_EXTERNAL_ORIGIN === 'string' && /^https?:/.test(window.MAHJONG_EXTERNAL_ORIGIN))
+    ? window.MAHJONG_EXTERNAL_ORIGIN.replace(/\/+$/, '') + '/'
+    : '';
+  const linkBase = extBase || siteRoot;
+  const extAttrs = extBase ? ' target="_blank" rel="noopener"' : '';
+  const weekendLabel = lang === 'en'
+    ? 'Hosting Mahjong Night? Prep your table in 10 min →'
+    : lang === 'tw'
+      ? '組局前發給牌友 10 分鐘熱身 →'
+      : '组局前发给牌友 10 分钟热身 →';
+  const tilesLabel = lang === 'en'
+    ? 'Full 144 Mahjong Tiles Chart (Names & Numbers)'
+    : lang === 'tw'
+      ? '完整 144 張麻雀牌圖鑑速查表（含名稱與數字）'
+      : '完整 144 张麻将牌图鉴速查表（含名称与数字）';
   return `<section class="hero">
     <div>
       <div class="eyebrow">${c.eyebrow}</div>
@@ -714,7 +768,7 @@ function renderHome() {
       <p>${c.chooseDesc}</p>
     </div>
     <div class="cards">${c.names.map((n, i) => `<button class="card" data-rule="${i}"><span class="icon">${(lang === 'en' ? ['HK', 'MCR', 'SC', 'US'] : ['港', '中', '川', '美'])[i]}</span><h3>${n}</h3><p>${c.summaries[i]}</p><span class="tag">${c.tags[i]} →</span></button>`).join('')}</div>
-    <div class="gallery-link"><button class="btn alt" data-gallery>${galleryLabel}</button></div>
+    <div class="gallery-link"><button class="btn alt" data-gallery>${galleryLabel}</button><a class="btn alt" href="${linkBase}${prefix}tools/weekend-table/" style="text-decoration:none"${extAttrs}>${weekendLabel}</a><a class="btn alt" href="${linkBase}${prefix}mahjong-tiles/" style="text-decoration:none"${extAttrs}>${tilesLabel}</a></div>
   </section>
   ${renderSeoOverview()}`;
 }
@@ -857,6 +911,7 @@ function render() {
                   : page === 'gallery'
                     ? renderGallery()
                     : renderComplete();
+  hydrateSafeText(app);
   syncHash();
   updateDocumentMeta();
   updateVaultNavBadge();
@@ -1229,12 +1284,30 @@ app.addEventListener('click', e => {
   }
 });
 
+app.addEventListener('input', e => {
+  if (page === 'daily' && window.MahjongDailyUI && typeof MahjongDailyUI.handleInput === 'function' && e.target && e.target.dataset && e.target.dataset.dailyPkName !== undefined) {
+    MahjongDailyUI.handleInput(e.target);
+    const previewEl = typeof app.querySelector === 'function' ? app.querySelector('.dp-pk-link-preview') : null;
+    if (previewEl) {
+      const st = MahjongDailyUI.getState();
+      if (st && st.pack) {
+        const nextUrl = MahjongDailyUI.buildPkUrl(st.pack.dateKey, st.grades, st.pkNickname, lang);
+        previewEl.textContent = nextUrl;
+      }
+    }
+  }
+});
+
 app.addEventListener('change', e => {
   if (e.target.id === 'exchange') {
     exchange = e.target.checked;
     lsSet('mj-sichuan-exchange', exchange ? '1' : '0');
     if (window.MahjongBridgeUI) MahjongBridgeUI.setExchange(exchange);
     render();
+    return;
+  }
+  if (page === 'daily' && window.MahjongDailyUI && typeof MahjongDailyUI.handleInput === 'function') {
+    if (MahjongDailyUI.handleInput(e.target)) render();
   }
 });
 

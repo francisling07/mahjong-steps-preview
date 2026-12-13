@@ -8,12 +8,12 @@ const assert = require('node:assert/strict');
 const ROOT = path.resolve(__dirname, '..');
 const ORIGIN = 'https://mahjongsteps.com';
 
-// 1. Parse sitemap.xml and validate 33 indexable URLs
+// 1. Parse sitemap.xml and validate 42 indexable URLs
 const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-assert.equal(locs.length, 33, `sitemap.xml must list exactly 33 URLs (found ${locs.length})`);
+assert.equal(locs.length, 42, `sitemap.xml must list exactly 42 URLs (found ${locs.length})`);
 const locSet = new Set(locs);
-assert.equal(locSet.size, 33, 'All sitemap URLs must be unique');
+assert.equal(locSet.size, 42, 'All sitemap URLs must be unique');
 
 function urlToFile(url) {
   assert.ok(url.startsWith(ORIGIN + '/'), `Sitemap URL must start with ${ORIGIN}/: ${url}`);
@@ -76,6 +76,16 @@ for (const url of locs) {
   }
   if (url.includes('/mahjong-tiles/')) {
     assert.equal((html.match(/class="sp-tile-fig"/g) || []).length, 43, `${relPath}: must render all 43 Mahjong tiles`);
+    assert.ok(html.includes('window.print()'), `${relPath}: must include Print Tile Chart button`);
+    for (const anchor of ['#suit-p', '#suit-s', '#suit-m', '#suit-winds', '#suit-dragons', '#suit-f', '#suit-j']) {
+      assert.ok(html.includes(`href="${anchor}"`), `${relPath}: missing quick jump anchor ${anchor}`);
+    }
+    if (url.startsWith(`${ORIGIN}/en/`)) {
+      assert.ok(html.includes('<title>All 144 Mahjong Tiles Chart: Names, Numbers &amp; Visual Guide | Mahjong Steps</title>'), `${relPath}: EN tiles title must match P1-D target`);
+    }
+  }
+  if (url.includes('/daily-mahjong-puzzle/')) {
+    assert.ok(html.includes('pk=([^&]+)') && html.includes('#daily'), `${relPath}: daily-mahjong-puzzle must include 0ms ?pk= redirect into SPA #daily`);
   }
   if (url.includes('/tools/wait-calculator/')) {
     assert.ok(html.includes('id="toolRoot" data-tool="wait"'), `${relPath}: must mount wait calculator #toolRoot`);
@@ -85,6 +95,21 @@ for (const url of locs) {
   if (url.includes('/tools/hk-faan-calculator/')) {
     assert.ok(html.includes('id="toolRoot" data-tool="hk"'), `${relPath}: must mount HK faan calculator #toolRoot`);
     assert.ok(html.includes('playground/judges.js') && html.includes('tools/hk-faan-calculator.js'), `${relPath}: must load judges & hk-faan-calculator scripts`);
+    assert.ok(html.includes('MAHJONG_ASSET_BASE='), `${relPath}: must set MAHJONG_ASSET_BASE`);
+  }
+  if (url.includes('/tools/weekend-table/')) {
+    assert.ok(html.includes('id="toolRoot" data-tool="weekend"'), `${relPath}: must mount weekend table #toolRoot`);
+    assert.ok(html.includes('tools/weekend-table.js'), `${relPath}: must load tools/weekend-table.js`);
+    assert.ok(html.includes('MAHJONG_ASSET_BASE='), `${relPath}: must set MAHJONG_ASSET_BASE`);
+  }
+  if (url.includes('/tools/sichuan-fan-calculator/')) {
+    assert.ok(html.includes('id="toolRoot" data-tool="sichuan"'), `${relPath}: must mount Sichuan fan calculator #toolRoot`);
+    assert.ok(html.includes('course/sichuan-score.js') && html.includes('tools/sichuan-fan-calculator.js'), `${relPath}: must load sichuan-score & sichuan-fan-calculator scripts`);
+    assert.ok(html.includes('MAHJONG_ASSET_BASE='), `${relPath}: must set MAHJONG_ASSET_BASE`);
+  }
+  if (url.includes('/tools/american-charleston-trainer/')) {
+    assert.ok(html.includes('id="toolRoot" data-tool="american"'), `${relPath}: must mount American trainer #toolRoot`);
+    assert.ok(html.includes('tools/american-charleston-trainer.js'), `${relPath}: must load tools/american-charleston-trainer.js`);
     assert.ok(html.includes('MAHJONG_ASSET_BASE='), `${relPath}: must set MAHJONG_ASSET_BASE`);
   }
 

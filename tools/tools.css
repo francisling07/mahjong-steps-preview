@@ -99,6 +99,55 @@
 .mj-hk-settlement{padding:11px 14px;border-radius:11px;background:#f8f4e2;border:1px solid #dfd3ad;font-size:13.5px;line-height:1.6;color:#39321a}
 .mj-hk-note{margin:10px 0 0;font-size:12px;color:#5c6c59;line-height:1.55}
 
+/* P1-B: Weekend 4-Player Table Warmup Invite */
+.mj-wk-form{display:flex;flex-direction:column;gap:14px}
+.mj-wk-field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:750;color:#214025}
+.mj-wk-field input{padding:10px 12px;border-radius:10px;border:1px solid #c5cfb8;background:#fff;color:#1b2f1d;font:inherit;font-size:14px;max-width:440px}
+.mj-wk-style-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.mj-wk-style-btn{padding:11px 13px;border-radius:11px;border:1.5px solid #cbd7be;background:#fffdf6;color:#204024;font:inherit;font-size:13px;font-weight:750;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.mj-wk-style-btn:hover{border-color:#649567;background:#eef5e6}
+.mj-wk-style-btn.active{border-color:#24502b;background:#24502b;color:#ffe78f}
+.mj-wk-seats-card{margin-top:18px;padding:16px;border-radius:14px;background:#f3f7ea;border:1.5px solid #c5d6b5}
+.mj-wk-seats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.mj-wk-seat{padding:10px;border-radius:10px;background:#fffdf6;border:1px dashed #c2ceb6;text-align:center;display:flex;flex-direction:column;gap:3px}
+.mj-wk-seat.is-ready{border-style:solid;border-color:#2c6b39;background:#e4f3df}
+.mj-wk-seat small{font-size:11px;color:#526650;font-weight:700}
+.mj-wk-seat strong{font-size:14px;color:#1a3d20}
+.mj-wk-seat span{font-size:11px;color:#34603c;font-weight:700}
+.mj-wk-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:10px}
+.mj-wk-bar i{display:block;height:100%;background:linear-gradient(90deg,#8ee394,#f3cc65);border-radius:999px;transition:width .25s ease}
+.mj-wk-sample-tiles{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-radius:11px;background:#1d4832}
+.mj-wk-sample-tiles .tile{width:40px;height:56px}
+.mj-wk-quizzes{display:flex;flex-direction:column;gap:12px}
+.mj-wk-quiz{padding:12px 14px;border-radius:12px;background:#f6f9ee;border:1px solid #d7e2c8}
+.mj-wk-quiz p{margin:0 0 8px;font-size:13.5px;color:#1d3b21}
+.mj-wk-quiz-opts{display:flex;flex-wrap:wrap;gap:8px}
+.mj-wk-exp{margin-top:8px;padding:7px 10px;border-radius:8px;font-size:12.5px;line-height:1.5;font-weight:650}
+.mj-wk-exp.is-ok{background:#e2f3dc;color:#1d5428}
+.mj-wk-exp.is-bad{background:#fff3d6;color:#78450b}
+.mj-wk-ready-box{padding:18px 20px;border-radius:16px;background:linear-gradient(135deg,#1d4e2d,#143820);border:2px solid #e2be69;color:#fff7d6;text-align:center;box-shadow:0 8px 24px rgba(14,42,22,.2)}
+.mj-wk-stamp{font-size:20px;font-weight:900;color:#ffe68a}
+
+/* P1-C2: American Charleston & Joker Trainer */
+.mj-am-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.mj-am-tab{padding:10px 18px;border-radius:999px;border:1.5px solid #cbd7be;background:#fffdf6;color:#234427;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.mj-am-tab.active{background:#24502b;border-color:#24502b;color:#ffe68a}
+.mj-am-step-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.mj-am-step-pill{padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.12);border:1px solid rgba(226,194,118,.28);color:#e6ebd2}
+.mj-am-step-pill.is-cur{background:#f3cb68;border-color:#f3cb68;color:#1e2d13}
+.mj-am-step-pill.is-done{background:#2a6e43;border-color:#88dc94;color:#ecffef}
+.mj-am-alert{margin:10px 0 0;padding:10px 13px;border-radius:10px;background:#fde7e2;border:1.5px solid #df8c7d;color:#8a2015;font-size:13px;font-weight:800;line-height:1.5}
+.mj-am-tile-btn{position:relative;border:2px solid transparent;padding:2px;border-radius:8px;background:none;cursor:pointer;line-height:0;transition:transform .14s}
+.mj-am-tile-btn:hover{transform:translateY(-4px)}
+.mj-am-tile-btn.selected{border-color:#f4ca64;background:rgba(244,202,100,.24);transform:translateY(-8px)}
+.mj-am-tile-btn .tile{width:44px;height:62px;border-bottom:4px solid #3c7d5d}
+.mj-am-disclaimer{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#fff8df;border:1px solid #e1c77d;color:#5a4010;font-size:12.5px;line-height:1.55}
+.mj-share-hand-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed #cfd9c2}
+@media(max-width:760px){
+  .mj-wk-seats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mj-am-tile-btn .tile{width:37px;height:52px}
+}
+
 @media(max-width:760px){
   .mj-wwyd-row{grid-template-columns:28px 82px 1fr;gap:8px}
   .mj-wwyd-sh{grid-column:3;text-align:right}

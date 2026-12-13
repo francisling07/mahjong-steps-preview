@@ -128,6 +128,39 @@
     }
   };
 
+  function sanitizeUserText(raw, maxLen) {
+    const limit = typeof maxLen === 'number' && maxLen > 0 ? maxLen : 18;
+    const cleaned = String(raw ?? '')
+      .replace(/<[^>]*>/g, '')
+      .replace(/https?:\/\/\S*/gi, '')
+      .replace(/www\.\S*/gi, '')
+      .replace(/[<>"'`\\]/g, '')
+      .replace(/[\u0000-\u001F\u007F]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return cleaned.slice(0, limit);
+  }
+
+  function msTrack(eventName, props) {
+    try {
+      const name = String(eventName || '').trim();
+      if (!name) return false;
+      const key = 'mahjong-steps-funnel-v1';
+      const list = storage.readJson(key);
+      const arr = Array.isArray(list) ? list : [];
+      arr.push({
+        ts: Date.now(),
+        event: name,
+        props: props && typeof props === 'object' ? props : {}
+      });
+      if (arr.length > 100) arr.splice(0, arr.length - 100);
+      storage.writeJson(key, arr);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   const api = {
     esc,
     local,
@@ -137,10 +170,15 @@
     tileOrder,
     sortHand,
     countTiles,
-    storage
+    storage,
+    sanitizeUserText,
+    track: msTrack
   };
 
   global.MahjongUtils = api;
+  if (typeof global.msTrack !== 'function') {
+    global.msTrack = msTrack;
+  }
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }

@@ -89,7 +89,33 @@
       hkUnderMin: '合计仅 {n} 番，未满香港麻将 3 番起胡门槛。',
       mcrUnderMin: '合计仅 {n} 分，未满国标麻将 8 分起和门槛。',
       unitFaan: '番',
-      unitPts: '分'
+      unitPts: '分',
+      pk: {
+        cta: '甩给牌友同题 PK ⚔️',
+        panelTitle: '生成无剧透好友 PK 战书',
+        panelSub: '好友打开后将盲答完全相同的 5 道题，绝不提前剧透你的选择！',
+        nickLabel: '你的昵称（限 18 字）',
+        nickPlaceholder: '牌友',
+        copyLinkBtn: '一键复制群聊战书 + PK 链接',
+        copiedLinkBtn: '✓ 战书文案与链接已复制！',
+        saveImgBtn: '保存无剧透战绩挑战图 PNG',
+        savedImgBtn: '✓ 已导出高清挑战图！',
+        cleanModeLbl: '纯净无网址模式（小红书 / 朋友圈防限流）',
+        sizeFeed: '3:4 竖图 (1080×1350)',
+        sizeStory: '9:16 竖屏 (1080×1920)',
+        bannerPre: '⚔️ ',
+        bannerMid: ' 向你发起今日 5 题战书（#{date}）—— TA 拿了 {score}/5（{emojis}），敢不敢来打一模一样的 5 题？',
+        vsTitle: '好友同题 PK 胜负揭晓',
+        youLabel: '你',
+        verdictWin: '🏆 你赢了 {name}！（+{diff} 题）',
+        verdictTie: '🤝 与 {name} 旗鼓相当！',
+        verdictLose: '😤 差 {diff} 题反杀 {name}，再来一局？',
+        beatDetail: '你在第 {qs} 题击败了 {name}！',
+        flipBtn: '把战绩甩回去，再挑战下一位牌友 →',
+        shareMsg: '⚔️ 我刚打完雀步每日 5 题（#{date}）拿到 {score}/5：{emojis}\n不剧透我的选牌，敢不敢来打一模一样的 5 题 PK 一下？\n{url}',
+        canvasTitle: '每日 5 题 · 同题 PK 战书',
+        canvasPrompt: '不剧透选牌，敢不敢来打一模一样的 5 题？'
+      }
     },
     tw: {
       eyebrow: 'DAILY 5 MAHJONG PUZZLES',
@@ -170,7 +196,33 @@
       hkUnderMin: '合計僅 {n} 番，未滿香港麻雀 3 番起胡門檻。',
       mcrUnderMin: '合計僅 {n} 分，未滿國標麻將 8 分起和門檻。',
       unitFaan: '番',
-      unitPts: '分'
+      unitPts: '分',
+      pk: {
+        cta: '甩俾雀友同題 PK ⚔️',
+        panelTitle: '生成無劇透好友 PK 戰書',
+        panelSub: '雀友打開後會盲答完全相同的 5 道題，絕不提前劇透你的選牌！',
+        nickLabel: '你的暱稱（限 18 字）',
+        nickPlaceholder: '雀友',
+        copyLinkBtn: '一鍵複製群聊戰書 + PK 連結',
+        copiedLinkBtn: '✓ 戰書文案與連結已複製！',
+        saveImgBtn: '保存無劇透戰績挑戰圖 PNG',
+        savedImgBtn: '✓ 已匯出高清挑戰圖！',
+        cleanModeLbl: '純淨無網址模式（社群防限流）',
+        sizeFeed: '3:4 豎圖 (1080×1350)',
+        sizeStory: '9:16 豎屏 (1080×1920)',
+        bannerPre: '⚔️ ',
+        bannerMid: ' 向你發起今日 5 題戰書（#{date}）—— TA 拿了 {score}/5（{emojis}），敢不敢來打一模一樣的 5 題？',
+        vsTitle: '好友同題 PK 勝負揭曉',
+        youLabel: '你',
+        verdictWin: '🏆 你贏了 {name}！（+{diff} 題）',
+        verdictTie: '🤝 與 {name} 旗鼓相當！',
+        verdictLose: '😤 差 {diff} 題反殺 {name}，再來一局？',
+        beatDetail: '你在第 {qs} 題擊敗了 {name}！',
+        flipBtn: '把戰績甩回去，再挑戰下一位雀友 →',
+        shareMsg: '⚔️ 我剛打完雀步每日 5 題（#{date}）拿到 {score}/5：{emojis}\n不劇透我的選牌，敢不敢來打一模一樣的 5 題 PK 一下？\n{url}',
+        canvasTitle: '每日 5 題 · 同題 PK 戰書',
+        canvasPrompt: '不劇透選牌，敢不敢來打一模一樣的 5 題？'
+      }
     },
     en: {
       eyebrow: 'DAILY 5 MAHJONG PUZZLES',
@@ -251,7 +303,33 @@
       hkUnderMin: 'Total is {n} faan — below Hong Kong’s 3-faan minimum.',
       mcrUnderMin: 'Total is {n} pts — below MCR’s 8-point minimum.',
       unitFaan: ' faan',
-      unitPts: ' pts'
+      unitPts: ' pts',
+      pk: {
+        cta: 'Challenge a Friend (No Spoilers) ⚔️',
+        panelTitle: 'Send a No-Spoiler PK Challenge',
+        panelSub: 'Your friend plays the exact same 5 hands blind — your tile picks stay 100% hidden until they finish!',
+        nickLabel: 'Your Name (max 18 chars)',
+        nickPlaceholder: 'Player',
+        copyLinkBtn: 'Copy Group-Chat Challenge + PK Link',
+        copiedLinkBtn: '✓ Challenge Text & Link Copied!',
+        saveImgBtn: 'Save No-Spoiler Challenge Card PNG',
+        savedImgBtn: '✓ Challenge Card Saved!',
+        cleanModeLbl: 'Clean no-URL mode (hide web address)',
+        sizeFeed: '4:5 Feed (1080×1350)',
+        sizeStory: '9:16 Story (1080×1920)',
+        bannerPre: '⚔️ ',
+        bannerMid: ' challenged you on Daily 5 (#{date}) — They scored {score}/5 ({emojis}). Can you beat them?',
+        vsTitle: 'Head-to-Head PK Result',
+        youLabel: 'You',
+        verdictWin: '🏆 You beat {name}! (+{diff})',
+        verdictTie: '🤝 Dead tie with {name}!',
+        verdictLose: '😤 {diff} short of {name} — rematch?',
+        beatDetail: 'You beat {name} on {qs}!',
+        flipBtn: 'Send Your Score Back & Challenge Next Friend →',
+        shareMsg: '⚔️ I just scored {score}/5 on Mahjong Steps Daily 5 (#{date}): {emojis}\nNo spoilers — can you beat me on the exact same 5 hands?\n{url}',
+        canvasTitle: 'Daily 5 Mahjong Challenge',
+        canvasPrompt: 'Can you beat me on the exact same 5 hands?'
+      }
     }
   };
 
@@ -265,6 +343,255 @@
   let copyTimer = null;
   let dailyVaultReward = null;
   let onAsyncUpdate = null;
+
+  // P1-A: No-spoiler Friend PK state
+  const PK_NAME_KEY = 'mahjong-steps-pk-name';
+  let activePk = null;
+  let pkDrawerOpen = false;
+  let pkCopied = false;
+  let pkImgSaved = false;
+  let pkCleanMode = null;
+  let pkCanvasFormat = 'feed';
+  let pkNickname = (Utils && Utils.storage.get(PK_NAME_KEY)) || '';
+
+  function sanitizeName(raw) {
+    if (Utils && typeof Utils.sanitizeUserText === 'function') return Utils.sanitizeUserText(raw, 18);
+    return String(raw ?? '').replace(/https?:\/\/\S*/gi, '').replace(/www\.\S*/gi, '').replace(/[<>"'`\\]/g, '').trim().slice(0, 18);
+  }
+
+  function track(eventName, props) {
+    if (typeof g.msTrack === 'function') g.msTrack(eventName, props);
+    else if (Utils && typeof Utils.track === 'function') Utils.track(eventName, props);
+  }
+
+  function gradeToChar(st) {
+    if (st === 'best') return 'G';
+    if (st === 'ok') return 'Y';
+    return 'R';
+  }
+
+  function charToGrade(ch) {
+    if (ch === 'G') return 'best';
+    if (ch === 'Y') return 'ok';
+    return 'miss';
+  }
+
+  function gradesToEmojis(list) {
+    return list.map(st => D.statusEmoji(st)).join('');
+  }
+
+  function parsePkParam(raw) {
+    if (typeof raw !== 'string' || !raw.trim()) return null;
+    try {
+      const trimmed = raw.trim();
+      const firstDot = trimmed.indexOf('.');
+      if (firstDot < 0) return null;
+      const version = trimmed.slice(0, firstDot);
+      if (version !== '1') return null;
+      const rest1 = trimmed.slice(firstDot + 1);
+      const secondDot = rest1.indexOf('.');
+      if (secondDot !== 8) return null;
+      const ymd = rest1.slice(0, 8);
+      if (!/^\d{8}$/.test(ymd)) return null;
+      const dateKey = `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6, 8)}`;
+      if (!D || !D.isValidDateKey(dateKey)) return null;
+      if (dateKey > D.getTodayKey()) return null;
+      const rest2 = rest1.slice(secondDot + 1);
+      const thirdDot = rest2.indexOf('.');
+      if (thirdDot !== 5) return null;
+      const code = rest2.slice(0, 5).toUpperCase();
+      if (!/^[GYR]{5}$/.test(code)) return null;
+      let decodedName = rest2.slice(thirdDot + 1);
+      try { decodedName = decodeURIComponent(decodedName); } catch (_) {}
+      const cleanName = sanitizeName(decodedName) || (L[lang] ? L[lang].pk.nickPlaceholder : 'Player');
+      const gradeStatuses = code.split('').map(charToGrade);
+      const score = gradeStatuses.filter(s => s === 'best').length;
+      return {
+        version: 1,
+        dateKey,
+        code,
+        grades: gradeStatuses,
+        score,
+        emojis: gradesToEmojis(gradeStatuses),
+        name: cleanName
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function buildPkParam(dateKey, gradeList, rawName) {
+    const cleanDate = String(dateKey || D.getTodayKey()).replace(/-/g, '');
+    const code = (gradeList || []).slice(0, 5).map(gItem => gradeToChar(typeof gItem === 'string' ? gItem : gItem?.status)).join('').padEnd(5, 'R');
+    const cleanName = sanitizeName(rawName) || c().pk.nickPlaceholder;
+    return `1.${cleanDate}.${code}.${encodeURIComponent(cleanName)}`;
+  }
+
+  function buildPkUrl(dateKey, gradeList, rawName, targetLang) {
+    const useLang = targetLang || lang;
+    const prefix = useLang === 'zh' ? '' : `${useLang}/`;
+    const origin = (typeof g.MAHJONG_EXTERNAL_ORIGIN === 'string' && /^https?:/.test(g.MAHJONG_EXTERNAL_ORIGIN))
+      ? g.MAHJONG_EXTERNAL_ORIGIN.replace(/\/+$/, '')
+      : (typeof g.location !== 'undefined' && g.location && /^https?:/.test(g.location.origin) && !/localhost|127\.0\.0\.1/.test(g.location.origin)
+        ? g.location.origin
+        : 'https://mahjongsteps.com');
+    const param = buildPkParam(dateKey, gradeList, rawName);
+    return `${origin}/${prefix}daily-mahjong-puzzle/?pk=${param}&ref=pk`;
+  }
+
+  function isCleanModeEnabled() {
+    if (pkCleanMode !== null) return pkCleanMode;
+    return lang === 'zh';
+  }
+
+  function formatPkShareMessage() {
+    const score = grades.filter(x => x && x.status === 'best').length;
+    const emojis = grades.map(x => D.statusEmoji(x?.status)).join('');
+    const dateKey = (pack && pack.dateKey) || D.getTodayKey();
+    const url = buildPkUrl(dateKey, grades, pkNickname, lang);
+    return {
+      url,
+      text: c().pk.shareMsg
+        .replace('{date}', dateKey)
+        .replace('{score}', String(score))
+        .replace('{emojis}', emojis)
+        .replace('{url}', url)
+    };
+  }
+
+  function copyTextToClipboard(text) {
+    try {
+      if (g.navigator && g.navigator.clipboard && typeof g.navigator.clipboard.writeText === 'function') {
+        g.navigator.clipboard.writeText(text).catch(() => {});
+      } else if (g.document && typeof g.document.createElement === 'function' && g.document.body) {
+        const ta = g.document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        g.document.body.appendChild(ta);
+        ta.select();
+        try { g.document.execCommand('copy'); } catch (_) {}
+        g.document.body.removeChild(ta);
+      }
+    } catch (_) {}
+  }
+
+  function renderShareCanvas() {
+    if (typeof g.document === 'undefined' || typeof g.document.createElement !== 'function') return null;
+    const canvas = g.document.createElement('canvas');
+    const isStory = pkCanvasFormat === 'story';
+    const W = 1080;
+    const H = isStory ? 1920 : 1350;
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext && canvas.getContext('2d');
+    if (!ctx) return null;
+
+    const bg = ctx.createRadialGradient(W / 2, H * 0.38, 60, W / 2, H / 2, H * 0.72);
+    bg.addColorStop(0, '#367550');
+    bg.addColorStop(0.58, '#1f4f36');
+    bg.addColorStop(1, '#123121');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = '#5a3a1e';
+    ctx.lineWidth = 34;
+    ctx.strokeRect(17, 17, W - 34, H - 34);
+    ctx.strokeStyle = 'rgba(226, 194, 118, 0.72)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(42, 42, W - 84, H - 84);
+
+    const dateKey = (pack && pack.dateKey) || D.getTodayKey();
+    const score = grades.filter(x => x && x.status === 'best').length;
+    const displayName = sanitizeName(pkNickname) || c().pk.nickPlaceholder;
+    const topY = isStory ? 340 : 190;
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f2d894';
+    ctx.font = '700 30px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(`MAHJONG STEPS · #${dateKey}`, W / 2, topY);
+
+    ctx.fillStyle = '#fff5cf';
+    ctx.font = '800 58px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(c().pk.canvasTitle, W / 2, topY + 86);
+
+    const cardY = topY + 150;
+    const cardH = 440;
+    ctx.fillStyle = 'rgba(9, 34, 24, 0.56)';
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(110, cardY, W - 220, cardH, 32);
+    else ctx.rect(110, cardY, W - 220, cardH);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(226, 194, 118, 0.44)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffdf75';
+    ctx.font = '800 44px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(`${displayName} · ${score} / 5`, W / 2, cardY + 95);
+
+    const boxSize = 112;
+    const gap = 26;
+    const rowW = boxSize * 5 + gap * 4;
+    const startX = (W - rowW) / 2;
+    const boxY = cardY + 150;
+    const colorMap = {
+      best: ['#4caf64', '#2e7d43'],
+      ok: ['#f0c14b', '#c69320'],
+      miss: ['#d9534f', '#a6322e']
+    };
+    const markMap = { best: '✓', ok: '~', miss: '×' };
+    for (let i = 0; i < 5; i++) {
+      const st = grades[i] ? grades[i].status : 'miss';
+      const [c1, c2] = colorMap[st] || colorMap.miss;
+      const bx = startX + i * (boxSize + gap);
+      const gr = ctx.createLinearGradient(bx, boxY, bx, boxY + boxSize);
+      gr.addColorStop(0, c1);
+      gr.addColorStop(1, c2);
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(bx, boxY, boxSize, boxSize, 22);
+      else ctx.rect(bx, boxY, boxSize, boxSize);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#fffef8';
+      ctx.font = '900 54px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText(markMap[st] || '×', bx + boxSize / 2, boxY + 74);
+      ctx.fillStyle = 'rgba(246, 240, 212, 0.8)';
+      ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText(`Q${i + 1}`, bx + boxSize / 2, boxY + boxSize + 36);
+    }
+
+    ctx.fillStyle = '#eef5e4';
+    ctx.font = '700 36px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(c().pk.canvasPrompt, W / 2, cardY + cardH + 100);
+
+    if (!isCleanModeEnabled()) {
+      ctx.fillStyle = '#f2d894';
+      ctx.font = '700 30px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText('mahjongsteps.com', W / 2, H - 110);
+    }
+
+    try {
+      const dataUrl = canvas.toDataURL('image/png');
+      const a = g.document.createElement('a');
+      a.href = dataUrl;
+      a.download = `mahjong-daily5-${dateKey}.png`;
+      if (g.document.body) {
+        g.document.body.appendChild(a);
+        a.click();
+        g.document.body.removeChild(a);
+      }
+      pkImgSaved = true;
+      track('pk_card_saved', { dateKey, clean: isCleanModeEnabled(), format: pkCanvasFormat });
+      return dataUrl;
+    } catch (_) {
+      return null;
+    }
+  }
 
   const c = () => L[lang] || L.zh;
   const esc = Utils
@@ -285,9 +612,13 @@
     copyTimer = null;
   }
 
-  function loadDaily(dateKey) {
+  function loadDaily(dateKey, pkObj) {
     const key = D.isValidDateKey(dateKey) ? dateKey : D.getTodayKey();
     pack = D.generateDailyPack(key);
+    activePk = pkObj || null;
+    pkDrawerOpen = false;
+    pkCopied = false;
+    pkImgSaved = false;
     const saved = D.getDailyRecord(key);
     if (saved && saved.record && Array.isArray(saved.record.answers) && saved.record.answers.length === pack.puzzles.length) {
       answers = saved.record.answers.slice();
@@ -306,6 +637,10 @@
 
   function loadPractice(seed) {
     pack = D.generatePracticePack(seed);
+    activePk = null;
+    pkDrawerOpen = false;
+    pkCopied = false;
+    pkImgSaved = false;
     answers = Array(pack.puzzles.length).fill(null);
     grades = Array(pack.puzzles.length).fill(null);
     index = 0;
@@ -540,6 +875,93 @@
     </section>`;
   }
 
+  function renderPkBannerHtml() {
+    if (!activePk || pack.mode !== 'daily') return '';
+    const p = c().pk;
+    const mid = p.bannerMid
+      .replace('{date}', activePk.dateKey)
+      .replace('{score}', String(activePk.score))
+      .replace('{emojis}', activePk.emojis);
+    return `<div class="dp-pk-banner" role="status">
+      <span>${esc(p.bannerPre)}<strong data-safe-text="${esc(activePk.name)}">${esc(activePk.name)}</strong>${esc(mid)}</span>
+    </div>`;
+  }
+
+  function renderPkComparisonHtml(myScore) {
+    if (!activePk || pack.mode !== 'daily') return '';
+    const p = c().pk;
+    const diff = myScore - activePk.score;
+    const myEmojis = grades.map(x => D.statusEmoji(x?.status)).join('');
+    let verdict = '';
+    if (diff > 0) verdict = p.verdictWin.replace('{name}', activePk.name).replace('{diff}', String(diff));
+    else if (diff === 0) verdict = p.verdictTie.replace('{name}', activePk.name);
+    else verdict = p.verdictLose.replace('{name}', activePk.name).replace('{diff}', String(Math.abs(diff)));
+
+    const rankVal = st => st === 'best' ? 2 : st === 'ok' ? 1 : 0;
+    const beatQs = [];
+    for (let i = 0; i < 5; i++) {
+      const mine = rankVal(grades[i]?.status);
+      const theirs = rankVal(activePk.grades[i]);
+      if (mine > theirs) beatQs.push(lang === 'en' ? `Q${i + 1}` : String(i + 1));
+    }
+    const beatTxt = beatQs.length
+      ? p.beatDetail.replace('{qs}', beatQs.join(lang === 'en' ? ', ' : '、')).replace('{name}', activePk.name)
+      : '';
+    const beatHtml = beatTxt
+      ? `<p class="dp-pk-beat" data-safe-text="${esc(beatTxt)}">${esc(beatTxt)}</p>`
+      : '';
+
+    return `<div class="dp-pk-vs">
+      <div class="dp-pk-vs-eyebrow">${esc(p.vsTitle)} · #${esc(activePk.dateKey)}</div>
+      <div class="dp-pk-verdict" data-safe-text="${esc(verdict)}">${esc(verdict)}</div>
+      <div class="dp-pk-cols">
+        <div class="dp-pk-col">
+          <strong data-safe-text="${esc(activePk.name)}">${esc(activePk.name)}</strong>
+          <span class="dp-pk-num">${activePk.score} / 5</span>
+          <span class="dp-pk-em">${activePk.emojis}</span>
+        </div>
+        <div class="dp-pk-col is-me">
+          <strong>${esc(p.youLabel)}</strong>
+          <span class="dp-pk-num">${myScore} / 5</span>
+          <span class="dp-pk-em">${myEmojis}</span>
+        </div>
+      </div>
+      ${beatHtml}
+      <button type="button" class="btn dp-pk-flip-btn" data-daily-pk-flip>${esc(p.flipBtn)}</button>
+    </div>`;
+  }
+
+  function renderPkDrawerHtml() {
+    if (!pkDrawerOpen || pack.mode !== 'daily') return '';
+    const p = c().pk;
+    const cleanChecked = isCleanModeEnabled();
+    const { url } = formatPkShareMessage();
+    return `<div class="dp-pk-drawer">
+      <div class="dp-pk-drawer-head">
+        <strong>⚔️ ${esc(p.panelTitle)}</strong>
+        <p>${esc(p.panelSub)}</p>
+      </div>
+      <div class="dp-pk-form">
+        <label class="dp-pk-nick">
+          <span>${esc(p.nickLabel)}</span>
+          <input type="text" maxlength="18" value="${esc(pkNickname)}" placeholder="${esc(p.nickPlaceholder)}" data-daily-pk-name>
+        </label>
+        <div class="dp-pk-link-preview" data-safe-text="${esc(url)}">${esc(url)}</div>
+        <div class="dp-pk-actions">
+          <button type="button" class="btn" data-daily-pk-copy>${esc(pkCopied ? p.copiedLinkBtn : p.copyLinkBtn)}</button>
+          <button type="button" class="btn alt" data-daily-pk-canvas>${esc(pkImgSaved ? p.savedImgBtn : p.saveImgBtn)}</button>
+        </div>
+        <div class="dp-pk-opts">
+          <label><input type="checkbox" data-daily-pk-clean${cleanChecked ? ' checked' : ''}> ${esc(p.cleanModeLbl)}</label>
+          <select data-daily-pk-size aria-label="Image size">
+            <option value="feed"${pkCanvasFormat === 'feed' ? ' selected' : ''}>${esc(p.sizeFeed)}</option>
+            <option value="story"${pkCanvasFormat === 'story' ? ' selected' : ''}>${esc(p.sizeStory)}</option>
+          </select>
+        </div>
+      </div>
+    </div>`;
+  }
+
   function renderSummaryView() {
     const score = grades.filter(gItem => gItem && gItem.status === 'best').length;
     const total = pack.puzzles.length;
@@ -557,15 +979,22 @@
         </div>`
       : '';
 
+    const pkPrimaryBtn = pack.mode === 'daily'
+      ? `<button type="button" class="btn dp-pk-main-btn" data-daily-pk-toggle>${esc(c().pk.cta)}</button>`
+      : '';
+
     return `<section class="dp-card dp-summary">
+      ${renderPkComparisonHtml(score)}
       <div class="dp-summary-score">${esc(c().summaryScore.replace('{score}', String(score)).replace('{total}', String(total)))}</div>
       <h2>${esc(title)}</h2>
       <div class="dp-emoji-grid" aria-label="Score grid">${grades.map(gItem => D.statusEmoji(gItem?.status)).join(' ')}</div>
       <p class="dp-summary-sub">${esc(c().summarySub)}</p>
       ${rewardHtml}
+      ${pkPrimaryBtn}
+      ${renderPkDrawerHtml()}
       <pre class="dp-share-preview">${esc(shareText)}</pre>
       <div class="dp-summary-actions">
-        <button type="button" class="btn" data-daily-copy>${esc(copied ? c().copiedBtn : c().copyBtn)}</button>
+        <button type="button" class="btn alt" data-daily-copy>${esc(copied ? c().copiedBtn : c().copyBtn)}</button>
         <button type="button" class="btn alt" data-daily-practice>${esc(c().practiceAgain)}</button>
         ${pack.mode === 'practice' ? `<button type="button" class="btn alt" data-daily-today>${esc(c().backToDaily)}</button>` : ''}
         <button type="button" class="btn alt" data-daily-play>${esc(c().playTableBtn)}</button>
@@ -608,6 +1037,7 @@
         </div>
         <div class="dp-dots" aria-label="Progress">${dots}</div>
       </div>
+      ${!showSummary ? renderPkBannerHtml() : ''}
       ${showSummary ? renderSummaryView() : renderPuzzleView()}
     </div>`;
   }
@@ -651,6 +1081,9 @@
         const rw = Vault.recordDailyComplete(pack.dateKey, score, pack.puzzles.length);
         if (rw && rw.awarded) dailyVaultReward = rw;
       }
+      if (activePk) {
+        track('pk_completed', { dateKey: pack.dateKey, myScore: score, challengerScore: activePk.score });
+      }
     }
   }
 
@@ -663,6 +1096,30 @@
     if (d.dailyToday !== undefined) { loadDaily(); return 'view'; }
     if (d.dailyPractice !== undefined) { loadPractice(); return 'view'; }
     if (d.dailyCopy !== undefined) { copyShareText(); return 'local'; }
+    if (d.dailyPkToggle !== undefined) {
+      pkDrawerOpen = !pkDrawerOpen;
+      pkCopied = false;
+      pkImgSaved = false;
+      return 'local';
+    }
+    if (d.dailyPkFlip !== undefined) {
+      pkDrawerOpen = true;
+      pkCopied = false;
+      pkImgSaved = false;
+      track('pk_flipped', { dateKey: pack.dateKey });
+      return 'local';
+    }
+    if (d.dailyPkCopy !== undefined) {
+      const { text } = formatPkShareMessage();
+      copyTextToClipboard(text);
+      pkCopied = true;
+      track('pk_created', { dateKey: pack.dateKey, lang });
+      return 'local';
+    }
+    if (d.dailyPkCanvas !== undefined) {
+      renderShareCanvas();
+      return 'local';
+    }
     if (d.dailyJump !== undefined) {
       const idx = Number(d.dailyJump);
       if (Number.isInteger(idx) && idx >= 0 && idx < pack.puzzles.length) {
@@ -704,13 +1161,42 @@
     return null;
   }
 
+  function handleInput(target) {
+    if (!target || !target.dataset) return false;
+    if (target.dataset.dailyPkName !== undefined) {
+      pkNickname = sanitizeName(target.value);
+      if (Utils) Utils.storage.set(PK_NAME_KEY, pkNickname);
+      pkCopied = false;
+      return false;
+    }
+    if (target.dataset.dailyPkClean !== undefined) {
+      pkCleanMode = !!target.checked;
+      pkImgSaved = false;
+      return true;
+    }
+    if (target.dataset.dailyPkSize !== undefined) {
+      pkCanvasFormat = target.value === 'story' ? 'story' : 'feed';
+      pkImgSaved = false;
+      return true;
+    }
+    return false;
+  }
+
   g.MahjongDailyUI = {
-    enter(arg) {
+    enter(arg, pkRaw) {
       clearCopyTimer();
       copied = false;
-      if (arg === 'practice') loadPractice();
-      else if (D && D.isValidDateKey(arg)) loadDaily(arg);
-      else loadDaily();
+      const parsedPk = pkRaw ? parsePkParam(pkRaw) : null;
+      if (parsedPk) {
+        loadDaily(parsedPk.dateKey, parsedPk);
+        track('pk_arrived', { dateKey: parsedPk.dateKey, challengerScore: parsedPk.score });
+      } else if (arg === 'practice') {
+        loadPractice();
+      } else if (D && D.isValidDateKey(arg)) {
+        loadDaily(arg);
+      } else {
+        loadDaily();
+      }
     },
     setLang(v) { if (L[v]) lang = v; },
     setOnUpdate(fn) { onAsyncUpdate = typeof fn === 'function' ? fn : null; },
@@ -718,7 +1204,12 @@
       if (!pack) return '#daily';
       return pack.mode === 'practice' ? '#daily/practice' : '#daily';
     },
-    getState() { return { pack, index, answers: answers.slice(), grades: grades.slice(), showSummary }; },
+    getState() { return { pack, index, answers: answers.slice(), grades: grades.slice(), showSummary, activePk, pkDrawerOpen, pkNickname }; },
+    parsePkParam,
+    buildPkParam,
+    buildPkUrl,
+    renderShareCanvas,
+    handleInput,
     html,
     dispatch
   };

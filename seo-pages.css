@@ -17,7 +17,16 @@ header>.sp-nav{display:flex;flex-direction:column;gap:4px;margin-top:20px}
 .sp-hero h1{margin:8px 0 12px;font-size:clamp(26px,3.8vw,40px);line-height:1.18;letter-spacing:-.02em;color:#1b331e}
 .sp-hero .sp-lead{font-size:16px;line-height:1.7;color:#445640;max-width:780px;margin:0 0 18px}
 .sp-cta-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.sp-cta-row a.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.sp-cta-row a.btn,.sp-cta-row button.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.sp-inline-links{display:flex;flex-wrap:wrap;gap:8px 14px;margin:14px 0 0;font-size:13.5px;color:#4a5d46;align-items:center}
+.sp-inline-links a{color:#1f5228;font-weight:800;text-decoration:none;border-bottom:1px dashed #93b38d;padding-bottom:1px}
+.sp-inline-links a:hover{color:#133519;border-bottom-style:solid}
+.sp-quick-table-wrap{overflow-x:auto;margin-top:12px;border-radius:12px;border:1px solid #dbe2cd;background:#fffdf6}
+.sp-quick-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:460px}
+.sp-quick-table th,.sp-quick-table td{padding:10px 13px;text-align:left;border-bottom:1px solid #e7ecdc;vertical-align:top}
+.sp-quick-table th{background:#eef3e3;color:#1e3a21;font-weight:800}
+.sp-quick-table tr:last-child td{border-bottom:none}
+.sp-disclaimer{margin:16px 0 0;padding:12px 15px;border-radius:12px;background:#faf4df;border:1px solid #e3cf93;color:#5c4814;font-size:13px;line-height:1.6}
 
 .sp-toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
 .sp-toc a{font-size:13px;font-weight:700;color:#234c29;background:#eef3e3;border:1px solid #d0dcc0;border-radius:999px;padding:6px 12px;text-decoration:none}
@@ -93,4 +102,21 @@ header>.sp-nav{display:flex;flex-direction:column;gap:4px;margin-top:20px}
   .sp-tile{width:23px;height:32px;padding:1.5px}
   .sp-banner{padding:18px}
   .seo-links-grid{grid-template-columns:1fr;gap:6px}
+}
+
+@media print{
+  body{background:#fff !important;color:#111 !important}
+  .shell{display:block !important;max-width:none !important;padding:0 !important}
+  header,.sp-crumb,.sp-cta-row,.sp-toc,.sp-banner,.seo-links,footer,.sp-inline-links,.sp-no-print{display:none !important}
+  main{background:#fff !important;color:#111 !important;box-shadow:none !important;border-radius:0 !important;padding:0 !important;margin:0 !important;max-width:none !important}
+  .sp-hero{padding:0 0 10px !important;border-bottom:1.5px solid #222 !important}
+  .sp-hero h1{font-size:20px !important;color:#111 !important;margin:0 0 4px !important}
+  .sp-hero .sp-lead{font-size:11.5px !important;color:#333 !important;margin:0 !important}
+  .sp-sec{padding:10px 0 !important;border-bottom:1px solid #ddd !important;break-inside:avoid-page}
+  .sp-sec h2{font-size:14px !important;color:#111 !important;margin:0 0 4px !important}
+  .sp-sec p{font-size:11px !important;color:#333 !important;margin:0 0 6px !important}
+  .sp-tile-grid{grid-template-columns:repeat(9,minmax(0,1fr)) !important;gap:6px !important;margin-top:6px !important}
+  .sp-tile-fig{padding:6px 4px !important;border:1px solid #ccc !important;background:#fff !important;border-radius:6px !important;gap:4px !important;break-inside:avoid}
+  .sp-tile-fig .sp-tile{width:34px !important;height:48px !important;box-shadow:none !important;border-color:#999 !important}
+  .sp-tile-fig figcaption{font-size:9.5px !important;color:#111 !important}
 }
