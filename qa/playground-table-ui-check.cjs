@@ -22,7 +22,7 @@ assert(html.includes('fp-own-seat')&&html.includes('fp-rack')&&html.includes('da
 html=firstDiscard();
 let s=ctx.MahjongFullPlayUI.getState();assert.equal(s.phase,'claim');assert(s.pending&&s.pending.discarder!==0);
 assert(html.includes('fp-table-last active'),'current discard must be prominently highlighted on the table');
-assert(html.includes('fp-table-last active moving'),'new opponent discard should animate in the center');
+assert(html.includes('fp-table-last active moving'),'new opponent discard should animate in the decision bar');
 assert(html.includes('fp-river-tile current landed'),'new opponent discard should animate into the river');
 assert(html.includes('fp-river-tile current'),'current discard must be highlighted in its river');
 assert(html.includes('data-full-claim="pass"')&&html.includes('继续摸打'));
@@ -80,4 +80,45 @@ html=click({fullResultOpen:''});assert(html.includes('data-full-result-close'));
 const css=fs.readFileSync(path.join(root,'playground/full-style.css'),'utf8');
 assert(css.includes('@keyframes fp-draw-into-hand')&&css.includes('@keyframes fp-discard-land')&&css.includes('@media(prefers-reduced-motion:reduce)'));
 assert(css.includes('.fp-game{position:fixed')&&css.includes('height:100dvh'),'game should fit the viewport');
-console.log('PASS table events, on-table melds, responsive river structure, dismissible result, response actions and reduced-motion support');
+
+// Reproduce the two HK design examples using the normal UI event flow.
+function playToWall(seed, remaining, phase, firstTile) {
+  const ui = ctx.MahjongFullPlayUI;
+  assert(ui.enterSeed('hk', seed));
+  ui.setPace('manual');
+  for (let step = 0; step < 160; step++) {
+    const s = ui.getState();
+    if (s.wall.length === remaining && s.phase === phase) return s;
+    if (s.phase === 'claim') {
+      ui.dispatch({ dataset: { fullClaim: 'pass' } });
+    } else {
+      assert.equal(s.phase, 'turn');
+      const draw = s.history.at(-1);
+      const index = !step && firstTile ? s.hands[0].indexOf(firstTile) : s.hands[0].lastIndexOf(draw.tile);
+      assert(index >= 0);
+      ui.dispatch({ dataset: { fullSelect: String(index) } });
+      ui.dispatch({ dataset: { fullDiscard: '' } });
+    }
+  }
+  assert.fail('Did not reach the expected hand');
+}
+function checkRivers(hand, expectedCount) {
+  const before = JSON.stringify(hand);
+  for (const view of ['read', 'four']) {
+    const markup = click({ fullView: view });
+    assert(markup.includes(`data-view="${view}"`) && markup.includes(`data-full-view="${view}" aria-pressed="true"`));
+    assert.equal((markup.match(/data-river-seat=/g) || []).length, 4);
+    assert.equal((markup.match(/class="fp-river-tile(?: |")/g) || []).length, expectedCount);
+    assert.equal((markup.match(/class="fp-meld-set\b/g) || []).length, hand.melds.flat().length);
+    assert.equal((markup.match(/data-full-select=/g) || []).length, hand.hands[0].length);
+    assert.equal(JSON.stringify(ctx.MahjongFullPlayUI.getState()), before);
+    if (hand.phase === 'claim') {
+      assert(markup.includes('data-full-claim="chow:m7,m8"'));
+      const highlighted = Array.from(markup.matchAll(/class="fp-tile fp-usable[^"]*" data-full-select="(\d+)"/g), m => hand.hands[0][m[1]]);
+      assert.deepEqual(highlighted, ['m7', 'm8']);
+    }
+  }
+}
+checkRivers(playToWall(4286718215, 59, 'claim', 'z4'), 25);
+checkRivers(playToWall(402, 13, 'turn'), 69);
+console.log('PASS table events, melds, four-seat and reader layouts, 25/69 discards, claim highlights, dismissible result and reduced-motion support');

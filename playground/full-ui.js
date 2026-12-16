@@ -20,7 +20,9 @@
   const L = {
     zh: {
       title: '完整牌桌操练',
-      liveTable: '单屏牌桌',
+      layout: '牌桌视图', four: '四方', read: '读牌', more: '更多', shortPool: '牌池',
+      roles: ['自己', '下家', '对家', '上家'], hiddenCount: '暗', outCount: '弃', left: '余牌',
+      respond: '过', yourTurn: '轮到你出牌', usable: '可用于', analysis: '查看分析',
       sub: '从发牌一直打到本局结束。你坐东家，其他三家由练习对手操作。',
       modes: { hk: '香港麻将', sc: '四川血战到底', am: '美式麻将', mcr: '中国国标' },
       start: '开始完整一局',
@@ -37,7 +39,7 @@
       winds: ['东', '南', '西', '北'],
       roundWind: '东圈',
       dealer: '庄',
-      acting: '出牌中',
+      languages: ['简体', '繁體', 'English'],
       missingBadge: '缺',
       wall: '牌墙',
       turn: '轮到',
@@ -48,7 +50,7 @@
       choose: '点击手牌选择',
       submit: '打出所选牌',
       tapAgain: '再点打出',
-      selectToDiscard: '轮到你出牌：点选一次预览，再点一次直接打出',
+      selectToDiscard: '点选一次预览，再点一次直接打出',
       currentDiscard: '当前弃牌',
       latestDiscard: '最近弃牌',
       justDiscarded: '打出',
@@ -99,7 +101,6 @@
       safety: '本局因保护限制结束',
       error: '此步无法执行，请重新选择。',
       revealed: '已公开',
-      unknown: '暗牌',
       replay: '本局经过',
       resultLabel: '结算',
       winHandTitle: '胡牌牌型',
@@ -116,7 +117,7 @@
       mcrSelected: '已选番种',
       mcrFlower: '花牌',
       mcrAuto: '系统已识别',
-      paceLabels: { fast: '节奏：快', medium: '节奏：中', slow: '节奏：慢', manual: '逐步观察' },
+      paceLabels: { fast: '快速', medium: '中速', slow: '慢速', manual: '逐步' },
       soundOn: '音效开',
       soundOff: '静音',
       tenpaiDot: '听',
@@ -150,7 +151,9 @@
     },
     tw: {
       title: '完整牌桌操練',
-      liveTable: '單屏牌桌',
+      layout: '牌桌視圖', four: '四方', read: '讀牌', more: '更多', shortPool: '牌池',
+      roles: ['自己', '下家', '對家', '上家'], hiddenCount: '暗', outCount: '棄', left: '餘牌',
+      respond: '過', yourTurn: '輪到你出牌', usable: '可用於', analysis: '查看分析',
       sub: '從發牌一直打到本局結束。你坐東家，其他三家由練習對手操作。',
       modes: { hk: '香港麻雀', sc: '四川血戰到底', am: '美式麻雀', mcr: '中國國標' },
       start: '開始完整一局',
@@ -167,7 +170,7 @@
       winds: ['東', '南', '西', '北'],
       roundWind: '東圈',
       dealer: '莊',
-      acting: '出牌中',
+      languages: ['简体', '繁體', 'English'],
       missingBadge: '缺',
       wall: '牌牆',
       turn: '輪到',
@@ -178,7 +181,7 @@
       choose: '點擊手牌選擇',
       submit: '打出所選牌',
       tapAgain: '再點打出',
-      selectToDiscard: '輪到你出牌：點選一次預覽，再點一次直接打出',
+      selectToDiscard: '點選一次預覽，再點一次直接打出',
       currentDiscard: '當前棄牌',
       latestDiscard: '最近棄牌',
       justDiscarded: '打出',
@@ -229,7 +232,6 @@
       safety: '本局因保護限制結束',
       error: '此步無法執行，請重新選擇。',
       revealed: '已公開',
-      unknown: '暗牌',
       replay: '本局經過',
       resultLabel: '結算',
       winHandTitle: '胡牌牌型',
@@ -246,7 +248,7 @@
       mcrSelected: '已選番種',
       mcrFlower: '花牌',
       mcrAuto: '系統已識別',
-      paceLabels: { fast: '節奏：快', medium: '節奏：中', slow: '節奏：慢', manual: '逐步觀察' },
+      paceLabels: { fast: '快速', medium: '中速', slow: '慢速', manual: '逐步' },
       soundOn: '音效開',
       soundOff: '靜音',
       tenpaiDot: '聽',
@@ -280,7 +282,9 @@
     },
     en: {
       title: 'Full Table Playground',
-      liveTable: 'Live table',
+      layout: 'Table view', four: 'Table', read: 'Rows', more: 'More', shortPool: 'Pool',
+      roles: ['You', 'Right', 'Across', 'Left'], hiddenCount: 'Hand', outCount: 'Out', left: 'Left',
+      respond: 'Pass', yourTurn: 'Your turn', usable: 'For ', analysis: 'Analysis',
       sub: 'Play from the deal until the hand ends. You sit East against three training bots.',
       modes: { hk: 'Hong Kong', sc: 'Sichuan Blood Battle', am: 'American', mcr: 'Chinese Official (MCR)' },
       start: 'Start a full hand',
@@ -297,7 +301,7 @@
       winds: ['E', 'S', 'W', 'N'],
       roundWind: 'East Round',
       dealer: 'Dealer',
-      acting: 'Turn',
+      languages: ['Simplified', 'Traditional', 'English'],
       missingBadge: 'Void',
       wall: 'Wall',
       turn: 'Turn',
@@ -308,7 +312,7 @@
       choose: 'Select tiles in your hand',
       submit: 'Discard selected tile',
       tapAgain: 'Tap to discard',
-      selectToDiscard: 'Your turn: tap once to preview waits, tap again to discard',
+      selectToDiscard: 'tap once to preview waits, tap again to discard',
       currentDiscard: 'Current discard',
       latestDiscard: 'Latest discard',
       justDiscarded: 'discarded',
@@ -359,7 +363,6 @@
       safety: 'Hand ended at safety limit',
       error: 'That action is unavailable. Choose again.',
       revealed: 'Exposed',
-      unknown: 'Hidden tiles',
       replay: 'Hand history',
       resultLabel: 'Result',
       winHandTitle: 'Winning hand',
@@ -376,7 +379,7 @@
       mcrSelected: 'Selected fans',
       mcrFlower: 'Flowers',
       mcrAuto: 'Automatically recognized',
-      paceLabels: { fast: 'Pace: Fast', medium: 'Pace: Med', slow: 'Pace: Slow', manual: 'Step by step' },
+      paceLabels: { fast: 'Fast', medium: 'Medium', slow: 'Slow', manual: 'Manual' },
       soundOn: 'Sound on',
       soundOff: 'Muted',
       tenpaiDot: 'W',
@@ -409,6 +412,23 @@
       headBumpNote: 'Head-bump rule: your hand could also win on {tile} ({score}), but under {mode} rules only the player closest counterclockwise to {discarder} ({winner}) claims the win (no double win).'
     }
   };
+
+  // Presentation preferences live outside the hand, independently for each viewport.
+  const phone = g.matchMedia?.('(max-width: 760px), (pointer: coarse) and (max-height: 500px)');
+  const views = { compact: 'read', wide: 'four' };
+  const viewKey = () => phone?.matches ? 'compact' : 'wide';
+  const currentView = () => views[viewKey()];
+
+  function syncView(root) {
+    if (!root) return;
+    root.dataset.view = currentView();
+    root.querySelectorAll('[data-full-view]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.fullView === currentView()));
+    });
+    root.querySelectorAll('.fp-river-tiles').forEach(box => { box.scrollTop = box.scrollHeight; });
+  }
+
+  phone?.addEventListener?.('change', () => syncView(g.document.querySelector('.fp-game')));
 
   let lang = 'zh';
   let mode = 'hk';
@@ -708,20 +728,19 @@
       .join('');
   }
 
-  function opponentInner(i) {
-    const n = state.hands[i].length;
-    const pts = `${state.points[i] > 0 ? '+' : ''}${state.points[i]}`;
-    const isTurn = activeSeatIndex() === i;
-    return `<div class="fp-opponent-label">
-        <b><span class="fp-wind-pill">${c().winds[i]}</span>${c().seats[i]}${missingBadgeHtml(i)}</b>
-        <span>${n} ${c().unknown} · ${pts}${isTurn ? ` · <em>${c().acting}</em>` : ''}</span>
-      </div>
-      <div class="fp-backs" aria-label="${esc(c().unknown)} ${n}">${Array.from({ length: Math.min(n, 11) }, () => '<i aria-hidden="true"></i>').join('')}</div>`;
+  function seatInfo(i) {
+    const pts = state.points[i];
+    return `<b class="fp-wind-pill">${c().winds[i]}</b><strong>${c().roles[i]}</strong>
+      ${i === 0 ? `<span class="fp-dealer-badge">${c().dealer}</span>` : `<span class="fp-hidden-count">${c().hiddenCount} ${state.hands[i].length}</span>`}
+      ${missingBadgeHtml(i)}${pts ? `<span class="fp-points">${pts > 0 ? '+' : ''}${pts}</span>` : ''}`;
   }
 
-  function opponent(i, pos) {
-    const isTurn = activeSeatIndex() === i;
-    return `<div class="fp-opponent fp-opponent-${pos}${state.active[i] ? '' : ' inactive'}${isTurn ? ' is-turn' : ''}" data-seat="${i}">${opponentInner(i)}</div>`;
+  function seatLabel(i, pos) {
+    const role = i === 0 ? 'fp-self' : `fp-opponent fp-opponent-${pos}`;
+    return `<button type="button" class="fp-river-label ${role}${state.active[i] ? '' : ' inactive'}${activeSeatIndex() === i ? ' is-turn' : ''}" data-full-pool title="${esc(c().pool)}">
+      <span class="fp-seat-info">${seatInfo(i)}</span>
+      <small>${c().outCount} ${state.discards[i].length}</small>
+    </button>`;
   }
 
   function riverTileHtml(t, isCurrent, isLanded) {
@@ -733,41 +752,62 @@
     const isCurrent = state.phase === 'claim' && !state.pending?.robKong && state.pending?.discarder === i;
     const landed = animate && focus?.type === 'discard' && focus.seat === i;
     return `<div class="fp-river fp-river-${pos}" data-river-seat="${i}" aria-label="${esc(c().seats[i] + ' · ' + c().discards + ' · ' + c().melds)}">
-      <button type="button" class="fp-river-label" data-full-pool title="${esc(c().pool)}">
-        <span>${c().seats[i]}</span>
-        <small>${pile.length} ${c().discards}</small>
-      </button>
-      <div class="fp-flower-zone"${state.mode === 'mcr' && state.flowers[i].length ? '' : ' hidden'}>${state.mode === 'mcr' && state.flowers[i].length ? `<span>${c().mcrFlower}</span>${state.flowers[i].map(tile).join('')}` : ''}</div>
-      <div class="fp-zone-melds"${state.melds[i].length ? '' : ' hidden'}>${state.melds[i].length ? `<span>${c().melds}</span>${exposed(i, focus, animate)}` : ''}</div>
-      <div class="fp-river-tiles">${pile.map((t, j) => riverTileHtml(t, isCurrent && j === pile.length - 1, landed && j === pile.length - 1)).join('') || '<span class="fp-river-empty">·</span>'}</div>
+      <div class="fp-river-head">
+        ${seatLabel(i, pos)}
+        <div class="fp-public">
+          <div class="fp-flower-zone"${state.mode === 'mcr' && state.flowers[i].length ? '' : ' hidden'}>${state.mode === 'mcr' && state.flowers[i].length ? `<span>${c().mcrFlower}</span>${state.flowers[i].map(tile).join('')}` : ''}</div>
+          <div class="fp-zone-melds"${state.melds[i].length ? '' : ' hidden'}>${state.melds[i].length ? `<span>${c().melds}</span>${exposed(i, focus, animate)}` : ''}</div>
+        </div>
+      </div>
+      <div class="fp-river-tiles">${pile.map((t, j) => riverTileHtml(t, isCurrent && j === pile.length - 1, landed && j === pile.length - 1)).join('')}</div>
     </div>`;
   }
 
-  function tableCenterInner(focus, animate) {
-    return `<div class="fp-wall-mark">
-        <span class="fp-round-badge">${c().roundWind}</span>
-        <span class="fp-wall-backs"><i></i><i></i><i></i></span>
-        <b>${state.wall.length}</b>
-        <small>${c().wall}</small>
-      </div>
-      ${focus ? `<div class="fp-table-last${state.phase === 'claim' ? ' active' : ''}${focus.type === 'draw' || focus.type === 'replacement' ? ' draw-event' : ''}${animate ? ' moving' : ''}" role="status" aria-live="polite"><small>${esc(focusLabel(focus))}</small>${focus.tile ? tile(focus.tile) : ''}<b>${focus.tile ? esc(tileName(focus.tile)) : ''}</b></div>` : ''}`;
+  function tableCenterInner() {
+    return `<div class="fp-wall-mark" data-direction="${activeSeatIndex()}">
+      <span class="fp-round-badge">${c().roundWind}</span>
+      <b>${state.wall.length}</b><small>${c().left}</small><i aria-hidden="true"></i>
+    </div>`;
   }
 
-  function tableCenter(focus, animate) {
-    return `<div class="fp-table-center">${tableCenterInner(focus, animate)}</div>`;
+  function feltCorner() {
+    return `<svg class="fp-corner" viewBox="0 0 440 220" aria-hidden="true">
+      <path fill="none" stroke="currentColor" opacity=".55" d="M0 79V25H12V12H25V0H82M0 46H18V18H46V0M6 6V37H37V6Z"/>
+      <path fill="currentColor" d="M25 21l4 4-4 4-4-4Z"/>
+      <g fill="#b2cc96" opacity=".085">
+        <path fill="none" stroke="#b2cc96" stroke-width="2" d="M-14 195Q84 103 127 102T251 -9M17 -15Q106 80 174 69T354 91M-12 105Q51 64 125 72"/>
+        ${[[70, 69], [134, 99], [209, 46], [300, 73], [33, 156]].map(([x,y], i) =>
+          `<g transform="translate(${x} ${y}) rotate(${i*31})">${[-88,-38,15,48,95,165].map(angle =>
+            `<path transform="rotate(${angle})" d="M0 0Q29 -18 77 -9Q51 -8 34 -2Q16 4 0 0Z"/>`).join('')}</g>`).join('')}
+      </g>
+    </svg>`;
   }
 
   function board(focus, animate) {
     return `<div class="fp-table" aria-label="${esc(c().title)}">
-      ${opponent(2, 'top')}${opponent(3, 'left')}${opponent(1, 'right')}
+      ${feltCorner()}${feltCorner()}
       <div class="fp-play-area">
+        <div class="fp-table-center">${tableCenterInner()}</div>
         ${river(2, 'top', focus, animate)}
         ${river(3, 'left', focus, animate)}
-        ${tableCenter(focus, animate)}
         ${river(1, 'right', focus, animate)}
         ${river(0, 'bottom', focus, animate)}
       </div>
     </div>`;
+  }
+
+  // Use only the public choices returned by the engine. No inferred actions.
+  function usableTiles(a) {
+    const choices = a?.phase === 'claim' ? a.actions.filter(x => x.used.length) : [];
+    if (choices.length !== 1) return { indices: [], label: '' };
+    const used = choices[0].used.slice();
+    const indices = state.hands[0].flatMap((t, i) => {
+      const idx = used.indexOf(t);
+      if (idx < 0) return [];
+      used.splice(idx, 1);
+      return [i];
+    });
+    return { indices, label: indices.length ? c().usable + c()[choices[0].kind] : '' };
   }
 
   function drawnTileIndex(focus) {
@@ -783,28 +823,29 @@
     const drawn = drawnTileIndex(focus);
     const tMap = getTenpaiMap();
 
+    const usable = usableTiles(a);
     const handButton = (t, i, isDraw) => {
       const isSelected = selected.includes(i);
       const hasTenpai = a?.phase === 'turn' && !!tMap[i];
       const showTapAgain = isSelected && a?.phase === 'turn';
-      return `<button class="fp-tile${isSelected ? ' selected' : ''}${isDraw ? ' new-draw' : ''}${isDraw && animate ? ' moving' : ''}${hasTenpai ? ' has-tenpai' : ''}" data-full-select="${i}" aria-pressed="${isSelected}" aria-label="${esc(tileName(t))}" ${!canChoose || (a.phase === 'turn' && !canDiscard.includes(i)) ? 'disabled' : ''}>${tile(t)}${isDraw ? `<small class="fp-new-label">${c().newTile}</small>` : ''}${hasTenpai ? `<span class="fp-tenpai-dot" aria-hidden="true">${c().tenpaiDot}</span>` : ''}${showTapAgain ? `<small class="fp-tap-hint">${c().tapAgain}</small>` : ''}</button>`;
+      return `<button class="fp-tile${usable.indices.includes(i) ? ' fp-usable' : ''}${isSelected ? ' selected' : ''}${isDraw ? ' new-draw' : ''}${isDraw && animate ? ' moving' : ''}${hasTenpai ? ' has-tenpai' : ''}" data-full-select="${i}" aria-pressed="${isSelected}" aria-label="${esc(tileName(t))}" ${!canChoose || (a.phase === 'turn' && !canDiscard.includes(i)) ? 'disabled' : ''}>${tile(t)}${isDraw ? `<small class="fp-new-label">${c().newTile}</small>` : ''}${hasTenpai ? `<span class="fp-tenpai-dot" aria-hidden="true">${c().tenpaiDot}</span>` : ''}${showTapAgain ? `<small class="fp-tap-hint">${c().tapAgain}</small>` : ''}</button>`;
     };
 
     const regular = state.hands[0].map((t, i) => (i === drawn ? '' : handButton(t, i, false))).join('');
     const newTile = drawn >= 0 ? `<span class="fp-draw-slot">${handButton(state.hands[0][drawn], drawn, true)}</span>` : '';
-    return { regular, newTile, drawn, a, tMap };
+    return { regular, newTile, label: usable.label };
   }
 
-  function ownLabelHtml() {
-    const pts = `${state.points[0] > 0 ? '+' : ''}${state.points[0]}`;
-    return `<b><span class="fp-dealer-badge">${c().dealer}</span><span class="fp-wind-pill">${c().winds[0]}</span>${c().seats[0]}${missingBadgeHtml(0)}</b><span>${pts} · ${c().hand} ${state.hands[0].length}</span><small class="fp-keys-hint">${c().keysHint}</small>`;
+  function ownLabelHtml(label) {
+    return `<b>${c().hand} <span>${state.hands[0].length}</span></b>
+      ${label ? `<span class="fp-usable-note">${esc(label)}</span>` : `<small class="fp-keys-hint">${c().keysHint}</small>`}`;
   }
 
   function rack(focus, animate) {
-    const { regular, newTile } = rackContent(focus, animate);
+    const { regular, newTile, label } = rackContent(focus, animate);
     const isTurn = activeSeatIndex() === 0;
     return `<section class="fp-own-seat${isTurn ? ' is-turn' : ''}">
-      <div class="fp-own-label">${ownLabelHtml()}</div>
+      <div class="fp-own-label">${ownLabelHtml(label)}</div>
       <div class="fp-rack">${regular}${newTile}</div>
     </section>`;
   }
@@ -873,7 +914,22 @@
     </div>`;
   }
 
-  function actions() {
+  function actionTileName(t) {
+    const name = tileName(t);
+    return lang === 'en' ? name : name.replace(/^([1-9]) /, (_, n) => '一二三四五六七八九'[n - 1]);
+  }
+
+  function focusHtml(focus, animate) {
+    if (!focus) return '';
+    const type = state.phase === 'claim' ? ' active'
+      : ['draw', 'replacement'].includes(focus.type) ? ' draw-event' : '';
+    return `<div class="fp-table-last${type}${animate ? ' moving' : ''}" role="status">
+      ${focus.tile ? tile(focus.tile) : ''}
+      <span>${esc(focusLabel(focus))}${focus.tile ? `<strong>${esc(actionTileName(focus.tile))}</strong>` : ''}</span>
+    </div>`;
+  }
+
+  function actions(focus, animate) {
     const a = E.available(state);
     if (!a || a.phase === 'ended') return '';
     let buttons = '';
@@ -887,7 +943,7 @@
       buttons = a.suits.map(x => `<button class="btn alt" data-full-missing="${x}">${c().suits[x]}</button>`).join('');
     }
     if (a.phase === 'turn') {
-      lead = c().selectToDiscard;
+      lead = focusHtml(focus, animate) + `<b>${c().yourTurn}</b><small>${c().selectToDiscard}</small>`;
       const turnRec = (a.canWin || a.kongs.length > 0) ? getCachedAdvice() : null;
       const aiBadge = `<span class="fp-ai-badge">${c().aiPick}</span>`;
       const winScoreText = a.canWin ? formatWinScore(a.win) : '';
@@ -904,16 +960,23 @@
       const autoHint = isAutoPassEligible(state) ? `<span class="fp-auto-tag">${c().autoAdvancing}</span>` : '';
       const claimRec = a.actions.length > 1 ? getCachedAdvice() : null;
       const aiBadge = `<span class="fp-ai-badge">${c().aiPick}</span>`;
-      lead = `${c().seats[a.from]} ${a.robKong ? c().addedKong : c().justDiscarded} ${tile(a.discard)} <strong>${esc(tileName(a.discard))}</strong>${autoHint}`;
+      lead = focusHtml(focus, animate) + autoHint;
+      if (claimRec?.kind === 'claim' && claimRec.title?.[lang] && a.actions.length === 2) {
+        lead += `<button class="fp-claim-advice" data-full-advice aria-pressed="${showAdvice}">
+          ${tableIcon('star')} AI ${esc(claimRec.title[lang])}<small>${c().analysis} ›</small>
+        </button>`;
+      }
       buttons = a.actions.map(x => {
-        const label = x.kind === 'pass' ? c().continue
+        const label = x.kind === 'pass' ? (a.actions.length > 1 ? c().respond : c().continue)
           : x.kind === 'win' ? c().win
             : x.kind === 'review' ? c().mcrReview
               : x.kind === 'chow' ? c().chow
                 : x.kind === 'pung' ? c().pung
                   : c().kong;
         const isRec = !!(claimRec && claimRec.kind === 'claim' && claimRec.actionId === x.id);
-        return `<button class="btn ${x.kind === 'pass' ? 'fp-continue' : 'fp-call'}${isRec ? ' fp-ai-rec' : ''}" data-full-claim="${esc(x.id)}">${label}${x.used.length ? ' · ' + x.used.map(tileName).join(' ') : ''}${isRec ? aiBadge : ''}</button>`;
+        const used = x.used.map(actionTileName).join(lang === 'en' ? ', ' : '、');
+        const shortcut = x.kind === 'pass' ? '<kbd>Space</kbd>' : '';
+        return `<button class="btn ${x.kind === 'pass' ? 'fp-continue' : 'fp-call'}${isRec ? ' fp-ai-rec' : ''}" data-full-claim="${esc(x.id)}">${label}${used ? ' · ' + esc(used) : ''}${shortcut}${isRec ? aiBadge : ''}</button>`;
       }).join('');
     }
     return `<section class="fp-decision-bar${a.phase === 'claim' ? ' is-claim' : ''}" aria-label="${esc(a.phase === 'claim' ? c().claim : c().choose)}">
@@ -1275,7 +1338,7 @@
 
   function soundLabel() {
     const on = Sound ? Sound.isEnabled() : false;
-    return (on ? '🔊 ' : '🔇 ') + (on ? c().soundOn : c().soundOff);
+    return on ? c().soundOn : c().soundOff;
   }
 
   function toastBannerHtml() {
@@ -1283,6 +1346,18 @@
     if (shareCopied) return `<div class="fp-game-toast is-info" role="status">${esc(c().shareCopied)} · #${state.seed}</div>`;
     if (challengeNotice) return `<div class="fp-game-toast is-info" role="status">${esc(c().challengeBanner.replace('{seed}', String(state.seed)))}</div>`;
     return '';
+  }
+
+  function tableIcon(name) {
+    const paths = {
+      back: 'M20 12H4m7-7-7 7 7 7',
+      pool: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+      star: 'M10 3Q12 11 19 12Q12 13 10 21Q8 13 1 12Q8 11 10 3ZM19 2V8M16 5H22',
+      pace: 'M3 5L12 12L3 19ZM13 5L22 12L13 19Z',
+      audio: 'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8M19 5q7 7 0 14',
+      mute: 'M3 9h4l5-4v14l-5-4H3ZM16 9l6 6m0-6-6 6'
+    };
+    return `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[name]}"/></svg>`;
   }
 
   function game() {
@@ -1293,27 +1368,39 @@
     const scopeText = c().scope + (state.mode === 'am' ? ' ' + c().amScope + ' ' + c().flower : state.mode === 'mcr' ? ' ' + c().mcrScope : '') + ' ' + c().fairShuffle;
     const soundOn = Sound ? Sound.isEnabled() : false;
     const themeId = Vault && typeof Vault.getEquippedTheme === 'function' ? Vault.getEquippedTheme() : 'emerald';
-    return `<div class="fp-game fp-page" data-fp-seed="${state.seed}" data-fp-mode="${state.mode}" data-fp-lang="${lang}" data-table-theme="${esc(themeId)}">
+    return `<div class="fp-game fp-page" data-fp-seed="${state.seed}" data-fp-mode="${state.mode}" data-fp-lang="${lang}" data-table-theme="${esc(themeId)}" data-view="${currentView()}">
       <div class="fp-game-head">
-        <button class="fp-game-back" data-full-back>${c().back}</button>
-        <div class="fp-game-title"><strong>${c().modes[state.mode]} · ${c().liveTable}${state.mode === 'hk' && state.options?.hkSevenPairs ? ` · ${c().hkSevenPairsBadge}` : ''}</strong><small>${c().seed} #${state.seed}</small></div>
+        <button class="fp-game-back" data-full-back aria-label="${c().back}" title="${c().back}">${tableIcon('back')}
+          <span class="fp-brand" aria-hidden="true"><b>${lang === 'en' ? 'M' : '雀'}</b><span>${lang === 'en' ? 'Mahjong Steps' : '雀步'}<small>MAHJONG STEPS</small></span></span>
+        </button>
+        <strong class="fp-game-title">${c().modes[state.mode]}${state.mode === 'hk' && state.options?.hkSevenPairs ? ` · ${c().hkSevenPairsBadge}` : ''}</strong>
+        <span class="fp-round-info">${c().roundWind} <span>◆</span> ${c().left} <b>${state.wall.length}</b></span>
+        <div class="fp-view-switch" role="group" aria-label="${c().layout}">
+          ${['four', 'read'].map(view => `<button data-full-view="${view}" aria-pressed="${view === currentView()}">${c()[view]}</button>`).join('')}
+        </div>
         <div class="fp-game-tools">
-          <button class="fp-advice-btn" data-full-advice aria-pressed="${showAdvice}" aria-label="${esc(c().advice)}"${canAdvice ? '' : ' hidden'}><span class="fp-ai-chip">AI</span>${esc(c().adviceSuffix)}</button>
-          <button data-full-hint aria-pressed="${showHint}">${c().hint}</button>
-          <button data-full-pool aria-pressed="${showPool}">${c().pool}</button>
+          <button class="fp-advice-btn" data-full-advice aria-pressed="${showAdvice}" aria-label="${esc(c().advice)}"${canAdvice ? '' : ' hidden'}>${tableIcon('star')}<span class="fp-ai-chip">AI</span>${esc(c().adviceSuffix)}</button>
+          <button data-full-pool aria-pressed="${showPool}" aria-label="${c().pool}">${tableIcon('pool')}<span>${c().pool}</span><span>${c().shortPool}</span></button>
           <button data-full-result-open${state.phase === 'ended' && !showResult ? '' : ' hidden'}>${c().resultLabel}</button>
-          ${history()}
-          <details class="fp-scope-menu"><summary>${c().scopeLabel}</summary><p>${scopeText}</p></details>
-          <button class="fp-share-btn" data-full-share>${esc(shareCopied ? c().shareCopied : c().shareBtn)}</button>
-          <button data-full-restart>${c().restart}</button>
-          <button data-full-new>${c().new}</button>
-          <button data-full-pace aria-pressed="${pace !== 'manual'}">${c().paceLabels[pace]}</button>
-          ${Sound ? `<button data-full-sound aria-pressed="${soundOn}">${soundLabel()}</button>` : ''}
+          <button class="fp-more-btn" popovertarget="fpMore" aria-label="${c().more}" title="${c().more}">•••</button>
+          <section id="fpMore" class="fp-more" popover>
+            <strong>${c().seed} #${state.seed}</strong>
+            <button data-full-hint aria-pressed="${showHint}">${c().hint}</button>
+            ${history()}
+            <details class="fp-scope-menu"><summary>${c().scopeLabel}</summary><p>${scopeText}</p></details>
+            <button class="fp-share-btn" data-full-share>${esc(shareCopied ? c().shareCopied : c().shareBtn)}</button>
+            <button data-full-restart>${c().restart}</button>
+            <button data-full-new>${c().new}</button>
+            <p class="fp-languages">${['zh', 'tw', 'en'].map((code, i) =>
+              `<a href="?lang=${code}" data-switch-lang="${code}"${lang === code ? ' aria-current="true"' : ''}>${c().languages[i]}</a>`).join('')}</p>
+          </section>
+          <button data-full-pace aria-pressed="${pace !== 'manual'}">${tableIcon('pace')}<span>${c().paceLabels[pace]}</span></button>
+          ${Sound ? `<button data-full-sound aria-pressed="${soundOn}" aria-label="${soundLabel()}" title="${soundLabel()}">${tableIcon(soundOn ? 'audio' : 'mute')}</button>` : ''}
         </div>
       </div>
       <div class="fp-table-frame">
         ${board(focus, animate)}
-        <div class="fp-decision-slot">${actions()}</div>
+        <div class="fp-decision-slot">${actions(focus, animate)}</div>
         ${rack(focus, animate)}
       </div>
       <div class="fp-toast-slot">${toastBannerHtml()}</div>
@@ -1337,7 +1424,7 @@
     const root = container.querySelector('.fp-game');
     const activeTheme = Vault && typeof Vault.getEquippedTheme === 'function' ? Vault.getEquippedTheme() : 'emerald';
     if (
-      !root ||
+      !root || !patchMeta ||
       root.dataset.fpSeed !== String(state.seed) ||
       root.dataset.fpMode !== state.mode ||
       root.dataset.fpLang !== lang ||
@@ -1350,15 +1437,21 @@
         flowersLen: state.flowers.map(f => f.length),
         handKey: buildHandKey(latestVisibleEvent()),
         centerKey: '',
-        toastHtml: '',
-        guideHtml: '',
-        poolHtml: '',
-        modalHtml: ''
+        toastHtml: null,
+        guideHtml: null,
+        poolHtml: null,
+        modalHtml: null
       };
       scheduleAutoPass();
       return;
     }
 
+    // A layout toggle must not reset the auto-pass clock or remount the hand.
+    if (patchMeta.viewOnly) {
+      patchMeta.viewOnly = false;
+      syncView(root);
+      return;
+    }
     const focus = latestVisibleEvent();
     const animate = !!motion && motion === focus;
     motion = null;
@@ -1366,12 +1459,16 @@
     // 1. Toolbar controls (keep <details open> state intact!)
     const paceBtn = root.querySelector('[data-full-pace]');
     if (paceBtn) {
-      paceBtn.textContent = c().paceLabels[pace];
+      paceBtn.querySelector('span').textContent = c().paceLabels[pace];
       paceBtn.setAttribute('aria-pressed', String(pace !== 'manual'));
     }
     const soundBtn = root.querySelector('[data-full-sound]');
     if (soundBtn && Sound) {
-      soundBtn.textContent = soundLabel();
+      if (soundBtn.title !== soundLabel()) {
+        soundBtn.title = soundLabel();
+        soundBtn.setAttribute('aria-label', soundLabel());
+        soundBtn.innerHTML = tableIcon(Sound.isEnabled() ? 'audio' : 'mute');
+      }
       soundBtn.setAttribute('aria-pressed', String(Sound.isEnabled()));
     }
     const poolBtn = root.querySelector('[data-full-pool]');
@@ -1394,24 +1491,22 @@
     const histList = root.querySelector('.fp-history-menu > ol');
     if (histList) histList.innerHTML = historyItemsHtml();
 
-    // 2. Opponent cards
+    const remaining = root.querySelector('.fp-round-info b');
+    if (remaining) remaining.textContent = String(state.wall.length);
     const activeSeat = activeSeatIndex();
-    for (const [seat, pos] of [[2, 'top'], [3, 'left'], [1, 'right']]) {
-      const el = root.querySelector(`.fp-opponent-${pos}`);
-      if (!el) continue;
-      el.classList.toggle('inactive', !state.active[seat]);
-      el.classList.toggle('is-turn', activeSeat === seat);
-      const nextHtml = opponentInner(seat);
-      if (el.innerHTML !== nextHtml) el.innerHTML = nextHtml;
-    }
-
     // 3. Rivers (preserve scroll & existing tile <img> elements!)
     for (const [seat, pos] of [[2, 'top'], [3, 'left'], [1, 'right'], [0, 'bottom']]) {
       const rEl = root.querySelector(`.fp-river-${pos}`);
       if (!rEl) continue;
       const pile = state.discards[seat];
       const lblSmall = rEl.querySelector('.fp-river-label small');
-      if (lblSmall) lblSmall.textContent = `${pile.length} ${c().discards}`;
+      if (lblSmall) lblSmall.textContent = `${c().outCount} ${pile.length}`;
+      const label = rEl.querySelector('.fp-river-label');
+      label.classList.toggle('inactive', !state.active[seat]);
+      label.classList.toggle('is-turn', activeSeat === seat);
+      const seatSpan = label.querySelector('.fp-seat-info');
+      const info = seatInfo(seat);
+      if (seatSpan.innerHTML !== info) seatSpan.innerHTML = info;
 
       // Flowers
       const fZone = rEl.querySelector('.fp-flower-zone');
@@ -1458,7 +1553,7 @@
           tilesBox.innerHTML = pile.map((t, j) => riverTileHtml(t, isCurrent && j === pile.length - 1, landed && j === pile.length - 1)).join('');
           tilesBox.scrollTop = tilesBox.scrollHeight;
         } else {
-          tilesBox.innerHTML = pile.map((t, j) => riverTileHtml(t, isCurrent && j === pile.length - 1, landed && j === pile.length - 1)).join('') || '<span class="fp-river-empty">·</span>';
+          tilesBox.innerHTML = pile.map((t, j) => riverTileHtml(t, isCurrent && j === pile.length - 1, landed && j === pile.length - 1)).join('');
           tilesBox.scrollTop = savedTop;
           tilesBox.scrollLeft = savedLeft;
         }
@@ -1469,20 +1564,17 @@
     const centerEl = root.querySelector('.fp-table-center');
     const cKey = `${state.wall.length}|${state.phase}|${focus ? `${focus.type}:${focus.seat}:${focus.tile || ''}:${animate}` : ''}`;
     if (centerEl && (!patchMeta || patchMeta.centerKey !== cKey)) {
-      centerEl.innerHTML = tableCenterInner(focus, animate);
+      centerEl.innerHTML = tableCenterInner();
     }
 
     // 5. Decision bar + Tenpai preview
     const decSlot = root.querySelector('.fp-decision-slot');
-    if (decSlot) decSlot.innerHTML = actions();
+    if (decSlot) decSlot.innerHTML = actions(focus, animate);
 
     // 6. Own hand rack (ZERO tile DOM rebuild when only toggling selection!)
     const ownSeat = root.querySelector('.fp-own-seat');
     if (ownSeat) {
       ownSeat.classList.toggle('is-turn', activeSeat === 0);
-      const lbl = ownSeat.querySelector('.fp-own-label');
-      if (lbl) lbl.innerHTML = ownLabelHtml();
-
       const nextHandKey = buildHandKey(focus);
       const rackEl = ownSeat.querySelector('.fp-rack');
       if (rackEl) {
@@ -1503,7 +1595,9 @@
             }
           });
         } else {
-          const { regular, newTile } = rackContent(focus, animate);
+          const { regular, newTile, label } = rackContent(focus, animate);
+          const lbl = ownSeat.querySelector('.fp-own-label');
+          if (lbl) lbl.innerHTML = ownLabelHtml(label);
           rackEl.innerHTML = regular + newTile;
         }
       }
@@ -1546,6 +1640,7 @@
       state.hands[0].join(','),
       drawn,
       a?.phase || '',
+      state.pending?.tile || '', state.pending?.discarder ?? '',
       (a?.discards || []).join(','),
       state.missingSuit?.[0] || '',
       Object.keys(tMap).join(',')
@@ -1645,6 +1740,8 @@
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return false;
 
     const key = e.key;
+    const menu = g.document?.querySelector?.('.fp-more');
+    if (menu?.showPopover && menu.matches(':popover-open')) return false;
     if (key === 'Escape') {
       if (showMcrReview) { showMcrReview = false; manualFans = []; return true; }
       if (showPool) { showPool = false; return true; }
@@ -1653,7 +1750,8 @@
       if (selected.length) { selected = []; return true; }
       return false;
     }
-    if (showMcrReview) return false;
+    if (showMcrReview || showPool) return false;
+    if (e.target?.closest?.('.fp-game-head') && (key === 'Enter' || key === ' ' || e.code === 'Space')) return false;
 
     const a = E.available(state);
     if (!a) return false;
@@ -1673,6 +1771,9 @@
         ? (cur < 0 ? 0 : (cur + 1) % list.length)
         : (cur < 0 ? list.length - 1 : (cur - 1 + list.length) % list.length);
       selected = [list[nextPos]];
+      if (e.target?.closest?.('.fp-game-head')) {
+        g.document.querySelector(`.fp-rack [data-full-select="${selected[0]}"]`)?.focus({ preventScroll: true });
+      }
       if (Sound) Sound.play('select');
       return true;
     }
@@ -1695,6 +1796,12 @@
 
   function dispatch(el) {
     const d = el.dataset || {};
+    if (d.fullView === 'four' || d.fullView === 'read') {
+      views[viewKey()] = d.fullView;
+      if (patchMeta) patchMeta.viewOnly = true;
+      return 'local';
+    }
+    el.closest?.('.fp-more')?.hidePopover?.();
     if (d.fullBack !== undefined) { clearAutoTimer(); return 'back'; }
     if (d.fullVault !== undefined) { clearAutoTimer(); return 'vault'; }
     if (d.fullShort !== undefined) { clearAutoTimer(); return 'short'; }

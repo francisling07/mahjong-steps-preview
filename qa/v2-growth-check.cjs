@@ -248,4 +248,20 @@ function bootToolPage(relHtmlPath, expectedTool, expectedLang, expectedAssetBase
   assert.ok(zhAm.rendered.includes('第一轮') && zhAm.rendered.includes('NMJL'), 'ZH American trainer must render Charleston simulator & NMJL disclaimer');
 }
 
-console.log('PASS V2 Growth Tools & PK: Daily 5 PK (date lock, zero-XSS, VS card, analytics), Weekend Table, Sichuan Calculator, American Charleston & 10 Joker Quizzes + EN/ZH VM boot OK');
+// === 5. Static tile charts use the same Joker artwork as the interactive gallery ===
+{
+  const ctx = {};
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'tile-art.js'), 'utf8'), ctx);
+  const joker = ctx.MahjongTileArt.svg('j1');
+  assert.match(joker, /<svg\b[\s\S]*<path\b/);
+  for (const prefix of ['', 'tw/', 'en/']) {
+    const file = prefix + 'mahjong-tiles/index.html';
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const section = html.match(/<section[^>]*id="suit-j"[^>]*>([\s\S]*?)<\/section>/)?.[1] || '';
+    assert.ok(section.includes(joker), `${file}: missing inline Joker artwork`);
+    assert.match(section, /role="img"[^>]*aria-label="Joker"/, `${file}: missing accessible Joker name`);
+    assert.doesNotMatch(section, /sp-joker-txt/);
+  }
+}
+
+console.log('PASS V2 Growth Tools & PK: Daily 5 PK (date lock, zero-XSS, VS card, analytics), Weekend Table, Sichuan Calculator, American Charleston & 10 Joker Quizzes + EN/ZH VM boot + trilingual static Joker artwork OK');

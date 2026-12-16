@@ -62,6 +62,9 @@ function tileAssetPath(id) {
 function tileHtml(id, lang, rootRel, isWin, size) {
   const name = Utils.tileName(id, lang, 'default');
   if (id === 'j1') {
+    if (size === 'lg') {
+      return `<span class="sp-tile is-joker" title="${esc(name)}" role="img" aria-label="${esc(name)}">${Art.svg(id)}</span>`;
+    }
     return `<span class="sp-tile is-joker${isWin ? ' is-win' : ''}" title="${esc(name)}"><span class="sp-joker-txt">J</span></span>`;
   }
   const rel = tileAssetPath(id);

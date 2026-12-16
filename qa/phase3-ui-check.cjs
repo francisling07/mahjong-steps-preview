@@ -250,7 +250,12 @@ function bootFullApp(extraGlobals) {
 
 // 6. Partial DOM patcher preserves <details> & existing nodes without wiping .fp-game (#4)
 {
-  const app = bootFullApp();
+  let onResize;
+  const viewport = {
+    matches: false,
+    addEventListener(name, callback) { if (name === 'change') onResize = callback; }
+  };
+  const app = bootFullApp({ matchMedia: () => viewport });
   app.click({ playEnter: '' });
   app.click({ fullStart: '' });
   const UI = app.ctx.MahjongFullPlayUI;
@@ -277,6 +282,11 @@ function bootFullApp(extraGlobals) {
     innerHTML: '',
     querySelectorAll(sel) { return sel === '.fp-tile' ? [tileBtn0] : []; }
   };
+  const viewButtons = ['four', 'read'].map(fullView => ({
+    dataset: { fullView },
+    setAttribute(name, value) { this[name] = value; }
+  }));
+  const river = { scrollTop: 0, scrollHeight: 210 };
   const ownSeat = {
     classList: { toggle() {} },
     querySelector(sel) {
@@ -287,6 +297,11 @@ function bootFullApp(extraGlobals) {
   };
   const rootEl = {
     dataset: { fpSeed: String(UI.getState().seed), fpMode: UI.getState().mode, fpLang: 'zh' },
+    querySelectorAll(sel) {
+      if (sel === '[data-full-view]') return viewButtons;
+      if (sel === '.fp-river-tiles') return [river];
+      return [];
+    },
     querySelector(sel) {
       if (sel === '.fp-history-menu > summary') return histSummary;
       if (sel === '.fp-history-menu > ol') return histOl;
@@ -312,6 +327,56 @@ function bootFullApp(extraGlobals) {
   assert(tileBtn0.classes.has('selected'), 'Tile button should receive selected class in-place');
   assert(tileBtn0.hintEl !== null, 'Selected tile should receive tap-to-discard hint in-place');
   assert.equal(rackEl.innerHTML, '', 'Rack DOM must not be rebuilt on simple tile selection');
+
+  // Both viewport defaults and subsequent choices share the same live hand.
+  const before = JSON.stringify(UI.getState());
+  const query = app.ctx.document.querySelector;
+  app.ctx.document.querySelector = sel => sel === '.fp-game' ? rootEl : query(sel);
+  function checkView(view) {
+    assert.equal(rootEl.dataset.view, view);
+    assert.deepEqual(viewButtons.map(btn => btn['aria-pressed']), ['four', 'read'].map(id => String(id === view)));
+    assert.equal(river.scrollTop, river.scrollHeight);
+    assert.equal(innerHtmlWrites, 1);
+    assert.equal(JSON.stringify(UI.getState()), before);
+    assert(tileBtn0.classes.has('selected') && tileBtn0.hintEl);
+    assert.equal(rackEl.innerHTML, '');
+  }
+  function toggle(view) {
+    UI.dispatch({ dataset: { fullView: view } });
+    UI.renderInto(container);
+    checkView(view);
+  }
+  assert.match(UI.html(), /data-view="four"/);
+  viewport.matches = true;
+  onResize();
+  checkView('read');
+  toggle('four');
+  viewport.matches = false;
+  onResize();
+  checkView('four');
+  toggle('read');
+  viewport.matches = true;
+  onResize();
+  checkView('four');
+  viewport.matches = false;
+  onResize();
+  checkView('read');
+
+  const toolbar = { tagName: 'BUTTON', closest: sel => sel === '.fp-game-head' };
+  assert.equal(UI.handleKey({ key: 'Enter', target: toolbar }), false);
+  UI.dispatch({ dataset: { fullPool: '' } });
+  assert.equal(UI.handleKey({ key: 'Enter' }), false);
+  assert.equal(UI.handleKey({ key: 'Escape', target: toolbar }), true);
+  assert.equal(JSON.stringify(UI.getState()), before);
+  assert(UI.html().includes('fp-tap-hint'), 'Closing the pool must leave selection intact');
+
+  UI.dispatch({ dataset: { fullDiscard: '' } });
+  UI.renderInto(container);
+  const timer = app.timers.find(t => !t.cleared && !t.fired);
+  assert(timer, 'Fixture must reach an automatic pass');
+  UI.dispatch({ dataset: { fullView: 'four' } });
+  UI.renderInto(container);
+  assert(!timer.cleared, 'A view change must not restart the auto-pass clock');
 }
 
 // 7. Zero white-tile flash fallback in tile-art.js (#8) & mobile CSS checks (#5)
