@@ -159,7 +159,7 @@
     return false;
   }
   function source() {
-    return '<p class="course-note">'+esc(tr('scope'))+'</p><p class="course-source"><a href="https://www.nationalmahjonggleague.org/store.aspx" target="_blank" rel="noopener">'+esc(tr('source'))+'</a> · <a href="https://guide.americanmahjonggassociation.com/how-to-play-american-mah-jongg/" target="_blank" rel="noopener">'+esc(tr('rules'))+'</a></p>';
+    return '<p class="course-note">'+esc(tr('scope'))+'</p><p class="course-source"><a href="https://nationalmahjonggleague.org/" target="_blank" rel="noopener">'+esc(tr('source'))+'</a> · <a href="https://guide.americanmahjonggassociation.com/how-to-play-american-mah-jongg/" target="_blank" rel="noopener">'+esc(tr('rules'))+'</a></p>';
   }
   function mapView() {
     var p=load(), t=target(), completed=E.lessons.filter(function (l) { return E.complete(p,l.id); }).length;
