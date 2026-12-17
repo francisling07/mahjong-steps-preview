@@ -1067,9 +1067,6 @@
     function syncBodyMode() {
       try {
         rootEl.dataset.nightMode = state.view;
-        rootEl.style.setProperty('--mn-felt-square', `url('${rootRel}assets/mahjong-night/felt-square.jpg')`);
-        rootEl.style.setProperty('--mn-felt-wide', `url('${rootRel}assets/mahjong-night/felt-wide.jpg')`);
-        rootEl.style.setProperty('--mn-felt-portrait', `url('${rootRel}assets/mahjong-night/felt-portrait.jpg')`);
         if (global.document && global.document.body && global.document.body.dataset) {
           global.document.body.dataset.nightMode = state.view;
         }

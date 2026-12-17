@@ -253,10 +253,13 @@ function bootToolPage(relHtmlPath, expectedTool, expectedLang, expectedAssetBase
   assert.ok(fs.readFileSync(path.join(ROOT, 'playground/daily-ui.js'), 'utf8').includes('tools/weekend-table/?from=daily5'), 'Daily 5 summary must link ?from=daily5');
   assert.ok(fs.readFileSync(path.join(ROOT, 'playground/full-ui.js'), 'utf8').includes('&from=ai_table'), 'AI table result must link ?style=...&from=ai_table');
 
-  // 2k. Verify bespoke Shanghai-garden emerald felt artwork assets exist
+  // 2k. Verify bespoke Shanghai-garden emerald felt artwork assets exist & CSS uses direct relative URLs (safe on Safari + subpath hosts)
+  const toolsCss = fs.readFileSync(path.join(ROOT, 'tools', 'tools.css'), 'utf8');
+  assert.ok(!toolsCss.includes('var(--mn-felt-'), 'tools/tools.css must not use var(--mn-felt-*) relative URLs (breaks on subpath hosts & Safari)');
   for (const art of ['felt-square.jpg', 'felt-wide.jpg', 'felt-portrait.jpg']) {
     const p = path.join(ROOT, 'assets', 'mahjong-night', art);
     assert.ok(fs.existsSync(p) && fs.statSync(p).size > 20000, `Missing Mahjong Night artwork: ${art}`);
+    assert.ok(toolsCss.includes(`url('../assets/mahjong-night/${art}')`), `tools/tools.css must reference ../assets/mahjong-night/${art} directly`);
   }
 
   // 2l. Async copyClipboard failure returns false (never fakes success)
