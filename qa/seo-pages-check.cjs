@@ -99,7 +99,8 @@ for (const url of locs) {
   }
   if (url.includes('/tools/weekend-table/')) {
     assert.ok(html.includes('id="toolRoot" data-tool="weekend"'), `${relPath}: must mount weekend table #toolRoot`);
-    assert.ok(html.includes('tools/weekend-table.js'), `${relPath}: must load tools/weekend-table.js`);
+    assert.ok(html.includes('tools/night-challenges.js') && html.includes('tools/qr-mini.js') && html.includes('tools/weekend-table.js'), `${relPath}: must load night-challenges, qr-mini & weekend-table scripts`);
+    assert.ok(html.includes('location.search'), `${relPath}: language switcher must preserve query params`);
     assert.ok(html.includes('MAHJONG_ASSET_BASE='), `${relPath}: must set MAHJONG_ASSET_BASE`);
   }
   if (url.includes('/tools/sichuan-fan-calculator/')) {

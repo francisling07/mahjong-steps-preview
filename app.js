@@ -384,7 +384,7 @@ function renderSeoOverview() {
         ['mahjong-tiles/', 'Full 144 Mahjong Tiles Chart (Names & Numbers)'],
         ['tools/wait-calculator/', 'Mahjong Wait & Discard Calculator'],
         ['tools/hk-faan-calculator/', 'Hong Kong Mahjong Faan Calculator'],
-        ['tools/weekend-table/', 'Weekend 4-Player Table Warmup Invite'],
+        ['tools/weekend-table/?from=home', 'Mahjong Night: Invite Friends & 60-Sec Table Challenge'],
         ['tools/sichuan-fan-calculator/', 'Sichuan Blood Battle Fan Calculator'],
         ['tools/american-charleston-trainer/', 'American Charleston & Joker Trainer']
       ]
@@ -400,7 +400,7 @@ function renderSeoOverview() {
           ['mahjong-tiles/', '麻雀牌圖鑑大全（144張/43種名稱）'],
           ['tools/wait-calculator/', '麻雀聽牌與何切牌效計算器'],
           ['tools/hk-faan-calculator/', '香港麻雀計番器（自動拆牌計分）'],
-          ['tools/weekend-table/', '週末 4 人麻雀組局邀請 &amp; 10 分鐘牌友熱身'],
+          ['tools/weekend-table/?from=home', 'Mahjong Night：4 人麻雀組局邀請 &amp; 60 秒同桌挑戰'],
           ['tools/sichuan-fan-calculator/', '四川血戰到底算番器（定缺校驗/帶根/封頂）'],
           ['tools/american-charleston-trainer/', '美式麻將 Charleston 換牌 &amp; Joker 規則訓練器']
         ]
@@ -415,7 +415,7 @@ function renderSeoOverview() {
           ['mahjong-tiles/', '麻将牌图鉴大全（144张/43种名称）'],
           ['tools/wait-calculator/', '麻将听牌与何切牌效计算器'],
           ['tools/hk-faan-calculator/', '香港麻将算番器（自动拆牌计分）'],
-          ['tools/weekend-table/', '周末 4 人麻将组局邀请 &amp; 10 分钟牌友热身'],
+          ['tools/weekend-table/?from=home', 'Mahjong Night：4 人麻将组局邀请 &amp; 60 秒同桌挑战'],
           ['tools/sichuan-fan-calculator/', '四川血战到底算番器（定缺校验/带根/封顶）'],
           ['tools/american-charleston-trainer/', '美式麻将 Charleston 换牌 &amp; Joker 规则训练器']
         ];
@@ -722,11 +722,16 @@ function renderHome() {
     : '';
   const linkBase = extBase || siteRoot;
   const extAttrs = extBase ? ' target="_blank" rel="noopener"' : '';
-  const weekendLabel = lang === 'en'
-    ? 'Hosting Mahjong Night? Prep your table in 10 min →'
+  const nightHeroLabel = lang === 'en'
+    ? 'Host a Mahjong Night →'
     : lang === 'tw'
-      ? '組局前發給牌友 10 分鐘熱身 →'
-      : '组局前发给牌友 10 分钟热身 →';
+      ? '發起麻雀局 →'
+      : '发起麻将局 →';
+  const weekendLabel = lang === 'en'
+    ? 'Host a Mahjong Night (60-sec challenge) →'
+    : lang === 'tw'
+      ? 'Mahjong Night 發起麻雀局 →'
+      : 'Mahjong Night 发起麻将局 →';
   const tilesLabel = lang === 'en'
     ? 'Full 144 Mahjong Tiles Chart (Names & Numbers)'
     : lang === 'tw'
@@ -741,6 +746,7 @@ function renderHome() {
         <button class="btn" data-guide-enter>${c.quickGuide} →</button>
         <button class="btn alt" data-play-enter>${c.playground} →</button>
         <button class="btn alt" data-daily-enter>${c.dailyBtn} →</button>
+        <a class="btn alt" href="${linkBase}${prefix}tools/weekend-table/?from=home" style="text-decoration:none"${extAttrs}>${nightHeroLabel}</a>
         <button class="btn alt" data-mode="begin">${c.start}</button>
       </div>
       <div class="caption">${c.note}</div>
@@ -768,7 +774,7 @@ function renderHome() {
       <p>${c.chooseDesc}</p>
     </div>
     <div class="cards">${c.names.map((n, i) => `<button class="card" data-rule="${i}"><span class="icon">${(lang === 'en' ? ['HK', 'MCR', 'SC', 'US'] : ['港', '中', '川', '美'])[i]}</span><h3>${n}</h3><p>${c.summaries[i]}</p><span class="tag">${c.tags[i]} →</span></button>`).join('')}</div>
-    <div class="gallery-link"><button class="btn alt" data-gallery>${galleryLabel}</button><a class="btn alt" href="${linkBase}${prefix}tools/weekend-table/" style="text-decoration:none"${extAttrs}>${weekendLabel}</a><a class="btn alt" href="${linkBase}${prefix}mahjong-tiles/" style="text-decoration:none"${extAttrs}>${tilesLabel}</a></div>
+    <div class="gallery-link"><button class="btn alt" data-gallery>${galleryLabel}</button><a class="btn alt" href="${linkBase}${prefix}tools/weekend-table/?from=home" style="text-decoration:none"${extAttrs}>${weekendLabel}</a><a class="btn alt" href="${linkBase}${prefix}mahjong-tiles/" style="text-decoration:none"${extAttrs}>${tilesLabel}</a></div>
   </section>
   ${renderSeoOverview()}`;
 }

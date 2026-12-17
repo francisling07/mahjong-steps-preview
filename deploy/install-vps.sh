@@ -73,6 +73,36 @@ if [[ -e "$base/current" && ! -L "$base/current" ]]; then
 fi
 ln -s "$release" "$base/current.new"
 mv -Tf "$base/current.new" "$base/current"
+
+# Install lightweight zero-PII Mahjong Night telemetry beacon (/api/mn-ev)
+install -m 755 "$work/source/deploy/mn-beacon.py" "$base/mn-beacon.py"
+install -m 755 "$work/source/deploy/mn-stats.py" "$base/mn-stats.py"
+mkdir -p /var/log/mahjongsteps
+chmod 750 /var/log/mahjongsteps
+cat > /etc/systemd/system/mahjongsteps-beacon.service <<'UNIT'
+[Unit]
+Description=Mahjong Steps Anonymous Funnel Beacon (/api/mn-ev)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /srv/mahjongsteps/mn-beacon.py
+Environment=MN_BEACON_HOST=127.0.0.1
+Environment=MN_BEACON_PORT=8787
+Environment=MN_LOG_DIR=/var/log/mahjongsteps
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/log/mahjongsteps
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now mahjongsteps-beacon.service
+systemctl restart mahjongsteps-beacon.service
+
 if [[ -f /etc/caddy/Caddyfile ]]; then
   cp -a /etc/caddy/Caddyfile "$work/Caddyfile.previous"
 fi
@@ -82,6 +112,9 @@ mahjongsteps.com {
     encode zstd gzip
     header X-Content-Type-Options nosniff
     header Referrer-Policy strict-origin-when-cross-origin
+    handle /api/mn-ev {
+        reverse_proxy 127.0.0.1:8787
+    }
     @assets path /assets/*
     header @assets Cache-Control "public, max-age=2592000, immutable"
     @static path *.css *.js

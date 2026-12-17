@@ -10,7 +10,7 @@ const vm = require('node:vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const ORIGIN = 'https://mahjongsteps.com';
-const LASTMOD = '2026-12-13';
+const LASTMOD = '2026-12-17';
 
 // Load project data modules safely in a minimal sandbox
 function loadDataModules() {
@@ -150,8 +150,8 @@ const TOPICS = [
   },
   {
     slug: 'tools/weekend-table',
-    nav: L('周末组局热身', '週末組局熱身', 'Weekend Table'),
-    dir: L('周末 4 人麻将组局邀请 & 10 分钟牌友热身', '週末 4 人麻雀組局邀請 & 10 分鐘牌友熱身', 'Weekend 4-Player Table Warmup Invite'),
+    nav: L('Mahjong Night', 'Mahjong Night', 'Mahjong Night'),
+    dir: L('Mahjong Night：4 人麻将组局邀请 & 60 秒同桌挑战', 'Mahjong Night：4 人麻雀組局邀請 & 60 秒同桌挑戰', 'Mahjong Night: Invite Friends & 60-Sec Table Challenge'),
     priority: '0.9'
   },
   {
@@ -249,14 +249,17 @@ function renderDirectory(slug, lang, rootRel) {
   const links = TOPICS.map(tp =>
     `<a href="${relHref(tp.slug, lang, rootRel)}">${esc(pick(tp.dir, lang))}</a>`
   ).join('');
+  const preserveClick = slug
+    ? ` onclick="if(location.search||location.hash){this.href=this.getAttribute('href').split('?')[0]+(location.search||'')+(location.hash||'');}"`
+    : '';
   return `<nav class="seo-links" aria-label="${esc(ui.dirTitle)}">
     <div class="seo-links-title">${esc(ui.dirTitle)}</div>
     <div class="seo-links-grid">${links}<a href="${appHref(lang, 'vault', rootRel)}">${esc(ui.ctaVault)}</a></div>
     <div class="seo-links-langs">
       <span>${esc(ui.langLabel)}</span>
-      <a href="${langSwitchHref(slug, 'zh', rootRel)}" hreflang="zh-Hans"${lang === 'zh' ? ' aria-current="true"' : ''}>简体中文</a>
-      <a href="${langSwitchHref(slug, 'tw', rootRel)}" hreflang="zh-Hant"${lang === 'tw' ? ' aria-current="true"' : ''}>繁體中文</a>
-      <a href="${langSwitchHref(slug, 'en', rootRel)}" hreflang="en"${lang === 'en' ? ' aria-current="true"' : ''}>English</a>
+      <a href="${langSwitchHref(slug, 'zh', rootRel)}" hreflang="zh-Hans"${lang === 'zh' ? ' aria-current="true"' : ''}${preserveClick}>简体中文</a>
+      <a href="${langSwitchHref(slug, 'tw', rootRel)}" hreflang="zh-Hant"${lang === 'tw' ? ' aria-current="true"' : ''}${preserveClick}>繁體中文</a>
+      <a href="${langSwitchHref(slug, 'en', rootRel)}" hreflang="en"${lang === 'en' ? ' aria-current="true"' : ''}${preserveClick}>English</a>
     </div>
   </nav>`;
 }
@@ -346,7 +349,7 @@ ${styleTags ? styleTags + '\n' : ''}  <script type="application/ld+json">${JSON.
       </nav>
       <label class="language">
         <span class="sr">Language</span>
-        <select aria-label="Language" onchange="if(this.value)location.href=this.value">
+        <select id="spLangSelect" name="lang" aria-label="Language" onchange="if(this.value){var u=this.value,s=location.search||'',h=location.hash||'';location.href=(u.indexOf('?')>=0&amp;&amp;s?u+'&amp;'+s.slice(1):u+s)+h}">
           ${langOptions}
         </select>
       </label>
@@ -385,10 +388,10 @@ function breadcrumbLd(slug, lang, pageName) {
 
 function weekendCtaLabel(lang) {
   return lang === 'en'
-    ? 'Hosting Mahjong Night? Prep your table in 10 min →'
+    ? 'Host a Mahjong Night (60-sec challenge) →'
     : lang === 'tw'
-      ? '組局前發給牌友 10 分鐘熱身 →'
-      : '组局前发给牌友 10 分钟热身 →';
+      ? 'Mahjong Night 發起麻雀局 →'
+      : 'Mahjong Night 发起麻将局 →';
 }
 
 function tilesChartAnchor(lang) {
@@ -664,6 +667,7 @@ function buildLocalizedHome(lang) {
             <button class="btn" data-guide-enter>${esc(copy.btnGuide)}</button>
             <button class="btn alt" data-play-enter>${esc(copy.btnPlay)}</button>
             <button class="btn alt" data-daily-enter>${esc(copy.btnDaily)}</button>
+            <a class="btn alt" href="${rootRel}${lang}/tools/weekend-table/?from=home" style="text-decoration:none">${esc(lang === 'en' ? 'Host a Mahjong Night →' : '發起麻雀局 →')}</a>
             <button class="btn alt" data-mode="begin">${esc(copy.btnCourse)}</button>
           </div>
           <div class="caption">${esc(copy.caption)}</div>
@@ -690,7 +694,7 @@ function buildLocalizedHome(lang) {
         </div>
         <div class="gallery-link">
           <button class="btn alt" data-gallery>${esc(copy.galleryLabel)}</button>
-          <a class="btn alt" href="${rootRel}${lang}/tools/weekend-table/" style="text-decoration:none">${esc(weekendCtaLabel(lang))}</a>
+          <a class="btn alt" href="${rootRel}${lang}/tools/weekend-table/?from=home" style="text-decoration:none">${esc(weekendCtaLabel(lang))}</a>
           <a class="btn alt" href="${rootRel}${lang}/mahjong-tiles/" style="text-decoration:none">${esc(tilesChartAnchor(lang))}</a>
         </div>
       </section>
@@ -969,6 +973,9 @@ function buildHKPage(lang) {
     <section class="sp-sec">
       <h2>${esc(c.secRules)}</h2>
       <div class="sp-grid">${c.rules.map(([h3, p]) => `<article class="sp-card"><h3>${esc(h3)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
+      <div class="sp-cta-row" style="margin-top:16px">
+        <a class="btn" href="${relHref('tools/weekend-table', lang, rootRel)}?style=american&amp;from=am_guide">🀄 ${esc(lang === 'en' ? 'Teach your friends with a 60-sec challenge →' : (lang === 'tw' ? '用 60 秒小挑戰帶新手牌友熱身 →' : '用 60 秒小挑战带新手牌友热身 →'))}</a>
+      </div>
     </section>
     <section class="sp-sec">
       <h2>${esc(c.secChart)}</h2>
@@ -1170,6 +1177,9 @@ function buildSichuanPage(lang) {
     <section class="sp-sec">
       <h2>${esc(c.secRules)}</h2>
       <div class="sp-grid">${c.rules.map(([h3, p]) => `<article class="sp-card"><h3>${esc(h3)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
+      <div class="sp-cta-row" style="margin-top:16px">
+        <a class="btn" href="${relHref('tools/weekend-table', lang, rootRel)}?style=american&amp;from=am_guide">🀄 ${esc(lang === 'en' ? 'Teach your friends with a 60-sec challenge →' : (lang === 'tw' ? '用 60 秒小挑戰帶新手牌友熱身 →' : '用 60 秒小挑战带新手牌友热身 →'))}</a>
+      </div>
     </section>
     <section class="sp-sec">
       <h2>${esc(c.secPatterns)}</h2>
@@ -1280,6 +1290,9 @@ function buildAmericanPage(lang) {
     <section class="sp-sec">
       <h2>${esc(c.secRules)}</h2>
       <div class="sp-grid">${c.rules.map(([h3, p]) => `<article class="sp-card"><h3>${esc(h3)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
+      <div class="sp-cta-row" style="margin-top:16px">
+        <a class="btn" href="${relHref('tools/weekend-table', lang, rootRel)}?style=american&amp;from=am_guide">🀄 ${esc(lang === 'en' ? 'Teach your friends with a 60-sec challenge →' : (lang === 'tw' ? '用 60 秒小挑戰帶新手牌友熱身 →' : '用 60 秒小挑战带新手牌友热身 →'))}</a>
+      </div>
     </section>
     <section class="sp-sec">
       <h2>${esc(c.secPatterns)}</h2>
@@ -1437,6 +1450,7 @@ function buildTilesPage(lang) {
       <p class="sp-lead">${esc(c.lead)}</p>
       <div class="sp-cta-row">
         <button type="button" class="btn sp-print-btn" onclick="window.print()">${esc(c.printLabel)}</button>
+        <a class="btn alt" href="${relHref('tools/weekend-table', lang, rootRel)}?from=tiles">🀄 ${esc(lang === 'en' ? 'Hosting a Mahjong Night? Prep your table →' : (lang === 'tw' ? '準備組局打麻雀？生成 4 人熱身邀請 →' : '准备组局打麻将？生成 4 人热身邀请 →'))}</a>
         <a class="btn alt" href="${appHref(lang, 'guide', rootRel)}">${esc(pick(TOPICS[0].dir, lang))} →</a>
         <a class="btn alt" href="${appHref(lang, 'gallery', rootRel)}">${esc(c.ctaGallery)}</a>
       </div>
@@ -2018,82 +2032,87 @@ function buildWeekendTablePage(lang) {
   const ui = SITE_UI[lang];
   const c = {
     zh: {
-      crumb: '周末 4 人组局热身',
-      title: '周末麻将组局邀请 & 10 分钟牌友热身工具（免注册） | 雀步',
-      desc: '周末约好友打麻将怕新手上桌卡壳？10 秒生成专属 4 人牌桌热身邀请函（支持香港、四川血战、国标 MCR、美式麻将），牌友打开链接花 10 分钟过完 3 步热身并一键回复“我准备好啦”。',
-      keywords: '麻将组局邀请,周末麻将热身,麻将新手上桌前准备,四人麻将约局工具,朋友聚会打麻将教学',
-      eyebrow: 'WEEKEND 4-PLAYER TABLE WARMUP · ZERO SIGN-UP',
-      h1: '周末 4 人麻将组局邀请 & 10 分钟牌友热身',
-      lead: '约了朋友周末线下打麻将，但有两位新手怕冷场？在这里 10 秒生成专属牌局热身链接发到微信群 / WhatsApp：受邀好友点开后只需完成 3 步（认牌 + 3 题规则自测 + 试打 1 局 AI 牌桌），即可点亮“已就座”徽章并复制群聊回复！',
-      noscript: '请启用浏览器 JavaScript 以使用互动周末 4 人牌桌热身与邀请生成器。',
-      howTitle: '为什么老手组局前都在用 3 步热身卡？',
+      crumb: 'Mahjong Night · 好友组局',
+      title: 'Mahjong Night：4 人麻将组局邀请 & 60 秒同桌挑战（免注册） | 雀步',
+      desc: '约好友打麻将，10 秒发起一场 Mahjong Night！支持美式、香港、四川血战与国标 MCR：一键邀请 3 位牌友、先回复赴约、同桌 4 人玩同一道 60 秒实战挑战题，可选 10 分钟新手热身与高清邀请函 PNG / 二维码。',
+      keywords: 'Mahjong Night,麻将组局邀请,四人麻将约局,60秒麻将挑战,麻将新手热身,周末麻将聚会工具',
+      eyebrow: 'MAHJONG NIGHT · INVITE FRIENDS · WARM UP TOGETHER',
+      h1: 'Mahjong Night：约齐一桌 · 60 秒同桌挑战 & 10 分钟热身',
+      lead: '无论是周末家庭局、平日朋友桌还是社团教学，10 秒生成专属 4 人邀请函（无广告、免注册）：牌友打开后先一键回复出席，再花 60 秒挑战同一手牌，答完立刻把同一题无剧透甩给另一个朋友圈！',
+      noscript: '请启用浏览器 JavaScript 以使用互动 Mahjong Night 4 人组局邀请与 60 秒同桌挑战。',
+      howTitle: '为什么牌友聚会都在用 Mahjong Night？',
       cards: [
-        ['10 秒生成专属 4 人座位卡', '填好东道主昵称、今晚玩法（港麻 / 四川 / 国标 / 美式）与开局时间，纯 URL 承载全部信息，无需建房或注册。'],
-        ['牌友 10 分钟私下完成热身', '新手在家里就能先认清万筒条字牌、通过 3 道核心规则快测并去 AI 牌桌免费试打 1 局，真正上桌不慌不怯。'],
-        ['一键确认就座 & 反向开下一局', '进度实时保存在本地浏览器，打满 3/3 立即解锁“已就座！”印章，复制现成群聊回复，还能一键发起下周末的新牌局。']
+        ['10 秒发出温暖邀请（支持分享图与二维码）', '填称呼、选玩法与时间即可生成带独立编号的邀请链接，支持手机原生分享、1080×1350 高清邀请函图 PNG 与离线现场二维码。'],
+        ['先一键回复出席，再玩 60 秒同桌挑战', '零前置门槛！受邀牌友打开直接点「我来！」，再花 60 秒和同桌 4 人挑战同一手牌（美式换牌/港麻 3 番/川麻定缺/国标 8 分）。'],
+        ['可选 10 分钟热身 & 下周一键再约', '零基础新手可随时展开可选 10 分钟热身与同牌序 AI 练习桌；老房主下周回来点一下就能换新编号与新题继续约局。']
       ],
-      faqTitle: '周末组局热身常见问题',
+      faqTitle: 'Mahjong Night 常见问题',
       faqs: [
-        ['生成组局链接需要注册账号或下载 App 吗？', '完全不需要。所有邀请信息（东道主昵称、规则版本与时间标签）均安全编码在网页 URL 参数中，手机和电脑浏览器打开即用，零后端、零广告。'],
-        ['支持哪些麻将规则的热身自测？', '同时内置香港麻将（3 番起胡）、四川血战到底（108 张定缺）、中国国标 MCR（8 分起和）与美式麻将（Charleston 与 Joker）四套专属 3 题热身自测与对应 AI 实战牌桌。'],
-        ['链接发给新手安全吗？会不会泄露隐私？', '非常安全。系统不收集手机号或账号数据，热身打卡进度仅保存在受邀好友自己的浏览器 localStorage 中，且对昵称与时间文字执行严格防注入清洗。']
+        ['发起或打开 Mahjong Night 邀请需要注册或下载 App 吗？', '完全不需要。手机和电脑浏览器打开即用，免登录、零广告；邀请函与分享图绝不收集或公开任何私人住址。'],
+        ['支持哪些 4 人麻将玩法的 60 秒同桌挑战？', '全面支持美式麻将（Charleston 换 3 张 + Joker 禁传防呆）、香港麻将（3 番起胡判定）、四川血战到底（13 张定缺取舍）与中国国标 MCR（8 分起和含花牌陷阱），共 20 道精选同桌实牌题。'],
+        ['受邀朋友需要先练完 10 分钟才能回复参加吗？', '完全不用！出席回复与 10 分钟热身彻底解耦：朋友进页 3 秒即可回复能否参加，60 秒小挑战与 10 分钟完整热身完全自愿按需使用。']
       ],
-      bannerTitle: '想先带朋友看一遍 5 分钟零基础图文指南？',
-      bannerDesc: '搭配 144 张高清麻将牌速查表与 5 分钟图文指南，零基础新手上桌更快上手！'
+      bannerTitle: '聚会前还想备一份高清牌面速查表？',
+      bannerDesc: '支持一键打印的 144 张麻将牌速查图鉴，搭配 5 分钟零基础图文指南，新手上桌零压力！'
     },
     tw: {
-      crumb: '週末 4 人組局熱身',
-      title: '週末麻雀組局邀請 & 10 分鐘牌友熱身工具（免註冊） | 雀步',
-      desc: '週末約好友打麻雀怕新手上桌卡關？10 秒生成專屬 4 人牌桌熱身邀請函（支援香港、四川血戰、國標 MCR、美式麻將），牌友點開連結花 10 分鐘完成 3 步熱身並一鍵回覆群組。',
-      keywords: '麻雀組局邀請,週末麻雀熱身,麻雀新手上桌準備,四人麻雀約局,香港麻雀聚會熱身',
-      eyebrow: 'WEEKEND 4-PLAYER TABLE WARMUP · ZERO SIGN-UP',
-      h1: '週末 4 人麻雀組局邀請 & 10 分鐘牌友熱身',
-      lead: '約了朋友週末線下打麻雀，怕新手還沒熟規則？10 秒生成專屬牌局熱身連結發到群組：受邀好友點開後完成 3 步（認牌 + 3 題規則快測 + AI 牌桌試打 1 局），即可解鎖「已就座」徽章並一鍵複製回覆！',
-      noscript: '請啟用瀏覽器 JavaScript 以使用互動週末 4 人牌桌熱身工具。',
-      howTitle: '為什麼開局前都推薦用 3 步熱身卡？',
+      crumb: 'Mahjong Night · 好友組局',
+      title: 'Mahjong Night：4 人麻雀組局邀請 & 60 秒同桌挑戰（免註冊） | 雀步',
+      desc: '約好友打麻雀，10 秒發起一場 Mahjong Night！支援美式、香港、四川血戰與國標 MCR：一鍵邀請 3 位牌友、先回覆赴約、同桌 4 人挑戰同一道 60 秒實戰題，可選 10 分鐘新手熱身與邀請函圖／二維碼。',
+      keywords: 'Mahjong Night,麻雀組局邀請,四人麻雀約局,60秒麻雀挑戰,麻雀新手熱身',
+      eyebrow: 'MAHJONG NIGHT · INVITE FRIENDS · WARM UP TOGETHER',
+      h1: 'Mahjong Night：約齊一桌 · 60 秒同桌挑戰 & 10 分鐘熱身',
+      lead: '無論是週末家庭局、平日朋友桌還是社團教學，10 秒生成專屬 4 人邀請函（免下載、免註冊）：牌友點開先回覆出席，再花 60 秒挑戰同一手牌！',
+      noscript: '請啟用瀏覽器 JavaScript 以使用互動 Mahjong Night 4 人組局邀請與 60 秒同桌挑戰。',
+      howTitle: '為什麼牌友聚會都在用 Mahjong Night？',
       cards: [
-        ['10 秒生成專屬 4 人座位卡', '填寫莊主暱稱、今晚玩法（港麻／四川／國標／美式）與開桌時間，純 URL 承載資訊，無需註冊帳號。'],
-        ['牌友 10 分鐘私下完成熱身', '新手先認全萬筒索字牌、做完 3 道核心規則快測並到 AI 牌桌試打 1 局，真正上桌更有自信。'],
-        ['一鍵確認就座 & 發起下一局', '打卡進度保存於本地瀏覽器，完成 3/3 即解鎖「已就座！」印章與現成群組回覆文案。']
+        ['10 秒發出溫暖邀請（支援分享圖與二維碼）', '填稱呼、選玩法與時間即可生成獨立編號邀請連結，支援手機原生分享、1080×1350 高清邀請函圖 PNG 與離線現場二維碼。'],
+        ['先一鍵回覆出席，再玩 60 秒同桌挑戰', '零前置門檻！受邀牌友進頁直接點「我來！」，再花 60 秒與同桌 4 人挑戰同一手牌。'],
+        ['可選 10 分鐘熱身 & 下週一鍵再約', '新手可隨時展開 10 分鐘完整熱身與同牌序 AI 牌桌；莊主下週回來一鍵換新編號與新題繼續約局。']
       ],
-      faqTitle: '週末組局熱身常見問題',
+      faqTitle: 'Mahjong Night 常見問題',
       faqs: [
-        ['生成組局連結需要註冊或下載 App 嗎？', '完全不需要。邀請參數直接編碼在網頁 URL 中，手機與電腦打開即用，免註冊、零廣告。'],
-        ['支援哪些麻雀規則的熱身自測？', '支援香港麻雀（3 番起胡）、四川血戰到底（定缺）、中國國標 MCR（8 分起和）與美式麻將（Charleston 與 Joker）四套專屬題庫與牌桌。'],
-        ['這套工具會記錄我的個人資料嗎？', '不會。本工具純靜態運行、零後端，打卡狀態僅保存在受邀牌友自己的瀏覽器 localStorage。']
+        ['發起或打開 Mahjong Night 邀請需要註冊或下載 App 嗎？', '完全不需要。瀏覽器打開即用，免登入、零廣告，且絕不公開任何私人住址。'],
+        ['支援哪些 4 人麻雀玩法的 60 秒挑戰？', '全面支援美式麻將（Charleston 換牌與 Joker 防呆）、香港麻雀（3 番起胡）、四川血戰（定缺策略）與中國國標 MCR（8 分起和）。'],
+        ['受邀朋友需要先練完 10 分鐘才能回覆參加嗎？', '不用！出席回覆、60 秒挑戰與 10 分鐘熱身完全獨立，朋友進頁即可直接回覆。']
       ],
-      bannerTitle: '想先讓朋友瀏覽 5 分鐘圖文入門與牌面圖鑑？',
-      bannerDesc: '搭配 144 張高清麻雀牌圖鑑速查表與 5 分鐘指南，新手上桌零壓力！'
+      bannerTitle: '聚會前還想備一份可列印牌面速查表？',
+      bannerDesc: '搭配 144 張高清麻雀牌圖鑑速查表與 5 分鐘圖文指南，新手上桌更有自信！'
     },
     en: {
-      crumb: 'Weekend Table Warmup',
-      title: 'Weekend 4-Player Mahjong Night Invite & 10-Min Guest Warmup | Mahjong Steps',
-      desc: 'Hosting Mahjong Night with friends or beginners? Create a shareable 4-player table warmup invite in 10 seconds for American, Hong Kong, Sichuan, or MCR Mahjong — zero sign-up.',
-      keywords: 'mahjong night invite, host mahjong game night, mahjong beginner warmup, 4 player mahjong night, teach friends mahjong before game night',
-      eyebrow: 'WEEKEND 4-PLAYER TABLE WARMUP · ZERO SIGN-UP',
-      h1: 'Weekend 4-Player Mahjong Table Warmup & Host Invite',
-      lead: 'Hosting Mahjong Night and want first-time guests ready before they sit down? Build a shareable 4-seat warmup invite in 10 seconds for American, Hong Kong, Sichuan, or Chinese Official (MCR) Mahjong. Guests finish 3 quick steps in 10 minutes and copy a one-tap "I’m Ready!" reply for your group chat.',
-      noscript: 'Enable JavaScript in your browser to use the interactive Weekend 4-Player Table Warmup builder.',
-      howTitle: 'How the 10-Minute Mahjong Night Warmup Works',
+      crumb: 'Mahjong Night',
+      title: 'Mahjong Night: Invite 3 Friends & 60-Sec Table Challenge | Mahjong Steps',
+      desc: 'Invite friends, warm up together, play better. Create a free Mahjong Night invite in 10 seconds with a shared 60-second Table Challenge for American, Hong Kong, Sichuan, or MCR Mahjong — zero app or sign-up.',
+      keywords: 'mahjong night invite, host mahjong night, mahjong table challenge, charleston challenge with friends, 4 player mahjong night, mahjong beginner warmup',
+      eyebrow: 'MAHJONG NIGHT · INVITE FRIENDS · WARM UP TOGETHER',
+      h1: 'Mahjong Night: Invite 3 Friends & Play a 60-Sec Table Challenge',
+      lead: 'Invite friends. Warm up together. Play better. Build a warm Mahjong Night invite in 10 seconds for American, Hong Kong, Sichuan, or Chinese Official (MCR) Mahjong — guests RSVP immediately, tackle the exact same 60-second hand, and optionally open a 10-minute refresher.',
+      noscript: 'Enable JavaScript in your browser to create or open a Mahjong Night invite and 60-second Table Challenge.',
+      howTitle: 'How Mahjong Night Works',
       cards: [
-        ['10-Second Host Invite Link', 'Pick your host name, table ruleset (American, Hong Kong, Sichuan, or MCR), and optional time label. Everything lives cleanly in the share URL — zero sign-up or app install.'],
-        ['3-Step Self-Paced Guest Prep', 'Invited players review the visual tile families, ace 3 ruleset-specific quick questions, and play 1 stress-free practice hand at our live AI table before game night.'],
-        ['Seat Confirmed & Ready Reply', 'Checklist progress saves locally in the guest’s browser. Reaching 3/3 unlocks a Seat Confirmed badge, a one-tap group-chat reply, and a button to host the next weekend table.']
+        ['10-Second Warm Invite + Share Kit', 'Enter your name, pick your ruleset and time, and share in 2 taps via Native Web Share, group-chat text, a 1080×1350 Invite Card PNG, or an offline QR code — zero sign-up and never exposing private addresses.'],
+        ['Instant RSVP + 60-Sec Shared Table Challenge', 'Guests RSVP right away with zero friction, then play the exact same 60-second hand (American Charleston pass with Joker Guard, HK 3-faan ruling, Sichuan missing suit, or MCR 8-pt trap) before game night.'],
+        ['Optional 10-Min Warmup & Play Again Next Week', 'First-time players can expand an optional 10-minute refresher with a shared-seed AI practice table, while hosts can reuse last week’s setup in one tap with a brand-new challenge.']
       ],
-      faqTitle: 'Weekend Mahjong Night Warmup FAQ',
+      faqTitle: 'Mahjong Night FAQ',
       faqs: [
-        ['Do I or my guests need an account to use the table invite?', 'No. All invite details (host name, ruleset, and game-night label) are encoded safely in the link itself, and each guest’s 0/3 to 3/3 warmup progress stays privately in their own browser.'],
-        ['Which 4-player Mahjong rulesets are supported?', 'All four authentic 4-player styles: American Mah Jongg (Charleston & Jokers), Hong Kong Mahjong (3-faan minimum), Sichuan Blood Battle (108 tiles & missing suit), and Chinese Official MCR (8-point minimum).'],
-        ['Is this real 4-player table Mahjong or Mahjong Solitaire?', '100% authentic 4-player table Mahjong — never tile-matching Solitaire. Every warmup quiz and practice table teaches real draw-and-discard table play.']
+        ['Do guests need to complete a 10-minute warmup before replying?', 'Never! RSVP is instant and completely decoupled from the 60-second challenge and optional 10-minute refresher — beginners feel welcome, and experienced players get a fun table hand to debate.'],
+        ['Which authentic 4-player Mahjong rulesets are included?', 'All four: American Mah Jongg (Charleston & Jokers), Hong Kong Mahjong (3-faan minimum), Sichuan Blood Battle (108 tiles & missing suit), and Chinese Official MCR (8-point minimum) — never tile-matching Solitaire.'],
+        ['Do I need an account or app install to host a Mahjong Night?', 'No app, no account, and zero paywalls. Each invite uses its own unique table ID so next week’s game starts completely fresh with a new 60-second challenge.']
       ],
       bannerTitle: 'Need a Printable Tile Reference for Your Table?',
-      bannerDesc: 'Print our clean 144-tile visual chart or send guests straight to the 5-Minute 4-Player Guide.'
+      bannerDesc: 'Print our clean 144-tile visual chart or send beginners to the 5-Minute 4-Player Guide.'
     }
   }[lang];
 
   const bodyHtml = `
     ${breadcrumbHtml(lang, rootRel, c.crumb)}
-    <section class="sp-hero">
+    <section class="sp-sec sp-sec-night-mount">
+      <div id="toolRoot" data-tool="weekend" data-lang="${lang}" data-root-rel="${rootRel}">
+        <noscript><p class="noscript-banner">${esc(c.noscript)}</p></noscript>
+      </div>
+    </section>
+    <section class="sp-hero sp-hero-night-seo">
       <div class="eyebrow">${esc(c.eyebrow)}</div>
       <h1>${esc(c.h1)}</h1>
       <p class="sp-lead">${esc(c.lead)}</p>
@@ -2101,11 +2120,6 @@ function buildWeekendTablePage(lang) {
         <a href="${relHref('mahjong-tiles', lang, rootRel)}">${esc(tilesChartAnchor(lang))}</a>
         <span>·</span>
         <a href="${relHref('guide', lang, rootRel)}">${esc(pick(TOPICS[0].dir, lang))}</a>
-      </div>
-    </section>
-    <section class="sp-sec">
-      <div id="toolRoot" data-tool="weekend" data-lang="${lang}" data-root-rel="${rootRel}">
-        <noscript><p class="noscript-banner">${esc(c.noscript)}</p></noscript>
       </div>
     </section>
     <section class="sp-sec">
@@ -2163,7 +2177,7 @@ function buildWeekendTablePage(lang) {
     jsonLd,
     bodyHtml,
     extraStyles: ['tools/tools.css'],
-    extraScripts: ['tile-art.js', 'tile-utils.js', 'tools/weekend-table.js']
+    extraScripts: ['tile-art.js', 'tile-utils.js', 'tools/night-challenges.js', 'tools/qr-mini.js', 'tools/weekend-table.js']
   });
 }
 

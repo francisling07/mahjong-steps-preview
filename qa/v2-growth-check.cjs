@@ -166,31 +166,95 @@ function bootToolPage(relHtmlPath, expectedTool, expectedLang, expectedAssetBase
   assert.ok(events.includes('pk_arrived') && events.includes('pk_completed'), `Expected pk_arrived & pk_completed in ${events}`);
 }
 
-// === 2. P1-B: Weekend 4-Player Table Warmup ===
+// === 2. P1-B (V3 Upgrade): Mahjong Night (Dual-path URL, 3-lang params, 20 Challenges, Offline QR, Clipboard fallback, XSS, Telemetry) ===
 {
   const Wk = require(path.join(ROOT, 'tools', 'weekend-table.js'));
-  const parsed = Wk.parseInviteQuery('?host=%3Cscript%3Ealert(1)%3C/script%3ESarah&style=american&when=Saturday+7PM', 'en');
-  assert.ok(parsed && parsed.style === 'american' && parsed.when === 'Saturday 7PM', 'Weekend invite query must parse host, style, and when');
-  assert.ok(!parsed.host.includes('<script>'), 'Weekend host name must strip HTML tags');
+  const Ch = require(path.join(ROOT, 'tools', 'night-challenges.js'));
+  const QR = require(path.join(ROOT, 'tools', 'qr-mini.js'));
+  const U = require(path.join(ROOT, 'tile-utils.js'));
 
-  // Boot English Host mode
-  const enHost = bootToolPage('en/tools/weekend-table/index.html', 'weekend', 'en', '../../../', '');
-  assert.ok(enHost.rendered.includes('data-wk-create') && enHost.rendered.includes('data-wk-input="hostName"') && enHost.rendered.includes('data-wk-style'), 'EN Weekend host view must render setup form & create invite button');
+  // 2a. Dual-environment buildInviteUrl (production domain + GitHub Pages subpath)
+  const prodUrl = Wk.buildInviteUrl(
+    { tid: 'k7m2p9x4', host: 'Sarah', style: 'american', when: 'Saturday 7PM', cid: 'am-c1' },
+    'en',
+    { origin: 'https://mahjongsteps.com', pathname: '/en/tools/weekend-table/' }
+  );
+  assert.ok(prodUrl.startsWith('https://mahjongsteps.com/en/tools/weekend-table/?') && prodUrl.includes('tid=k7m2p9x4') && prodUrl.includes('cid=am-c1'), `Bad prod URL: ${prodUrl}`);
 
-  // Boot English Guest mode with XSS probe
+  const ghUrl = Wk.buildInviteUrl(
+    { tid: 'k7m2p9x4', host: 'Sarah', style: 'american', when: 'Saturday 7PM', cid: 'am-c1' },
+    'en',
+    { origin: 'https://francisling07.github.io', pathname: '/mahjong-steps-preview/en/tools/weekend-table/index.html' }
+  );
+  assert.ok(ghUrl.startsWith('https://francisling07.github.io/mahjong-steps-preview/en/tools/weekend-table/?'), `GitHub Pages subpath lost: ${ghUrl}`);
+
+  // 2b. Unique tid generation & XSS sanitization
+  const t1 = Wk.generateTid();
+  const t2 = Wk.generateTid();
+  assert.ok(/^[a-z0-9]{8}$/.test(t1) && t1 !== t2, 'generateTid must emit unique 8-char IDs');
+  const parsed = Wk.parseInviteQuery('?tid=k7m2p9x4&host=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3ESarah&style=american&when=Saturday+7PM&cid=am-c2', 'en');
+  assert.ok(parsed && parsed.isGuest && parsed.tid === 'k7m2p9x4' && parsed.style === 'american' && parsed.cid === 'am-c2', 'Mahjong Night invite query must parse tid/host/style/when/cid');
+  assert.ok(!parsed.host.includes('<img') && !parsed.host.includes('onerror'), `XSS leaked in parsed host: ${parsed.host}`);
+
+  // 2c. Entry point preselect (?style=american&from=charleston) stays in Host mode
+  const pre = Wk.parseInviteQuery('?style=american&from=charleston', 'en');
+  assert.ok(pre && !pre.isGuest && pre.preselectStyle === 'american' && pre.from === 'charleston', 'Entry preselect must stay host mode with preselectStyle + from');
+
+  // 2d. 20 curated 60-sec Table Challenges across 4 rulesets & zero Chinese leaks in English
+  for (const st of ['american', 'hk', 'sc', 'mcr']) {
+    const list = Ch.listForStyle(st);
+    assert.equal(list.length, 5, `Style ${st} must have 5 challenges`);
+    for (const item of list) {
+      assert.ok(item.hand.length >= 13 && item.title.en && item.analysis.en, `Invalid challenge ${item.id}`);
+      assert.ok(!/[\u4e00-\u9fff]/.test(item.title.en + ' ' + item.prompt.en + ' ' + item.analysis.en), `EN challenge ${item.id} leaked Chinese`);
+      if (st === 'american') assert.ok(item.hand.includes('j1'), `American challenge ${item.id} must include Joker for guard drill`);
+    }
+  }
+
+  // 2e. Offline QR generator
+  const qrM = QR.makeMatrix(prodUrl);
+  assert.ok(qrM.size >= 29 && qrM.modules.length === qrM.size, 'Offline QR matrix must build cleanly');
+  assert.ok(QR.toSvg(prodUrl).startsWith('<svg '), 'Offline QR must render valid inline SVG');
+
+  // 2f. Zero-PII telemetry filter + preview suppression
+  const safe = U.pickSafeMnProps({ tid: 'k7m2p9x4', host: 'SecretName', when: '123 Main St', style: 'american', cid: 'am-c1', duration_sec: 19 });
+  assert.equal(safe.host, undefined, 'Zero-PII telemetry must strip host');
+  assert.equal(safe.when, undefined, 'Zero-PII telemetry must strip when');
+  assert.equal(safe.tid, 'k7m2p9x4');
+  assert.equal(U.track('mn_guest_rsvp', { tid: 'k7m2p9x4', isPreview: true }), false, 'Preview mode must suppress telemetry');
+
+  // 2g. Boot English Host mode with entry preselect
+  const enHost = bootToolPage('en/tools/weekend-table/index.html', 'weekend', 'en', '../../../', '?style=american&from=charleston');
+  assert.ok(enHost.rendered.includes('data-mn-create') && enHost.rendered.includes('data-mn-input="hostName"') && enHost.rendered.includes('Mahjong Night'), 'EN Mahjong Night host view must render compact setup form');
+
+  // 2h. Boot English Guest mode with XSS probe & verify 0-barrier RSVP + 60-sec challenge + optional 10-min warmup
   const enGuest = bootToolPage(
     'en/tools/weekend-table/index.html',
     'weekend',
     'en',
     '../../../',
-    '?host=%3Cimg%20onerror=1%3ESarah&style=hk&when=This+Weekend'
+    '?tid=k7m2p9x4&host=%3Cimg%20src=x%20onerror=alert(1)%3ESarah&style=american&when=Saturday+7PM&cid=am-c1'
   );
-  assert.ok(enGuest.rendered.includes('mj-wk-bar') && enGuest.rendered.includes('mj-wk-quizzes') && enGuest.rendered.includes('data-wk-step1'), 'EN Weekend guest view must render 3-step checklist');
-  assert.ok(!enGuest.rendered.includes('<img onerror'), 'EN Weekend guest view must neutralize XSS');
+  assert.ok(enGuest.rendered.includes('data-mn-rsvp="in"') && enGuest.rendered.includes('data-mn-ch-expand') && enGuest.rendered.includes('data-mn-warmup-toggle'), 'EN Guest view must render instant RSVP, 60-sec challenge preview & optional 10-min warmup toggle');
+  assert.ok(!enGuest.rendered.includes('<img src=x') && !enGuest.rendered.includes('onerror=alert'), 'EN Guest view must neutralize XSS');
 
-  // Boot ZH page
+  // 2i. Boot ZH Host & Guest pages
   const zhHost = bootToolPage('tools/weekend-table/index.html', 'weekend', 'zh', '../../', '');
-  assert.ok(zhHost.rendered.includes('data-wk-create'), 'ZH Weekend table must render cleanly');
+  assert.ok(zhHost.rendered.includes('data-mn-create') && zhHost.rendered.includes('Mahjong Night'), 'ZH Mahjong Night host must render cleanly');
+
+  // 2j. Verify all 6 high-conversion entry points in static pages & JS modules
+  assert.ok(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').includes('tools/weekend-table/?from=home'), 'ZH home must link ?from=home');
+  assert.ok(fs.readFileSync(path.join(ROOT, 'en/index.html'), 'utf8').includes('tools/weekend-table/?from=home'), 'EN home must link ?from=home');
+  assert.ok(fs.readFileSync(path.join(ROOT, 'en/american-mahjong/index.html'), 'utf8').includes('tools/weekend-table/?style=american&amp;from=am_guide'), 'EN American guide must link ?style=american&from=am_guide');
+  assert.ok(fs.readFileSync(path.join(ROOT, 'en/mahjong-tiles/index.html'), 'utf8').includes('tools/weekend-table/?from=tiles'), 'EN tiles page must link ?from=tiles');
+  assert.ok(fs.readFileSync(path.join(ROOT, 'tools/american-charleston-trainer.js'), 'utf8').includes('style=american&from=charleston'), 'Charleston trainer must link ?style=american&from=charleston');
+  assert.ok(fs.readFileSync(path.join(ROOT, 'playground/daily-ui.js'), 'utf8').includes('tools/weekend-table/?from=daily5'), 'Daily 5 summary must link ?from=daily5');
+  assert.ok(fs.readFileSync(path.join(ROOT, 'playground/full-ui.js'), 'utf8').includes('&from=ai_table'), 'AI table result must link ?style=...&from=ai_table');
+
+  // 2k. Async copyClipboard failure returns false (never fakes success)
+  Wk.copyClipboard('test').then(ok => {
+    assert.equal(ok, false, 'copyClipboard without DOM/navigator must return false');
+  });
 }
 
 // === 3. P1-C1: Sichuan Blood Battle Fan Calculator ===

@@ -1254,6 +1254,21 @@
       : r.type === 'three-wins' ? c().threeWins
         : r.type === 'safety-stop' ? c().safety
           : c().winResult;
+    const styleMap = { am: 'american', hk: 'hk', sc: 'sc', mcr: 'mcr' };
+    const nightStyle = styleMap[state.mode] || 'hk';
+    const siteRoot = typeof g.MAHJONG_SITE_ROOT === 'string' ? g.MAHJONG_SITE_ROOT : '';
+    const extBase = (typeof g.MAHJONG_EXTERNAL_ORIGIN === 'string' && /^https?:/.test(g.MAHJONG_EXTERNAL_ORIGIN))
+      ? g.MAHJONG_EXTERNAL_ORIGIN.replace(/\/+$/, '') + '/'
+      : '';
+    const nightBase = extBase || siteRoot;
+    const nightPrefix = lang === 'zh' ? '' : `${lang}/`;
+    const nightHref = `${nightBase}${nightPrefix}tools/weekend-table/?style=${nightStyle}&from=ai_table`;
+    const nightExt = extBase ? ' target="_blank" rel="noopener"' : '';
+    const nightCta = lang === 'en'
+      ? 'Ready to play with friends? Invite 3 friends →'
+      : lang === 'tw'
+        ? '練順手了？約 3 位牌友開一桌 →'
+        : '练顺手了？约 3 位牌友开一桌 →';
     return `<section class="pg-result">
       <button class="fp-result-close" data-full-result-close aria-label="${esc(c().close)}">×</button>
       <h2>${title}</h2>
@@ -1272,6 +1287,7 @@
         <button class="btn" data-full-restart>${c().restart}</button>
         <button class="btn alt" data-full-share>${esc(shareCopied ? c().shareCopied : c().shareCardBtn)}</button>
         <button class="btn alt" data-full-new>${c().new}</button>
+        <a class="btn alt" href="${nightHref}" style="text-decoration:none"${nightExt}>🀄 ${esc(nightCta)}</a>
       </div>
     </section>`;
   }

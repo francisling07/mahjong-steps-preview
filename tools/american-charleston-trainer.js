@@ -261,8 +261,17 @@
           <button type="button" class="btn alt" data-am-second="no">${c.stopSecondBtn}</button>
         </div>`;
       } else if (isDone) {
+        const rootRel = rootEl.dataset.rootRel || '../../';
+        const prefix = lang === 'zh' ? '' : `${lang}/`;
+        const nightUrl = `${rootRel}${prefix}tools/weekend-table/?style=american&from=charleston`;
+        const nightCta = lang === 'en'
+          ? 'Would your friends pass the same tiles? Host a Mahjong Night →'
+          : lang === 'tw'
+            ? '看看牌友會傳哪三張？發起 Mahjong Night →'
+            : '看看牌友会传哪三张？发起 Mahjong Night →';
         actionBar = `<div class="sp-cta-row" style="margin-top:12px">
-          <button type="button" class="btn" data-am-restart>${c.restartBtn}</button>
+          <a class="btn" href="${nightUrl}" style="text-decoration:none">${nightCta}</a>
+          <button type="button" class="btn alt" data-am-restart>${c.restartBtn}</button>
         </div>`;
       } else if (isCourtesy) {
         actionBar = `<div class="sp-cta-row" style="margin-top:12px">
@@ -278,6 +287,14 @@
         </div>`;
       }
 
+      const rootRel2 = rootEl.dataset.rootRel || '../../';
+      const prefix2 = lang === 'zh' ? '' : `${lang}/`;
+      const nightHref2 = `${rootRel2}${prefix2}tools/weekend-table/?style=american&from=charleston`;
+      const nightChipLabel = lang === 'en'
+        ? 'Would your friends pass the same tiles? Host a Mahjong Night →'
+        : lang === 'tw'
+          ? '看看牌友會傳哪三張？發起 Mahjong Night →'
+          : '看看牌友会传哪三张？发起 Mahjong Night →';
       return `<div class="mj-tool-rack-box">
         <div class="mj-am-step-bar">
           ${STEPS.map((st, idx) => `<span class="mj-am-step-pill${idx === state.stepIdx ? ' is-cur' : idx < state.stepIdx ? ' is-done' : ''}">${st.label[lang]}</span>`).join('')}
@@ -298,6 +315,7 @@
       </div>
       <div class="sp-cta-row">
         <button type="button" class="mj-tool-chip" data-am-deal>${c.newHand}</button>
+        ${!isDone ? `<a class="mj-tool-chip active" href="${nightHref2}" style="text-decoration:none">🀄 ${nightChipLabel}</a>` : ''}
       </div>`;
     }
 

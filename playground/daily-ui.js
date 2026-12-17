@@ -982,6 +982,19 @@
     const pkPrimaryBtn = pack.mode === 'daily'
       ? `<button type="button" class="btn dp-pk-main-btn" data-daily-pk-toggle>${esc(c().pk.cta)}</button>`
       : '';
+    const siteRoot = typeof g.MAHJONG_SITE_ROOT === 'string' ? g.MAHJONG_SITE_ROOT : '';
+    const extBase = (typeof g.MAHJONG_EXTERNAL_ORIGIN === 'string' && /^https?:/.test(g.MAHJONG_EXTERNAL_ORIGIN))
+      ? g.MAHJONG_EXTERNAL_ORIGIN.replace(/\/+$/, '') + '/'
+      : '';
+    const nightBase = extBase || siteRoot;
+    const nightPrefix = lang === 'zh' ? '' : `${lang}/`;
+    const nightHref = `${nightBase}${nightPrefix}tools/weekend-table/?from=daily5`;
+    const nightExt = extBase ? ' target="_blank" rel="noopener"' : '';
+    const nightLabel = lang === 'en'
+      ? 'Challenge your Mahjong group →'
+      : lang === 'tw'
+        ? '約齊牌友開一桌 Mahjong Night →'
+        : '约齐牌友开一桌 Mahjong Night →';
 
     return `<section class="dp-card dp-summary">
       ${renderPkComparisonHtml(score)}
@@ -992,6 +1005,7 @@
       ${rewardHtml}
       ${pkPrimaryBtn}
       ${renderPkDrawerHtml()}
+      <div style="margin:10px 0 4px"><a class="btn alt" href="${nightHref}" style="text-decoration:none"${nightExt}>🀄 ${esc(nightLabel)}</a></div>
       <pre class="dp-share-preview">${esc(shareText)}</pre>
       <div class="dp-summary-actions">
         <button type="button" class="btn alt" data-daily-copy>${esc(copied ? c().copiedBtn : c().copyBtn)}</button>

@@ -157,3 +157,134 @@
   .mj-pick-btn .tile{width:33px;height:46px}
   .mj-tool-suit-lbl{width:100%}
 }
+
+/* === Mahjong Night (V3 Mobile-First 390x844 Dual First-Fold UI) === */
+body[data-night-mode]{overflow-x:hidden}
+body[data-night-mode] .sp-crumb,
+body[data-night-mode] .sp-hero-night-seo{display:none}
+body[data-night-mode] .sp-sec-night-mount{padding:4px 0 8px;border-bottom:none}
+@media(max-width:1060px){
+  body[data-night-mode] .shell{padding:0 10px}
+  body[data-night-mode] header>.sp-nav{display:none}
+  body[data-night-mode] header{padding:8px 0 6px;gap:8px;flex-wrap:nowrap}
+  body[data-night-mode] main{padding:10px 10px 20px;margin:6px auto 18px;box-sizing:border-box}
+}
+.mj-mn-shell{display:flex;flex-direction:column;gap:12px;max-width:680px;width:100%;margin:0 auto;min-width:0;box-sizing:border-box}
+.mj-mn-preview-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-radius:12px;background:#fff4cc;border:1.5px solid #ddb54a;color:#4f3809;font-size:13px;font-weight:800}
+.mj-mn-preview-bar .btn{padding:7px 12px;font-size:12.5px}
+.mj-mn-hero-card{background:#fffdf6;border:1.5px solid #d5dec5;border-radius:18px;padding:16px 16px 14px;box-shadow:0 6px 20px rgba(24,52,27,.08);min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden}
+.mj-mn-hero-card.is-guest-invite{border-color:#c6d5b2}
+.mj-mn-hero-head{text-align:center;margin-bottom:10px}
+.mj-mn-kicker{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#a5762c}
+.mj-mn-kicker-sm{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#a5762c;margin-bottom:4px}
+.mj-mn-hero-head h1{margin:4px 0 4px;font-size:clamp(22px,5.4vw,30px);line-height:1.18;color:#18331c;letter-spacing:-.02em}
+.mj-mn-sub{margin:0;font-size:14px;color:#4c6149;line-height:1.45}
+.mj-mn-meta{margin:4px 0 2px;font-size:14.5px;font-weight:800;color:#234e2a}
+.mj-mn-welcome{margin:2px 0 0;font-size:13px;color:#5b6e56;font-weight:600}
+.mj-mn-reuse-bar{width:100%;display:flex;align-items:center;gap:8px;padding:10px 13px;margin:0 0 12px;border-radius:12px;border:1px solid #c9dbb4;background:#eef6e4;color:#1c4724;font-size:13px;font-weight:800;text-align:left;cursor:pointer}
+.mj-mn-reuse-bar:hover{background:#e2f0d2}
+.mj-mn-notice{padding:9px 12px;margin:0 0 12px;border-radius:10px;background:#eef7e5;border:1px solid #bcd4a6;color:#214c27;font-size:12.5px;font-weight:700}
+
+/* Compact 4-Seat Emerald Parlor Mini-Table */
+.mj-mn-table-stage{background:radial-gradient(circle at 50% 42%,#357450 0,#225439 68%,#163b27 100%);border:4px solid #5a3a1e;box-shadow:inset 0 0 0 1.5px #d4ab62;border-radius:14px;padding:9px 8px 8px;margin:0 0 12px;color:#f5f0dc;max-width:100%;box-sizing:border-box;overflow:hidden}
+.mj-mn-table-top,.mj-mn-table-bot{display:flex;justify-content:center}
+.mj-mn-table-mid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;margin:6px 0}
+.mj-mn-center-tiles{display:flex;gap:2.5px;justify-content:center;padding:5px 6px;border-radius:10px;background:rgba(7,28,18,.34);border:1px solid rgba(226,194,118,.26);flex:none}
+.mj-mn-center-tiles .tile{width:22px;height:31px;border-bottom:2px solid #3c7d5d;padding:1px}
+.mj-mn-center-tiles .tile-index{font-size:6px;left:1px;top:1px}
+.mj-mn-seat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 6px;border-radius:10px;min-width:0;width:100%;max-width:132px;justify-self:center;background:rgba(255,253,245,.1);border:1px dashed rgba(242,216,148,.42);color:#eef4e6;font-size:11px;text-align:center;box-sizing:border-box}
+.mj-mn-table-top .mj-mn-seat,.mj-mn-table-bot .mj-mn-seat{width:auto;min-width:96px;padding:5px 12px}
+button.mj-mn-seat{cursor:pointer;font:inherit}
+button.mj-mn-seat:hover{background:rgba(255,253,245,.2)}
+.mj-mn-seat small{font-size:9.5px;color:#d6e4cc;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.mj-mn-seat strong{font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mj-mn-seat span{font-size:10px;color:#f5df9c;font-weight:700}
+.mj-mn-seat.is-ready{background:rgba(246,230,196,.18);border:1.5px solid #e9c46a}
+.mj-mn-seat.is-maybe{background:rgba(245,196,81,.16);border:1.5px solid #f2c96b}
+.mj-mn-seat-editor{margin-top:10px;padding:10px;border-radius:10px;background:#fffdf6;color:#213622}
+.mj-mn-seat-editor p{margin:0 0 8px;font-size:12px;color:#4a5d47}
+.mj-mn-seat-editor-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mj-mn-seat-editor-row input,.mj-mn-seat-editor-row select{padding:7px 9px;border-radius:8px;border:1px solid #cbd6bc;font-size:13px;background:#fff;color:#1d3320}
+.mj-mn-honest-note{margin:7px 0 0 !important;text-align:center;font-size:11.5px !important;color:#cde0c8 !important;line-height:1.4}
+
+/* Host Form & Primary CTAs */
+.mj-mn-form{display:flex;flex-direction:column;gap:10px}
+.mj-mn-field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:800;color:#254227}
+.mj-mn-field input,.mj-mn-field select{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #c9d5ba;background:#fff;color:#1b321d;font-size:14.5px;box-sizing:border-box}
+.mj-mn-when-pills{display:flex;flex-wrap:wrap;gap:6px}
+.mj-mn-btn-main{width:100%;justify-content:center;background:#24502b !important;color:#fff9e2 !important;border-color:#24502b !important;box-shadow:0 4px 0 #16331b !important;font-weight:800;font-size:15px;padding:12px 16px}
+.mj-mn-btn-main:hover{background:#1b3e21 !important}
+.mj-mn-btn-main:disabled{opacity:.5;cursor:not-allowed}
+.mj-mn-trust{text-align:center;font-size:12px;color:#5e7059;font-weight:600}
+
+/* Share Kit, QR, Fallback Copy & Wrapped URL */
+.mj-mn-share-kit{margin-top:14px;padding-top:14px;border-top:1px dashed #cfd9c2;display:flex;flex-direction:column;gap:10px}
+.mj-mn-share-primary{display:flex;flex-wrap:wrap;gap:8px}
+.mj-mn-share-primary .btn{flex:1 1 180px;justify-content:center}
+.mj-mn-share-secondary{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.mj-mn-clean-toggle{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#455b43;font-weight:600;cursor:pointer}
+.mj-mn-url-box{padding:8px 10px;border-radius:9px;background:#f3f6ec;border:1px solid #d4dec7;color:#2c4a2f;font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;word-break:break-word;max-width:100%;box-sizing:border-box}
+.mj-mn-fallback{margin-top:6px;padding:10px 12px;border-radius:10px;background:#fff5d6;border:1px solid #e0be63;color:#553b0a}
+.mj-mn-fallback p{margin:0 0 6px !important;font-size:12.5px !important;font-weight:700;color:#553b0a !important}
+.mj-mn-fallback textarea{width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #d5b459;font-size:12.5px;color:#1d2e1e;background:#fff;resize:vertical}
+.mj-mn-qr-box{padding:14px;border-radius:12px;background:#fffdf6;border:1.5px solid #cbd7bc;text-align:center}
+.mj-mn-qr-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;color:#1d3620;font-size:13.5px}
+.mj-mn-qr-svg{display:flex;justify-content:center;margin:6px 0}
+.mj-mn-qr-svg svg{border-radius:10px;border:1px solid #d7e1ca;max-width:100%;height:auto}
+.mj-mn-qr-box p{margin:6px 0 0 !important;font-size:12px !important;color:#556851 !important}
+
+/* Guest RSVP & Inline Feedback */
+.mj-mn-rsvp-box{display:flex;flex-direction:column;gap:8px}
+.mj-mn-rsvp-label{text-align:center;font-size:13px;font-weight:800;color:#244528}
+.mj-mn-rsvp-btns{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:7px}
+.mj-mn-rsvp-btns .btn{padding:10px 8px;font-size:13.5px;justify-content:center;text-align:center;white-space:nowrap}
+.mj-mn-rsvp-btns .btn.alt.is-selected{background:#e7f2db;border-color:#24502b;color:#193e1f;box-shadow:0 0 0 2px #86ba7c}
+.mj-mn-rsvp-btns .mj-mn-btn-main.is-selected{box-shadow:0 0 0 2px #f2c85b,0 4px 0 #16331b !important}
+.mj-mn-inline-reply{margin-top:4px;padding:12px;border-radius:12px;background:#eef6e4;border:1px solid #c1d8a8}
+.mj-mn-inline-reply p{margin:0 0 8px !important;font-size:12.5px !important;color:#274a2b !important;font-weight:700}
+.mj-mn-reply-actions{display:flex;flex-wrap:wrap;gap:8px}
+.mj-mn-reply-actions .btn{width:100%;justify-content:center;padding:10px 14px;font-size:13.5px}
+
+/* 60-Second Table Challenge Card */
+.mj-mn-card{background:#fffdf6;border:1.5px solid #d5dec5;border-radius:16px;padding:16px 16px 15px;box-shadow:0 4px 14px rgba(24,52,27,.06);min-width:0}
+.mj-mn-card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:#1c3620;font-size:14px}
+.mj-mn-ch-h2{margin:0 0 10px !important;font-size:18px !important;line-height:1.3;color:#1b351e !important}
+.mj-mn-ch-title{font-size:14.5px;font-weight:800;color:#203f23;margin-bottom:8px}
+.mj-mn-ch-prompt{margin:0 0 10px !important;font-size:13.5px !important;color:#41563f !important;line-height:1.55}
+.mj-mn-ch-mini-hand{display:flex;flex-wrap:wrap;gap:4px;padding:10px;border-radius:12px;background:radial-gradient(circle at 50% 45%,#2e6a48,#1b442d);justify-content:center}
+.mj-mn-ch-mini-hand .tile{width:38px;height:54px;border-bottom:3px solid #3c7d5d}
+.mj-mn-ch-hand{display:flex;flex-wrap:wrap;gap:4px;padding:11px 8px;border-radius:12px;background:radial-gradient(circle at 50% 45%,#2e6a48,#1b442d);border:2px solid #5a3a1e;justify-content:center}
+.mj-mn-static-tile .tile{width:38px;height:54px;border-bottom:3px solid #3c7d5d}
+.mj-mn-ch-actions{margin-top:12px}
+.mj-mn-ch-opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.mj-mn-opt-btn{width:100%;text-align:left;justify-content:flex-start;padding:11px 14px;font-size:14px;line-height:1.4}
+.mj-mn-locked-pill{display:inline-flex;margin-top:10px;padding:6px 11px;border-radius:999px;background:#e5f3dc;color:#1f5126;font-size:12.5px;font-weight:800}
+.mj-mn-host-lock-drawer{margin-top:12px;padding-top:12px;border-top:1px dashed #cfd9c2}
+.mj-mn-ch-result{display:flex;flex-direction:column;gap:10px}
+.mj-mn-ch-verdict{padding:10px 13px;border-radius:10px;font-size:15px;font-weight:900}
+.mj-mn-ch-verdict.is-ok{background:#e3f3da;color:#1a5022;border:1px solid #b8d8a9}
+.mj-mn-ch-verdict.is-warn{background:#fff4d8;color:#7a4d0e;border:1px solid #e6c678}
+.mj-mn-ch-pick{font-size:13.5px;color:#233e26}
+.mj-mn-ch-analysis{margin:0 !important;font-size:13.8px !important;line-height:1.65;color:#334a34 !important}
+.mj-mn-sync-teaser{padding:10px 12px;border-radius:10px;background:#f4f7ec;border:1px dashed #b9caa8;font-size:13px;color:#2c4d30;font-weight:700}
+.mj-mn-result-ctas{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.mj-mn-result-ctas .btn{width:100%;justify-content:center}
+.mj-mn-group-drawer{margin-top:6px;padding:12px;border-radius:12px;background:#f4f8ed;border:1px solid #c6d8b3;display:flex;flex-direction:column;gap:8px}
+.mj-mn-group-drawer p{margin:0 !important;font-size:13px !important;color:#1e3f22 !important}
+
+/* Optional 10-Min Warmup Collapsible */
+.mj-mn-warmup-entry{text-align:center}
+.mj-mn-link-btn{border:none;background:none;color:#1f5327;font-size:13.5px;font-weight:800;cursor:pointer;padding:6px 10px;text-decoration:underline;text-underline-offset:3px}
+.mj-mn-warmup-step{padding:12px 0;border-top:1px dashed #d5dfc8}
+.mj-mn-warmup-step:first-of-type{border-top:none;padding-top:4px}
+.mj-mn-warmup-step h3{margin:0 0 6px !important;font-size:15px !important;color:#1d3a20 !important}
+
+@media(max-width:560px){
+  .mj-mn-hero-card{padding:12px 11px 12px}
+  .mj-mn-card{padding:13px 11px 12px}
+  .mj-mn-center-tiles .tile{width:19px;height:27px}
+  .mj-mn-rsvp-btns{grid-template-columns:1fr 1fr}
+  .mj-mn-rsvp-btns .mj-mn-btn-main{grid-column:1 / -1}
+  .mj-mn-ch-mini-hand .tile,.mj-mn-static-tile .tile{width:31px;height:44px}
+  .mj-mn-ch-hand .mj-am-tile-btn .tile{width:32px;height:45px}
+}

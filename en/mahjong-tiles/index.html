@@ -45,7 +45,7 @@
       </nav>
       <label class="language">
         <span class="sr">Language</span>
-        <select aria-label="Language" onchange="if(this.value)location.href=this.value">
+        <select id="spLangSelect" name="lang" aria-label="Language" onchange="if(this.value){var u=this.value,s=location.search||'',h=location.hash||'';location.href=(u.indexOf('?')>=0&amp;&amp;s?u+'&amp;'+s.slice(1):u+s)+h}">
           <option value="../../mahjong-tiles/">简体中文</option><option value="../../tw/mahjong-tiles/">繁體中文</option><option value="../../en/mahjong-tiles/" selected>English</option>
         </select>
       </label>
@@ -59,6 +59,7 @@
       <p class="sp-lead">A complete authentic 4-player Mahjong set (not tile-matching Solitaire) contains 136 to 144 tiles — or 152 with American Jokers — built from 43 unique tile designs with crisp English corner indices. Jump to any suit below or print this chart for your weekend table.</p>
       <div class="sp-cta-row">
         <button type="button" class="btn sp-print-btn" onclick="window.print()">Print Tile Chart</button>
+        <a class="btn alt" href="../../en/tools/weekend-table/?from=tiles">🀄 Hosting a Mahjong Night? Prep your table →</a>
         <a class="btn alt" href="../../en/#guide">Learn Mahjong in 5 Minutes →</a>
         <a class="btn alt" href="../../en/#gallery">Open Interactive Tile Gallery →</a>
       </div>
@@ -109,7 +110,7 @@
     </section>
     <section class="sp-sec sp-no-print">
       <h2>Put Your Tile Reading to Work with Free Interactive Tools</h2>
-      <div class="sp-grid"><article class="sp-card"><h3>Weekend Table</h3><p>Weekend 4-Player Table Warmup Invite</p><a class="sp-card-link" href="../../en/tools/weekend-table/">Open tool →</a></article><article class="sp-card"><h3>Wait Calculator</h3><p>Mahjong Wait &amp; Discard Calculator</p><a class="sp-card-link" href="../../en/tools/wait-calculator/">Open tool →</a></article><article class="sp-card"><h3>HK Faan Calculator</h3><p>Hong Kong Mahjong Faan Calculator</p><a class="sp-card-link" href="../../en/tools/hk-faan-calculator/">Open tool →</a></article><article class="sp-card"><h3>Sichuan Calculator</h3><p>Sichuan Blood Battle Fan Calculator</p><a class="sp-card-link" href="../../en/tools/sichuan-fan-calculator/">Open tool →</a></article><article class="sp-card"><h3>Charleston &amp; Joker</h3><p>American Charleston &amp; Joker Trainer</p><a class="sp-card-link" href="../../en/tools/american-charleston-trainer/">Open tool →</a></article></div>
+      <div class="sp-grid"><article class="sp-card"><h3>Mahjong Night</h3><p>Mahjong Night: Invite Friends &amp; 60-Sec Table Challenge</p><a class="sp-card-link" href="../../en/tools/weekend-table/">Open tool →</a></article><article class="sp-card"><h3>Wait Calculator</h3><p>Mahjong Wait &amp; Discard Calculator</p><a class="sp-card-link" href="../../en/tools/wait-calculator/">Open tool →</a></article><article class="sp-card"><h3>HK Faan Calculator</h3><p>Hong Kong Mahjong Faan Calculator</p><a class="sp-card-link" href="../../en/tools/hk-faan-calculator/">Open tool →</a></article><article class="sp-card"><h3>Sichuan Calculator</h3><p>Sichuan Blood Battle Fan Calculator</p><a class="sp-card-link" href="../../en/tools/sichuan-fan-calculator/">Open tool →</a></article><article class="sp-card"><h3>Charleston &amp; Joker</h3><p>American Charleston &amp; Joker Trainer</p><a class="sp-card-link" href="../../en/tools/american-charleston-trainer/">Open tool →</a></article></div>
     </section>
     <section class="sp-sec sp-no-print">
       <h2>Mahjong Tiles FAQ: Counts, Names &amp; Sequences</h2>
@@ -123,12 +124,12 @@
     </section>
       <nav class="seo-links" aria-label="Mahjong Guides, Scoring Charts &amp; Free Tables">
     <div class="seo-links-title">Mahjong Guides, Scoring Charts &amp; Free Tables</div>
-    <div class="seo-links-grid"><a href="../../en/guide/">Learn Mahjong in 5 Minutes</a><a href="../../en/play/">Free 4-Player Online Mahjong Table</a><a href="../../en/daily-mahjong-puzzle/">Daily 5 WWYD &amp; Scoring Puzzles</a><a href="../../en/hong-kong-mahjong/">Hong Kong Mahjong Scoring Chart</a><a href="../../en/mcr-mahjong-81-fans/">Chinese Official MCR 81 Patterns</a><a href="../../en/sichuan-mahjong/">Sichuan Blood Battle Rules</a><a href="../../en/american-mahjong/">American Mahjong Guide</a><a href="../../en/mahjong-tiles/">Full 144 Mahjong Tiles Chart (Names &amp; Numbers)</a><a href="../../en/tools/wait-calculator/">Mahjong Wait &amp; Discard Calculator</a><a href="../../en/tools/hk-faan-calculator/">Hong Kong Mahjong Faan Calculator</a><a href="../../en/tools/weekend-table/">Weekend 4-Player Table Warmup Invite</a><a href="../../en/tools/sichuan-fan-calculator/">Sichuan Blood Battle Fan Calculator</a><a href="../../en/tools/american-charleston-trainer/">American Charleston &amp; Joker Trainer</a><a href="../../en/#vault">Free Blind Box &amp; SSR Cards →</a></div>
+    <div class="seo-links-grid"><a href="../../en/guide/">Learn Mahjong in 5 Minutes</a><a href="../../en/play/">Free 4-Player Online Mahjong Table</a><a href="../../en/daily-mahjong-puzzle/">Daily 5 WWYD &amp; Scoring Puzzles</a><a href="../../en/hong-kong-mahjong/">Hong Kong Mahjong Scoring Chart</a><a href="../../en/mcr-mahjong-81-fans/">Chinese Official MCR 81 Patterns</a><a href="../../en/sichuan-mahjong/">Sichuan Blood Battle Rules</a><a href="../../en/american-mahjong/">American Mahjong Guide</a><a href="../../en/mahjong-tiles/">Full 144 Mahjong Tiles Chart (Names &amp; Numbers)</a><a href="../../en/tools/wait-calculator/">Mahjong Wait &amp; Discard Calculator</a><a href="../../en/tools/hk-faan-calculator/">Hong Kong Mahjong Faan Calculator</a><a href="../../en/tools/weekend-table/">Mahjong Night: Invite Friends &amp; 60-Sec Table Challenge</a><a href="../../en/tools/sichuan-fan-calculator/">Sichuan Blood Battle Fan Calculator</a><a href="../../en/tools/american-charleston-trainer/">American Charleston &amp; Joker Trainer</a><a href="../../en/#vault">Free Blind Box &amp; SSR Cards →</a></div>
     <div class="seo-links-langs">
       <span>Language:</span>
-      <a href="../../mahjong-tiles/" hreflang="zh-Hans">简体中文</a>
-      <a href="../../tw/mahjong-tiles/" hreflang="zh-Hant">繁體中文</a>
-      <a href="../../en/mahjong-tiles/" hreflang="en" aria-current="true">English</a>
+      <a href="../../mahjong-tiles/" hreflang="zh-Hans" onclick="if(location.search||location.hash){this.href=this.getAttribute('href').split('?')[0]+(location.search||'')+(location.hash||'');}">简体中文</a>
+      <a href="../../tw/mahjong-tiles/" hreflang="zh-Hant" onclick="if(location.search||location.hash){this.href=this.getAttribute('href').split('?')[0]+(location.search||'')+(location.hash||'');}">繁體中文</a>
+      <a href="../../en/mahjong-tiles/" hreflang="en" aria-current="true" onclick="if(location.search||location.hash){this.href=this.getAttribute('href').split('?')[0]+(location.search||'')+(location.hash||'');}">English</a>
     </div>
   </nav>
     </main>
