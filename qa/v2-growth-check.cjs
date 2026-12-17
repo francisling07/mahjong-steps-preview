@@ -16,9 +16,11 @@ function bootToolPage(relHtmlPath, expectedTool, expectedLang, expectedAssetBase
   const rootEl = {
     id: 'toolRoot',
     dataset: { tool: expectedTool, lang: expectedLang, rootRel: expectedAssetBase },
+    style: { setProperty() {} },
     get innerHTML() { return rendered; },
     set innerHTML(v) { rendered = v; },
     addEventListener() {},
+    querySelector() { return null; },
     querySelectorAll() { return []; }
   };
   const ctx = vm.createContext({
@@ -225,7 +227,7 @@ function bootToolPage(relHtmlPath, expectedTool, expectedLang, expectedAssetBase
 
   // 2g. Boot English Host mode with entry preselect
   const enHost = bootToolPage('en/tools/weekend-table/index.html', 'weekend', 'en', '../../../', '?style=american&from=charleston');
-  assert.ok(enHost.rendered.includes('data-mn-create') && enHost.rendered.includes('data-mn-input="hostName"') && enHost.rendered.includes('Mahjong Night'), 'EN Mahjong Night host view must render compact setup form');
+  assert.ok(enHost.rendered.includes('data-mn-create') && enHost.rendered.includes('data-mn-input="hostName"') && enHost.rendered.includes('mj-mn-art-card') && enHost.rendered.includes('Mahjong <em>Night</em>'), 'EN Mahjong Night host view must render editorial split card & setup form');
 
   // 2h. Boot English Guest mode with XSS probe & verify 0-barrier RSVP + 60-sec challenge + optional 10-min warmup
   const enGuest = bootToolPage(
@@ -240,7 +242,7 @@ function bootToolPage(relHtmlPath, expectedTool, expectedLang, expectedAssetBase
 
   // 2i. Boot ZH Host & Guest pages
   const zhHost = bootToolPage('tools/weekend-table/index.html', 'weekend', 'zh', '../../', '');
-  assert.ok(zhHost.rendered.includes('data-mn-create') && zhHost.rendered.includes('Mahjong Night'), 'ZH Mahjong Night host must render cleanly');
+  assert.ok(zhHost.rendered.includes('data-mn-create') && zhHost.rendered.includes('Mahjong <em>Night</em>'), 'ZH Mahjong Night host must render cleanly');
 
   // 2j. Verify all 6 high-conversion entry points in static pages & JS modules
   assert.ok(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').includes('tools/weekend-table/?from=home'), 'ZH home must link ?from=home');
@@ -251,7 +253,13 @@ function bootToolPage(relHtmlPath, expectedTool, expectedLang, expectedAssetBase
   assert.ok(fs.readFileSync(path.join(ROOT, 'playground/daily-ui.js'), 'utf8').includes('tools/weekend-table/?from=daily5'), 'Daily 5 summary must link ?from=daily5');
   assert.ok(fs.readFileSync(path.join(ROOT, 'playground/full-ui.js'), 'utf8').includes('&from=ai_table'), 'AI table result must link ?style=...&from=ai_table');
 
-  // 2k. Async copyClipboard failure returns false (never fakes success)
+  // 2k. Verify bespoke Shanghai-garden emerald felt artwork assets exist
+  for (const art of ['felt-square.jpg', 'felt-wide.jpg', 'felt-portrait.jpg']) {
+    const p = path.join(ROOT, 'assets', 'mahjong-night', art);
+    assert.ok(fs.existsSync(p) && fs.statSync(p).size > 20000, `Missing Mahjong Night artwork: ${art}`);
+  }
+
+  // 2l. Async copyClipboard failure returns false (never fakes success)
   Wk.copyClipboard('test').then(ok => {
     assert.equal(ok, false, 'copyClipboard without DOM/navigator must return false');
   });

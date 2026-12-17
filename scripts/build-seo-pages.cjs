@@ -290,11 +290,14 @@ function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml, extraSt
     `<link rel="alternate" hreflang="x-default" href="${absUrl(slug, 'en')}">`
   ].join('\n  ');
 
+  const navSlugs = ['guide', 'play', 'daily-mahjong-puzzle', 'tools/weekend-table', 'hong-kong-mahjong', 'mcr-mahjong-81-fans'];
   const navLinks = [
     `<a href="${langSwitchHref('', lang, rootRel)}"${slug === '' ? ' aria-current="page"' : ''}>${esc(ui.homeLabel)}</a>`,
-    ...TOPICS.slice(0, 6).map(tp =>
-      `<a href="${relHref(tp.slug, lang, rootRel)}"${slug === tp.slug ? ' aria-current="page"' : ''}>${esc(pick(tp.nav, lang))}</a>`
-    )
+    ...navSlugs.map(ns => {
+      const tp = TOPICS.find(t => t.slug === ns);
+      if (!tp) return '';
+      return `<a href="${relHref(tp.slug, lang, rootRel)}"${slug === tp.slug ? ' aria-current="page"' : ''}>${esc(pick(tp.nav, lang))}</a>`;
+    })
   ].join('');
 
   const langOptions = [
