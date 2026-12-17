@@ -317,7 +317,7 @@ function wrapPage({ slug, lang, title, desc, keywords, jsonLd, bodyHtml, extraSt
   <meta name="description" content="${esc(desc)}">
   ${keywords ? `<meta name="keywords" content="${esc(keywords)}">` : ''}
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#263c1f">
+  <meta name="theme-color" content="#06493e">
   <link rel="canonical" href="${canonical}">
   ${hreflangs}
   <link rel="icon" type="image/svg+xml" href="${rootRel}assets/favicon.svg">
@@ -598,7 +598,7 @@ function buildLocalizedHome(lang) {
   <meta name="description" content="${esc(copy.desc)}">
   <meta name="keywords" content="${esc(copy.keywords)}">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#263c1f">
+  <meta name="theme-color" content="#06493e">
   <link rel="canonical" href="${canonical}">
   ${hreflangs}
   <link rel="icon" type="image/svg+xml" href="${rootRel}assets/favicon.svg">
@@ -645,9 +645,10 @@ function buildLocalizedHome(lang) {
         <span>${esc(ui.brandMain)} <small>${esc(ui.brandSub)}</small></span>
       </a>
       <nav aria-label="${esc(copy.navLabel)}">
-        <button id="homeBtn" class="navbtn">${esc(copy.nav.home)}</button>
+        <button id="homeBtn" class="navbtn" aria-current="page">${esc(copy.nav.home)}</button>
         <button id="guideBtn" class="navbtn">${esc(copy.nav.guide)}</button>
         <button id="dailyBtn" class="navbtn">${esc(copy.nav.daily)}</button>
+        <a id="nightNavLink" class="navbtn" href="${relHref('tools/weekend-table', lang, rootRel)}?from=nav">Mahjong Night</a>
         <button id="vaultBtn" class="navbtn">${esc(copy.nav.vault)}</button>
         <button id="learnBtn" class="navbtn">${esc(copy.nav.learn)}</button>
       </nav>

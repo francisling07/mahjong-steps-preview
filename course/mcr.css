@@ -1,9 +1,9 @@
 .mcr-page{max-width:1080px}
 .mcr-page .course-stats,.mcr-page .course-entry{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
-.mcr-page .course-stat{padding:8px 13px;border-radius:999px;background:#e9f1de;color:#31573e;font-size:12px;font-weight:750}
+.mcr-page .course-stat{padding:8px 13px;border-radius:999px;background:#eef2ea;border:1px solid #d5ddd2;color:#06493e;font-size:12px;font-weight:750}
 .mcr-page .course-entry .btn{min-height:44px}
-.mcr-page .course-chapter{margin:26px 0 0;padding:20px;border:1px solid #dde4d3;border-radius:15px;background:#fffdf4}
-.mcr-page .course-chapter h2{font-size:19px;color:#274b3c;margin:0 0 8px}
+.mcr-page .course-chapter{margin:26px 0 0;padding:20px;border:1px solid #e3ded0;border-radius:16px;background:#faf8f2}
+.mcr-page .course-chapter h2{font-family:var(--serif,Baskerville,"Iowan Old Style",Georgia,"Songti SC",serif);font-size:21px;color:#08382f;margin:0 0 8px}
 .mcr-page .course-chapter>p{font-size:13px;line-height:1.65;color:#66786b;margin:0 0 16px}
 .mcr-page .course-lessons,.mcr-page .mcr-fan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
 .mcr-page .course-lesson,.mcr-page .mcr-fan-card{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:66px;text-align:left;background:#f8f9ef;border:1px solid #d9e2d2;border-radius:10px;padding:13px;color:#294736;font:inherit;cursor:pointer}

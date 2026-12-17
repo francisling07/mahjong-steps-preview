@@ -669,6 +669,31 @@ function updateVaultNavBadge() {
   vaultNavEl.textContent = tickets > 0 ? `${t().vaultNav} (${tickets})` : t().vaultNav;
 }
 
+function syncNavState() {
+  if (typeof document.querySelector !== 'function') return;
+  const map = [
+    ['#homeBtn', page === 'home'],
+    ['#guideBtn', page === 'guide'],
+    ['#dailyBtn', page === 'daily'],
+    ['#vaultBtn', page === 'vault'],
+    ['#learnBtn', ['course', 'bridge', 'american', 'mcr', 'rule', 'lesson', 'playground'].includes(page)]
+  ];
+  for (const [sel, active] of map) {
+    const el = document.querySelector(sel);
+    if (!el || typeof el.setAttribute !== 'function') continue;
+    if (active) el.setAttribute('aria-current', 'page');
+    else if (typeof el.removeAttribute === 'function') el.removeAttribute('aria-current');
+  }
+  const nightEl = document.querySelector('#nightNavLink');
+  if (nightEl) {
+    const prefix = lang === 'zh' ? '' : `${lang}/`;
+    const extBase = (typeof window !== 'undefined' && typeof window.MAHJONG_EXTERNAL_ORIGIN === 'string' && /^https?:/.test(window.MAHJONG_EXTERNAL_ORIGIN))
+      ? window.MAHJONG_EXTERNAL_ORIGIN.replace(/\/+$/, '') + '/'
+      : '';
+    nightEl.href = `${extBase || siteRoot}${prefix}tools/weekend-table/?from=nav`;
+  }
+}
+
 function init(fromHash) {
   syncLangToModules();
   document.documentElement.lang = lang === 'en' ? 'en' : lang === 'tw' ? 'zh-Hant' : 'zh-Hans';
@@ -704,6 +729,7 @@ function init(fromHash) {
     syncHash();
     updateDocumentMeta();
     updateVaultNavBadge();
+    syncNavState();
     return;
   }
   if (app && app.dataset && app.dataset.prerendered) {
@@ -887,6 +913,7 @@ function render() {
     syncHash();
     updateDocumentMeta();
     updateVaultNavBadge();
+    syncNavState();
     return;
   }
   if (window.MahjongFullPlayUI && typeof MahjongFullPlayUI.leave === 'function') {
@@ -921,6 +948,7 @@ function render() {
   syncHash();
   updateDocumentMeta();
   updateVaultNavBadge();
+  syncNavState();
 }
 
 function home() {

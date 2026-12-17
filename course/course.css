@@ -42,7 +42,7 @@
 .course-root .course-context{padding:14px;border-radius:10px;background:#f2f3e8;line-height:1.8;color:#42563d}
 .course-root .course-claim-preview{display:flex;align-items:center;gap:16px;padding:12px;background:#eaf0e2;border-radius:10px}.course-root .course-claim-preview .tile{width:58px;height:80px}
 .course-root .course-round-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:18px 0 12px}.course-root .course-round-heading>span{font-size:12px;white-space:nowrap;color:#5f7158}
-.course-root .course-table{padding:22px;background:radial-gradient(ellipse at 50% 30%,#3d8357,#28583b);border:7px solid #645343;border-radius:22px;box-shadow:inset 0 0 40px #143c2b66,0 5px 0 #d8d3bc;color:#f6f1d9;min-width:0;overflow:hidden}
+.course-root .course-table{padding:22px;background:radial-gradient(ellipse at 50% 30%,#0e6152,#06493e 62%,#042d26);border:6px solid #10322b;border-radius:20px;box-shadow:inset 0 0 0 1.5px rgba(232,200,126,.42),inset 0 0 36px rgba(3,20,16,.45),0 12px 28px rgba(6,44,36,.18);color:#faf8f2;min-width:0;overflow:hidden}
 .course-root .course-opponents{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:start}
 .course-root .course-seat{min-width:0;text-align:center;padding:10px 6px;border-radius:10px;background:#0c362829;font-size:12px}
 .course-root .course-seat strong{font-size:12px;color:#fff3d4;display:block}.course-root .course-seat:nth-child(2){margin-bottom:15px;transform:translateY(-5px)}
@@ -110,23 +110,24 @@
 
 /* === 5-Minute Visual Guide (Plan C: single-page visual storytelling + inline micro-interactions) === */
 .qg-page{max-width:960px}
-.qg-hero{margin-top:18px;padding-bottom:16px;border-bottom:1px solid #dfdec9}
-.qg-hero h1{margin:10px 0 8px;font-size:clamp(26px,4vw,38px);line-height:1.18;color:#1f3b21}
+.qg-hero{margin-top:16px;padding-bottom:18px;border-bottom:1px solid #e6e1d3}
+.qg-hero h1{margin:10px 0 8px;font-family:var(--serif,Baskerville,"Iowan Old Style",Georgia,"Songti SC",serif);font-size:clamp(28px,4vw,40px);line-height:1.16;color:#08382f}
 .qg-mode-switcher{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 14px}
-.qg-mode-pill{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:11px;border:1.5px solid #d5dbc4;background:#fffdf4;color:#273b26;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
-.qg-mode-pill strong{font-size:13px}
-.qg-mode-pill small{font-size:11px;color:#62705a}
-.qg-mode-pill:hover{border-color:#6da068}
-.qg-mode-pill.active{border-color:#2b5d34;background:#e4f1dc;box-shadow:0 3px 10px #214a261f}
-.qg-mode-pill.active strong{color:#194222}
+.qg-mode-pill{appearance:none;-webkit-appearance:none;font-family:inherit;display:flex;flex-direction:column;gap:2px;padding:11px 13px;border-radius:12px;border:1px solid #d4cfc1;background:#fff;color:#112e26;text-align:left;cursor:pointer}
+.qg-mode-pill strong{font-size:13px;color:#08382f}
+.qg-mode-pill small{font-size:11px;color:#546760}
+.qg-mode-pill:hover{border-color:#06493e;background:#faf8f2}
+.qg-mode-pill.active{border-color:#06493e;background:#06493e;color:#faf8f2;box-shadow:0 4px 14px rgba(6,73,62,.2)}
+.qg-mode-pill.active strong{color:#faf8f2}
+.qg-mode-pill.active small{color:#d6e7e0}
 .qg-toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.qg-toc-link{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#eef3e4;border:1px solid #d5dec5;color:#2a4829;text-decoration:none;font-size:12px;font-weight:700}
-.qg-toc-link span{font-size:10px;font-weight:900;color:#8c6423}
-.qg-toc-link:hover{background:#e0edd6;border-color:#7aa673}
-.qg-section{margin:24px 0;padding:24px;border-radius:16px;background:#fffdf6;border:1px solid #e1e0cc}
+.qg-toc-link{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#eef2ea;border:1px solid #d5ddd2;color:#06493e;text-decoration:none;font-size:12px;font-weight:700}
+.qg-toc-link span{font-size:10px;font-weight:900;color:#9b7433}
+.qg-toc-link:hover{background:#e2ebe0;border-color:#06493e}
+.qg-section{margin:24px 0;padding:24px;border-radius:16px;background:#faf8f2;border:1px solid #e3ded0}
 .qg-sec-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-.qg-num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#26542d;color:#ffe27c;font-size:13px;font-weight:900;flex:none}
-.qg-sec-head h2{margin:0;font-size:21px;color:#1f3b21}
+.qg-num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#06493e;color:#f4cc72;font-size:13px;font-weight:900;flex:none}
+.qg-sec-head h2{margin:0;font-family:var(--serif,Baskerville,"Iowan Old Style",Georgia,"Songti SC",serif);font-size:22px;color:#08382f}
 .qg-lead{margin:6px 0 16px;color:#4f5d4b;font-size:14px;line-height:1.7}
 .qg-callout{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#fff7df;border:1px solid #e3c984;color:#5d4112;font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .qg-inline-mini{display:inline-flex;gap:4px}
@@ -145,7 +146,7 @@
 .qg-inspector .tile{width:50px;height:70px}
 .qg-inspector strong{display:block;font-size:15px;color:#1b4522;margin-bottom:3px}
 .qg-inspector p{margin:0;font-size:13px;line-height:1.55;color:#39523b}
-.qg-formula{display:inline-block;margin:4px 0 12px;padding:10px 16px;border-radius:11px;background:#244e2b;color:#ffe485;font-size:16px;font-weight:800;letter-spacing:.02em}
+.qg-formula{display:inline-block;margin:4px 0 12px;padding:10px 16px;border-radius:11px;background:#06493e;color:#f4cc72;font-size:16px;font-weight:800;letter-spacing:.02em}
 .qg-win-demo{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 18px}
 .qg-group{padding:8px 10px;border-radius:11px;border:1px solid #d5e0c8;background:#f4f8ec}
 .qg-group-pung{background:#fff8e6;border-color:#e4cd92}
@@ -166,12 +167,12 @@
 .qg-feedback.warn{background:#fff3db;border:1px solid #dfb464;color:#6c4614}
 .qg-turn-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 16px}
 .qg-turn-card{padding:14px;border-radius:12px;background:#f5f7ec;border:1px solid #dee5cf}
-.qg-step-badge{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;background:#26542d;color:#ffe27c;font-size:12px;font-weight:900;margin-bottom:8px}
-.qg-turn-card h3{margin:0 0 5px;font-size:15px;color:#1f3b21}
-.qg-turn-card p{margin:0;font-size:12.5px;line-height:1.6;color:#556350}
+.qg-step-badge{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;background:#06493e;color:#f4cc72;font-size:12px;font-weight:900;margin-bottom:8px}
+.qg-turn-card h3{margin:0 0 5px;font-size:15px;color:#08382f}
+.qg-turn-card p{margin:0;font-size:12.5px;line-height:1.6;color:#546760}
 .qg-move-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.qg-move-tab{padding:9px 16px;border-radius:999px;border:1.5px solid #cbd6bc;background:#fffdf6;color:#284528;font-size:13px;font-weight:800;cursor:pointer}
-.qg-move-tab.active{background:#26542d;border-color:#26542d;color:#ffe485}
+.qg-move-tab{padding:9px 16px;border-radius:999px;border:1px solid #d4cfc1;background:#fff;color:#112e26;font-size:13px;font-weight:700;cursor:pointer}
+.qg-move-tab.active{background:#06493e;border-color:#06493e;color:#faf8f2}
 .qg-move-stage{padding:16px;border-radius:13px;background:#f3f7eb;border:1px solid #d5e1c7}
 .qg-move-who{display:inline-block;padding:4px 10px;border-radius:999px;background:#fff4cf;border:1px solid #dfc173;color:#5a3f10;font-size:12px;font-weight:800;margin-bottom:12px}
 .qg-move-visual{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -183,7 +184,7 @@
 .qg-move-result{background:#e4f2dc;border-color:#93be88}
 .qg-arrow{font-size:20px;font-weight:900;color:#3d6b3c}
 .qg-move-desc{margin:0;font-size:13.5px;line-height:1.65;color:#384c37}
-.qg-priority{margin-top:12px;padding:10px 14px;border-radius:10px;background:#264628;color:#ffe484;font-size:13px;font-weight:800;text-align:center}
+.qg-priority{margin-top:12px;padding:10px 14px;border-radius:10px;background:#06493e;color:#f4cc72;font-size:13px;font-weight:800;text-align:center}
 .qg-style-head h3{margin:0 0 6px;font-size:17px;color:#1e3f21}
 .qg-style-head p{margin:0 0 14px;font-size:13.5px;line-height:1.7;color:#4f5d4b}
 .qg-tips-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -192,11 +193,11 @@
 .qg-tip-card p{margin:0 0 10px;font-size:12.5px;line-height:1.55;color:#556350}
 .qg-tip-tiles{display:flex;flex-wrap:wrap;gap:3px}
 .qg-tip-tiles .tile{width:31px;height:43px}
-.qg-cta-box{margin-top:26px;padding:26px 24px;border-radius:16px;background:linear-gradient(135deg,#244d2a,#1a3b20);color:#f7f4df;text-align:center}
-.qg-cta-box h2{margin:0 0 8px;font-size:22px;color:#ffe37c}
-.qg-cta-box p{margin:0 auto 18px;max-width:640px;font-size:14px;line-height:1.65;color:#e8f0d8}
+.qg-cta-box{margin-top:26px;padding:28px 24px;border-radius:18px;background:radial-gradient(ellipse at 25% 25%,#0d5b4c,#06493e 62%,#042e27);border:1px solid rgba(212,176,100,.48);color:#faf8f2;text-align:center;box-shadow:0 14px 32px rgba(6,44,36,.2)}
+.qg-cta-box h2{margin:0 0 8px;font-family:var(--serif,Baskerville,"Iowan Old Style",Georgia,"Songti SC",serif);font-size:24px;color:#faf8f2}
+.qg-cta-box p{margin:0 auto 18px;max-width:640px;font-size:14px;line-height:1.65;color:#d6e7e0}
 .qg-cta-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-.qg-cta-primary{background:#ffe07d !important;color:#1e3315 !important;border-color:#f2c95d !important;font-weight:900 !important}
+.qg-cta-primary{background:#f4cc72 !important;color:#0c2f26 !important;border-color:#f4cc72 !important;font-weight:800 !important}
 @media(max-width:800px){
   .qg-mode-switcher{grid-template-columns:repeat(2,minmax(0,1fr))}
   .qg-turn-steps,.qg-tips-grid{grid-template-columns:1fr}

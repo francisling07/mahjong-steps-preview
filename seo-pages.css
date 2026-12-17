@@ -1,106 +1,180 @@
-/* Lightweight shared styles for static SEO landing pages & sitewide topic directory.
-   Zero JS dependency; pairs cleanly with style.css for 100/100 Core Web Vitals. */
+/* Unified Editorial styles for static SEO landing pages & sitewide topic directory.
+   Pairs with style.css (Warm Ivory #faf8f2 + Deep Peacock Emerald #06493e + Fine Gold #d4b064). */
 
-/* Warm cream content sheet over green felt so all typography & links have crisp contrast */
-main{background:rgba(248,245,232,.97);color:#1f3320;border-radius:18px;padding:26px 32px 32px;margin:28px auto 34px;box-shadow:0 8px 25px #21402145;max-width:1280px;width:100%}
+main{
+  background:transparent;
+  color:var(--ink,#112e26);
+  border-radius:0;
+  padding:24px clamp(16px,3.5vw,40px) 48px;
+  margin:0 auto;
+  box-shadow:none;
+  max-width:1180px;
+  width:100%;
+  box-sizing:border-box;
+}
 
-/* Sidebar navigation (desktop >800px) */
-header>.sp-nav{display:flex;flex-direction:column;gap:4px;margin-top:20px}
-.sp-nav a{display:block;color:#f6f4df;text-decoration:none;font-size:14px;font-weight:700;padding:10px 12px;border-radius:8px;white-space:nowrap}
-.sp-nav a:hover,.sp-nav a[aria-current="page"]{background:#ffffff1c;color:#ffe174}
+/* Horizontal sticky top navigation — identical across all pages */
+header>.sp-nav{
+  display:flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  margin:0;
+  flex:1 1 auto;
+  min-width:0;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+header>.sp-nav::-webkit-scrollbar{display:none}
+.sp-nav a{
+  display:inline-flex;
+  align-items:center;
+  color:#3c544b;
+  text-decoration:none;
+  font-size:13.5px;
+  font-weight:600;
+  padding:8px 11px;
+  border-radius:0;
+  border-bottom:2px solid transparent;
+  white-space:nowrap;
+  transition:color .15s,border-color .15s;
+}
+.sp-nav a:hover{color:#06493e}
+.sp-nav a[aria-current="page"]{
+  color:#06493e;
+  font-weight:800;
+  border-bottom-color:#06493e;
+}
 
-.sp-crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:#556850;margin:0 0 12px}
-.sp-crumb a{color:#234f2a;text-decoration:none;font-weight:700}
+.sp-crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:#6c7b74;margin:0 0 12px}
+.sp-crumb a{color:#06493e;text-decoration:none;font-weight:700}
 .sp-crumb a:hover{text-decoration:underline}
 
-.sp-hero{padding:12px 0 24px;border-bottom:1px solid #dce2cf}
-.sp-hero h1{margin:8px 0 12px;font-size:clamp(26px,3.8vw,40px);line-height:1.18;letter-spacing:-.02em;color:#1b331e}
-.sp-hero .sp-lead{font-size:16px;line-height:1.7;color:#445640;max-width:780px;margin:0 0 18px}
+.sp-hero{padding:10px 0 26px;border-bottom:1px solid #e6e1d3}
+.sp-hero h1{
+  margin:10px 0 12px;
+  font-family:var(--serif,Baskerville,"Iowan Old Style",Georgia,"Songti SC",serif);
+  font-size:clamp(30px,3.9vw,44px);
+  line-height:1.14;
+  letter-spacing:-.015em;
+  color:#08382f;
+  font-weight:700;
+}
+.sp-hero .sp-lead{font-size:16px;line-height:1.72;color:#546760;max-width:780px;margin:0 0 18px}
 .sp-cta-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .sp-cta-row a.btn,.sp-cta-row button.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-.sp-inline-links{display:flex;flex-wrap:wrap;gap:8px 14px;margin:14px 0 0;font-size:13.5px;color:#4a5d46;align-items:center}
-.sp-inline-links a{color:#1f5228;font-weight:800;text-decoration:none;border-bottom:1px dashed #93b38d;padding-bottom:1px}
-.sp-inline-links a:hover{color:#133519;border-bottom-style:solid}
-.sp-quick-table-wrap{overflow-x:auto;margin-top:12px;border-radius:12px;border:1px solid #dbe2cd;background:#fffdf6}
+.sp-inline-links{display:flex;flex-wrap:wrap;gap:8px 14px;margin:14px 0 0;font-size:13.5px;color:#546760;align-items:center}
+.sp-inline-links a{color:#06493e;font-weight:700;text-decoration:none;border-bottom:1px dashed #9ab5a8;padding-bottom:1px}
+.sp-inline-links a:hover{color:#04382f;border-bottom-style:solid}
+
+.sp-quick-table-wrap{overflow-x:auto;margin-top:14px;border-radius:14px;border:1px solid #e3ded0;background:#fff;box-shadow:0 2px 10px rgba(6,44,36,.04)}
 .sp-quick-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:460px}
-.sp-quick-table th,.sp-quick-table td{padding:10px 13px;text-align:left;border-bottom:1px solid #e7ecdc;vertical-align:top}
-.sp-quick-table th{background:#eef3e3;color:#1e3a21;font-weight:800}
+.sp-quick-table th,.sp-quick-table td{padding:11px 14px;text-align:left;border-bottom:1px solid #ece8dc;vertical-align:top}
+.sp-quick-table th{background:#eef2ea;color:#08382f;font-weight:800}
 .sp-quick-table tr:last-child td{border-bottom:none}
-.sp-disclaimer{margin:16px 0 0;padding:12px 15px;border-radius:12px;background:#faf4df;border:1px solid #e3cf93;color:#5c4814;font-size:13px;line-height:1.6}
+.sp-disclaimer{margin:16px 0 0;padding:12px 15px;border-radius:12px;background:#fff8e6;border:1px solid #e2c57e;color:#5c4210;font-size:13px;line-height:1.6}
 
 .sp-toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
-.sp-toc a{font-size:13px;font-weight:700;color:#234c29;background:#eef3e3;border:1px solid #d0dcc0;border-radius:999px;padding:6px 12px;text-decoration:none}
-.sp-toc a:hover{background:#e2ecd3}
+.sp-toc a{font-size:13px;font-weight:700;color:#06493e;background:#eef2ea;border:1px solid #d5ddd2;border-radius:999px;padding:6px 13px;text-decoration:none;transition:background .15s,border-color .15s}
+.sp-toc a:hover{background:#e2ebe0;border-color:#06493e}
 
-.sp-sec{padding:24px 0;border-bottom:1px solid #e2e8d8}
+.sp-sec{padding:26px 0;border-bottom:1px solid #e6e1d3}
 .sp-sec:last-of-type{border-bottom:none}
-.sp-sec h2{margin:0 0 10px;font-size:clamp(20px,2.5vw,25px);color:#1b331e}
-.sp-sec h3{margin:18px 0 10px;font-size:17px;color:#25472a}
-.sp-sec p{line-height:1.72;color:#42543e;margin:0 0 12px;max-width:840px}
+.sp-sec h2{
+  margin:0 0 12px;
+  font-family:var(--serif,Baskerville,"Iowan Old Style",Georgia,"Songti SC",serif);
+  font-size:clamp(22px,2.6vw,28px);
+  color:#08382f;
+  font-weight:700;
+}
+.sp-sec h3{margin:18px 0 10px;font-size:17px;color:#08382f}
+.sp-sec p{line-height:1.72;color:#546760;margin:0 0 12px;max-width:840px}
 
 .sp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:14px}
-.sp-card{background:#fffdf6;border:1px solid #dbe2cd;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.sp-card h3{margin:0;font-size:16px;color:#1d3520}
-.sp-card p{margin:0;font-size:14px;line-height:1.62;color:#4b5d47}
-.sp-card a.sp-card-link{margin-top:auto;font-size:13.5px;font-weight:800;color:#234f2a;text-decoration:none}
+.sp-card{background:#fff;border:1px solid #e3ded0;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;min-width:0;box-shadow:0 2px 10px rgba(6,44,36,.04)}
+.sp-card h3{margin:0;font-family:var(--serif,Baskerville,"Iowan Old Style",Georgia,"Songti SC",serif);font-size:17px;color:#08382f}
+.sp-card p{margin:0;font-size:14px;line-height:1.64;color:#546760}
+.sp-card a.sp-card-link{margin-top:auto;font-size:13.5px;font-weight:700;color:#06493e;text-decoration:none}
 .sp-card a.sp-card-link:hover{text-decoration:underline}
 
 .sp-fan-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:12px}
-.sp-fan-card{background:#fffdf7;border:1px solid #dae1cc;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0;max-width:100%}
+.sp-fan-card{background:#fff;border:1px solid #e3ded0;border-radius:16px;padding:15px 17px;display:flex;flex-direction:column;gap:8px;min-width:0;max-width:100%;box-shadow:0 2px 10px rgba(6,44,36,.04)}
 .sp-fan-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
-.sp-fan-head strong{font-size:15.5px;color:#1d3420;min-width:0;word-break:break-word}
-.sp-fan-badge{flex:none;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:#eaf2dc;color:#234e2a}
-.sp-fan-desc{margin:0;font-size:13.5px;line-height:1.58;color:#4f604b}
-.sp-fan-note{margin:0;font-size:12px;color:#687761;font-style:italic}
+.sp-fan-head strong{font-size:15.5px;color:#08382f;min-width:0;word-break:break-word}
+.sp-fan-badge{flex:none;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:#eef2ea;border:1px solid #d5ddd2;color:#06493e}
+.sp-fan-desc{margin:0;font-size:13.5px;line-height:1.58;color:#546760}
+.sp-fan-note{margin:0;font-size:12px;color:#6c7b74;font-style:italic}
 
-.sp-hand{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px 10px;border-radius:10px;background:#1e4733;margin-top:2px;max-width:100%;min-width:0;box-sizing:border-box}
+/* Deep Peacock Emerald Felt Tile Strip */
+.sp-hand{
+  display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;
+  padding:9px 11px;border-radius:11px;
+  background:radial-gradient(ellipse at 50% 35%,#0d5b4c 0%,#06493e 68%,#042e27 100%);
+  border:1px solid rgba(212,176,100,.42);
+  margin-top:2px;max-width:100%;min-width:0;box-sizing:border-box;
+}
 .sp-group{display:inline-flex;flex-wrap:wrap;gap:2px;align-items:flex-end;max-width:100%;min-width:0}
 .sp-tile{display:inline-flex;flex-direction:column;align-items:center;position:relative;flex:none;width:27px;height:38px;border-radius:4px;background:#fcf8eb;border:1px solid #d5ccb3;box-shadow:0 2px 0 #b8ae90;padding:2px;box-sizing:border-box}
 .sp-tile img{width:100%;height:100%;object-fit:contain;display:block}
-.sp-tile.is-win{border-color:#f2be45;box-shadow:0 0 0 2px #f2be45,0 2px 6px #00000044}
-.sp-tile.is-joker{background:#fff8de;border-color:#d69e2e}
+.sp-tile.is-win{border-color:#f4cc72;box-shadow:0 0 0 2px #f4cc72,0 2px 6px rgba(0,0,0,.35)}
+.sp-tile.is-joker{background:#fff8de;border-color:#d4b064}
 .sp-joker-txt{font-size:10px;font-weight:900;color:#b23a2c;margin:auto;line-height:1}
 
 .sp-tile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}
-.sp-tile-fig{margin:0;padding:12px 8px;border-radius:12px;background:#fffdf6;border:1px solid #dbe2cd;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.sp-tile-fig{margin:0;padding:12px 8px;border-radius:13px;background:#fff;border:1px solid #e3ded0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;box-shadow:0 2px 8px rgba(6,44,36,.03)}
 .sp-tile-fig .sp-tile{width:46px;height:64px;border-radius:7px;padding:3px}
-.sp-tile-fig figcaption{font-size:12.5px;font-weight:700;color:#274029;line-height:1.35}
+.sp-tile-fig figcaption{font-size:12.5px;font-weight:700;color:#08382f;line-height:1.35}
 
-.sp-banner{margin:24px 0 8px;padding:22px 24px;border-radius:16px;background:linear-gradient(135deg,#20482a,#14301b);color:#f7f3dd;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
-.sp-banner h2{margin:0 0 6px;font-size:21px;color:#ffe58a}
-.sp-banner p{margin:0;font-size:14px;line-height:1.6;color:#dfead1;max-width:560px}
-.sp-banner a.btn{background:#f3c85c;color:#1e2b14;border-color:#f3c85c;font-weight:900;text-decoration:none}
+/* Deep Peacock Emerald & Gold CTA Banner */
+.sp-banner{
+  margin:26px 0 8px;
+  padding:24px 26px;
+  border-radius:18px;
+  background:radial-gradient(ellipse at 20% 20%,#0d5b4c 0%,#06493e 60%,#042e27 100%);
+  border:1px solid rgba(212,176,100,.45);
+  box-shadow:0 14px 32px rgba(6,44,36,.18),inset 0 0 0 1px rgba(232,200,126,.16);
+  color:#faf8f2;
+  display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;
+}
+.sp-banner h2{
+  margin:0 0 6px;
+  font-family:var(--serif,Baskerville,"Iowan Old Style",Georgia,"Songti SC",serif);
+  font-size:23px;
+  color:#faf8f2;
+}
+.sp-banner p{margin:0;font-size:14px;line-height:1.6;color:#d6e7e0;max-width:560px}
+.sp-banner a.btn{background:#f4cc72;color:#0c2f26;border-color:#f4cc72;font-weight:800;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.22)}
+.sp-banner a.btn:hover{background:#fad888;border-color:#fad888;color:#08241d}
+.sp-banner a.btn.alt{background:rgba(250,248,242,.12);color:#faf8f2;border-color:rgba(232,200,126,.45);box-shadow:none}
+.sp-banner a.btn.alt:hover{background:rgba(250,248,242,.2);border-color:#f4cc72;color:#fff}
 
-/* Sitewide footer SEO directory links (guaranteed vertical stack, never crushed by flex nav) */
-.seo-links{display:block;width:100%;margin-top:28px;padding:20px 0 4px;border-top:1px solid #d5dec7}
-.seo-links-title{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#4f6249;margin:0 0 12px}
-.seo-links-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px}
-.seo-links-grid a{display:block;color:#214727;text-decoration:none;font-size:13.5px;line-height:1.5;font-weight:600;padding:3px 0}
-.seo-links-grid a:hover{text-decoration:underline;color:#143019}
-.seo-links-langs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:16px;padding-top:12px;border-top:1px dashed #cdd8be;font-size:13px;color:#4f6249}
+/* Sitewide footer SEO directory links */
+.seo-links{display:block;width:100%;margin-top:28px;padding:22px 0 4px;border-top:1px solid #e6e1d3}
+.seo-links-title{display:block;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9b7433;margin:0 0 12px}
+.seo-links-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:8px 18px}
+.seo-links-grid a{display:block;color:#06493e;text-decoration:none;font-size:13.5px;line-height:1.5;font-weight:600;padding:3px 0}
+.seo-links-grid a:hover{text-decoration:underline;color:#04382f}
+.seo-links-langs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:16px;padding-top:12px;border-top:1px dashed #d8d3c4;font-size:13px;color:#546760}
 .seo-links-langs span{font-weight:700}
-.seo-links-langs a{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;background:#eef3e4;border:1px solid #cdd8be;color:#1f4425;font-weight:700;font-size:12.5px;white-space:nowrap;text-decoration:none}
-.seo-links-langs a:hover{background:#dfebd0;color:#143019;text-decoration:none}
-.seo-links-langs a[aria-current="true"]{background:#24502b;border-color:#24502b;color:#fff8dc}
+.seo-links-langs a{display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;background:#eef2ea;border:1px solid #d5ddd2;color:#06493e;font-weight:700;font-size:12.5px;white-space:nowrap;text-decoration:none}
+.seo-links-langs a:hover{background:#e2ebe0;color:#04382f;text-decoration:none}
+.seo-links-langs a[aria-current="true"]{background:#06493e;border-color:#06493e;color:#faf8f2}
 
-@media(max-width:1060px){
-  main{padding:22px 24px 28px;margin:18px auto 28px;border-radius:16px}
-  header>.sp-nav{flex-direction:row;flex-wrap:wrap;gap:6px;margin:0;flex:1 1 auto;justify-content:center}
-  .sp-nav a{font-size:12.5px;line-height:1.25;padding:6px 10px;border-radius:999px;background:#ffffff1c;color:#f8f5df}
-  .sp-nav a[aria-current="page"]{background:#f6e6c4;color:#1d331d}
+@media(max-width:960px){
+  header>.sp-nav{order:3;flex:1 0 100%;justify-content:flex-start;gap:2px;padding-top:2px;border-top:1px solid #ece7da}
+  .sp-nav a{font-size:13px;padding:9px 10px}
 }
 @media(max-width:800px){
-  main{padding:18px 16px 24px;margin:14px auto 24px;border-radius:14px}
-  header>.sp-nav{order:3;flex:1 0 100%;justify-content:flex-start;padding-top:8px;border-top:1px solid #c7d9ae38}
-  .sp-nav a{padding:5px 10px}
+  main{padding:16px 16px 36px}
 }
-
 @media(max-width:640px){
   .sp-fan-list{grid-template-columns:minmax(0,1fr)}
-  .sp-fan-card{padding:12px}
+  .sp-fan-card{padding:13px}
   .sp-hand{gap:5px 6px;padding:7px 8px}
   .sp-tile{width:23px;height:32px;padding:1.5px}
-  .sp-banner{padding:18px}
+  .sp-banner{padding:20px 18px}
   .seo-links-grid{grid-template-columns:1fr;gap:6px}
 }
 
