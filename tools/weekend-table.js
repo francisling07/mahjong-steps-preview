@@ -600,14 +600,41 @@
     return `${base}?${q.toString()}`;
   }
 
+  const STYLE_ALIASES = {
+    sichuan: 'sc',
+    sichuanese: 'sc',
+    bloodbattle: 'sc',
+    hongkong: 'hk',
+    'hong-kong': 'hk',
+    hkma: 'hk',
+    cantonese: 'hk',
+    am: 'american',
+    us: 'american',
+    usa: 'american',
+    nmjl: 'american',
+    americanmahjong: 'american',
+    chinese: 'mcr',
+    guobiao: 'mcr',
+    official: 'mcr',
+    wmo: 'mcr'
+  };
+
+  function normalizeStyle(raw) {
+    const key = String(raw || '').trim().toLowerCase().replace(/[\s_]+/g, '-');
+    const compact = key.replace(/-/g, '');
+    if (STYLES[key]) return key;
+    if (STYLE_ALIASES[key]) return STYLE_ALIASES[key];
+    if (STYLE_ALIASES[compact]) return STYLE_ALIASES[compact];
+    return '';
+  }
+
   function parseInviteQuery(searchStr, lang) {
     const c = COPY[lang] || COPY.en;
     const raw = String(searchStr || '').replace(/^\?/, '');
     if (!raw) return null;
     const params = new URLSearchParams(raw);
     const rawFrom = sanitize(params.get('from') || '', 24).replace(/[^a-zA-Z0-9_-]/g, '');
-    const rawStyle = (params.get('style') || '').toLowerCase();
-    const validStyle = STYLES[rawStyle] ? rawStyle : '';
+    const validStyle = normalizeStyle(params.get('style') || '');
     const rawHost = params.get('host');
     const rawTid = sanitizeTid(params.get('tid'));
     const rawCid = sanitize(params.get('cid') || '', 16).replace(/[^a-zA-Z0-9_-]/g, '');

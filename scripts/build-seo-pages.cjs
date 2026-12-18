@@ -2086,7 +2086,7 @@ function buildWeekendTablePage(lang) {
     en: {
       crumb: 'Mahjong Night',
       title: 'Mahjong Night: Invite 3 Friends & 60-Sec Table Challenge | Mahjong Steps',
-      desc: 'Invite friends, warm up together, play better. Create a free Mahjong Night invite in 10 seconds with a shared 60-second Table Challenge for American, Hong Kong, Sichuan, or MCR Mahjong — zero app or sign-up.',
+      desc: 'Host a free 4-player Mahjong Night in 10s with a shared 60-sec Table Challenge for American, Hong Kong, Sichuan & MCR Mahjong — no app or sign-up.',
       keywords: 'mahjong night invite, host mahjong night, mahjong table challenge, charleston challenge with friends, 4 player mahjong night, mahjong beginner warmup',
       eyebrow: 'MAHJONG NIGHT · INVITE FRIENDS · WARM UP TOGETHER',
       h1: 'Mahjong Night: Invite 3 Friends & Play a 60-Sec Table Challenge',

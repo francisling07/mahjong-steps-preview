@@ -198,9 +198,21 @@ function bootToolPage(relHtmlPath, expectedTool, expectedLang, expectedAssetBase
   assert.ok(parsed && parsed.isGuest && parsed.tid === 'k7m2p9x4' && parsed.style === 'american' && parsed.cid === 'am-c2', 'Mahjong Night invite query must parse tid/host/style/when/cid');
   assert.ok(!parsed.host.includes('<img') && !parsed.host.includes('onerror'), `XSS leaked in parsed host: ${parsed.host}`);
 
-  // 2c. Entry point preselect (?style=american&from=charleston) stays in Host mode
+  // 2c. Entry point preselect (?style=american&from=charleston) stays in Host mode + style alias normalization
   const pre = Wk.parseInviteQuery('?style=american&from=charleston', 'en');
   assert.ok(pre && !pre.isGuest && pre.preselectStyle === 'american' && pre.from === 'charleston', 'Entry preselect must stay host mode with preselectStyle + from');
+  assert.equal(Wk.parseInviteQuery('?style=sichuan', 'zh').preselectStyle, 'sc', 'style=sichuan must normalize to sc');
+  assert.equal(Wk.parseInviteQuery('?style=hongkong', 'en').preselectStyle, 'hk', 'style=hongkong must normalize to hk');
+  assert.equal(Wk.parseInviteQuery('?style=hong-kong', 'en').preselectStyle, 'hk', 'style=hong-kong must normalize to hk');
+  assert.equal(Wk.parseInviteQuery('?style=am', 'zh').preselectStyle, 'american', 'style=am must normalize to american');
+  assert.equal(Wk.parseInviteQuery('?style=guobiao', 'zh').preselectStyle, 'mcr', 'style=guobiao must normalize to mcr');
+  const aliasGuest = Wk.parseInviteQuery('?tid=a1b2c3d4&host=Mei&style=sichuan', 'zh');
+  assert.equal(aliasGuest.style, 'sc', 'Guest invite style=sichuan must normalize to sc');
+
+  // 2c-seo. EN Mahjong Night meta description stays <= 155 chars (no Google SERP truncation)
+  const enNightHtml = fs.readFileSync(path.join(ROOT, 'en', 'tools', 'weekend-table', 'index.html'), 'utf8');
+  const enDescMatch = enNightHtml.match(/<meta name="description" content="([^"]+)">/);
+  assert.ok(enDescMatch && enDescMatch[1].length <= 155, `EN Mahjong Night meta description too long (${enDescMatch ? enDescMatch[1].length : 0} chars)`);
 
   // 2d. 20 curated 60-sec Table Challenges across 4 rulesets & zero Chinese leaks in English
   for (const st of ['american', 'hk', 'sc', 'mcr']) {
