@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
 // 1. TDK, canonical, favicon, OG, Twitter Card
-assert.match(html, /<title>[^<]*免费在线麻将网页版[^<]*雀步[^<]*<\/title>/, 'Title must contain target keywords and brand');
+assert.match(html, /<title>[^<]*免费4人麻将网页版[^<]*雀步[^<]*<\/title>/, 'Title must contain target keywords and brand');
 assert.match(html, /<meta name="description" content="[^"]{60,}"/, 'Meta description must be present and descriptive');
 assert.match(html, /<meta name="robots" content="index,\s*follow"/, 'Robots meta must allow indexing');
 assert.match(html, /<link rel="canonical" href="https:\/\/mahjongsteps\.com\/"/, 'Canonical URL must point to production root');
@@ -38,6 +38,7 @@ const mainMatch = html.match(/<main id="app" data-prerendered="zh">([\s\S]*?)<\/
 assert.ok(mainMatch, '<main id="app" data-prerendered="zh"> must exist');
 const mainHtml = mainMatch[1];
 assert.match(mainHtml, /<h1>[\s\S]*从第一张牌开始[\s\S]*<\/h1>/, 'Pre-rendered <main> must contain hero H1');
+assert.ok(mainHtml.includes('class="ms-trust-bar"'), 'Pre-rendered <main> must include anti-friction trust bar');
 for (const styleName of ['香港麻将', '中国国标麻将', '四川血战到底', '美式麻将']) {
   assert.ok(mainHtml.includes(styleName), `Pre-rendered <main> must include ${styleName}`);
 }

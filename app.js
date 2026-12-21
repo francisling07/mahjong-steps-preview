@@ -265,8 +265,8 @@ const t = () => copy[lang];
 const seoMeta = {
   zh: {
     brand: '雀步 Mahjong Steps',
-    homeTitle: '免费在线麻将网页版 - 免下载即开即玩 | 雀步 Mahjong Steps',
-    homeDesc: '免费在线麻将网页版，免下载、免注册即开即玩！雀步 Mahjong Steps 提供香港麻将、中国国标麻将（MCR）、四川血战到底与美式麻将四套牌桌实战与零基础互动课程，含 125 组番种牌型图解与实时听牌提示，支持简体中文、繁體中文与 English。',
+    homeTitle: '免费4人麻将网页版：3分钟一局随时退出恢复｜免下载免注册｜雀步',
+    homeDesc: '3–5 分钟一局的正宗 4 人麻将网页版（非连连看）！支持随时关闭网页、回来秒级续局，免下载、免注册、无体力限制无限畅玩。涵盖四川血战到底、香港麻将、国标 MCR 与美式麻将，内置 AI 听牌教练与算番器。',
     routes: {
       fullplay: { title: '在线麻将牌桌操练场（免费免下载）', desc: '免下载在线体验香港麻将、中国国标 MCR、四川血战到底与美式麻将实战牌桌，支持实时听牌预览、本地确定性公平洗牌与同牌序 Seed 挑战分享。' },
       guide: { title: '5 分钟学会麻将图文互动指南（零基础速成）', desc: '一页图文 5 分钟看懂认牌、4 组 1 对胡牌公式、摸打流程、吃碰杠胡与四套规则要点，点击直达 AI 教练陪打第一局。' },
@@ -293,8 +293,8 @@ const seoMeta = {
   },
   tw: {
     brand: '雀步 Mahjong Steps',
-    homeTitle: '免費線上麻雀網頁版 - 免下載即開即玩 | 雀步 Mahjong Steps',
-    homeDesc: '免費線上麻雀網頁版，免下載、免註冊即開即玩！雀步 Mahjong Steps 提供香港麻雀、中國國標麻將（MCR）、四川血戰到底與美式麻將四套牌桌實戰與零基礎互動課程，含 125 組番種牌型圖解與即時聽牌提示。',
+    homeTitle: '免費4人麻雀網頁版：3分鐘一局隨時退出恢復｜免下載免註冊｜雀步',
+    homeDesc: '3–5 分鐘一局的正宗 4 人麻雀網頁版（非連連看）！支援隨時關閉網頁、回來秒級續局，免下載、免註冊、無體力限制無限暢玩。涵蓋香港麻雀、國標 MCR、四川血戰到底與美式麻將，內建 AI 聽牌教練與算番器。',
     routes: {
       fullplay: { title: '線上麻雀牌桌操練場（免費免下載）', desc: '免下載線上體驗香港麻雀、中國國標 MCR、四川血戰到底與美式麻將實戰牌桌，支援即時聽牌預覽、本地確定性公平洗牌與同牌序 Seed 挑戰分享。' },
       guide: { title: '5 分鐘學會麻雀圖文互動指南（零基礎速成）', desc: '一頁圖文 5 分鐘看懂認牌、4 組 1 對胡牌公式、摸打流程、吃碰槓胡與四套規則要點，直達 AI 教練陪打第一局。' },
@@ -321,8 +321,8 @@ const seoMeta = {
   },
   en: {
     brand: 'Mahjong Steps',
-    homeTitle: 'Free 4-Player Authentic Mahjong Online (Not Solitaire) | Mahjong Steps',
-    homeDesc: 'Play authentic 4-player Mahjong free in your browser — NOT tile-matching Solitaire. Practise Hong Kong, Chinese Official (MCR 81 fans), Sichuan Blood Battle, and American Mah Jongg with an AI Target-Route coach, 100% local fair shuffle with shareable Deal Seeds, and Daily 5 WWYD & Scoring puzzles.',
+    homeTitle: '4-Player Mahjong Online (Not Solitaire) – Free, No Sign-Up',
+    homeDesc: 'Play real 4-player Mahjong in 3–5 minutes—close your tab anytime and resume instantly. Free, no sign-up or download. HK, Sichuan, MCR & American vs AI.',
     routes: {
       fullplay: { title: 'Free 4-Player Online Mahjong Table (Not Solitaire)', desc: 'Play authentic 4-player Hong Kong, Chinese Official (MCR), Sichuan Blood Battle, and American Mah Jongg free in your browser with local deterministic shuffle and shareable Deal Seed links.' },
       guide: { title: 'Learn Mahjong in 5 Minutes — Interactive Visual Guide', desc: 'A visual, friend-style guide to 4-player Mahjong tiles, winning hands, turn flow, and Chow/Pung/Kong calls — then play your first hand with an AI coach.' },
@@ -763,6 +763,12 @@ function renderHome() {
     : lang === 'tw'
       ? '完整 144 張麻雀牌圖鑑速查表（含名稱與數字）'
       : '完整 144 张麻将牌图鉴速查表（含名称与数字）';
+  const trustItems = lang === 'en'
+    ? ['✓ 3–5 min hands', '✓ Close & resume anytime', '✓ No sign-up or download', '✓ Unlimited free vs AI', '✓ Real 4-player (not Solitaire)']
+    : lang === 'tw'
+      ? ['✓ 3–5 分鐘一局', '✓ 隨時退出秒級恢復', '✓ 免下載免註冊', '✓ 無限免費無體力限制', '✓ 正宗 4 人非連連看']
+      : ['✓ 3–5 分钟一局', '✓ 随时退出秒级恢复', '✓ 免下载免注册', '✓ 无限免费无体力限制', '✓ 正宗 4 人非连连看'];
+  const trustAria = lang === 'en' ? 'Key highlights' : lang === 'tw' ? '核心優勢' : '核心优势';
   return `<section class="hero">
     <div>
       <div class="eyebrow">${c.eyebrow}</div>
@@ -775,6 +781,7 @@ function renderHome() {
         <a class="btn alt" href="${linkBase}${prefix}tools/weekend-table/?from=home" style="text-decoration:none"${extAttrs}>${nightHeroLabel}</a>
         <button class="btn alt" data-mode="begin">${c.start}</button>
       </div>
+      <ul class="ms-trust-bar" aria-label="${trustAria}">${trustItems.map(item => `<li class="ms-trust-chip">${item}</li>`).join('')}</ul>
       <div class="caption">${c.note}</div>
     </div>
     <div class="illustration" aria-hidden="true">

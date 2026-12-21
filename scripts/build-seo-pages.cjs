@@ -10,7 +10,7 @@ const vm = require('node:vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const ORIGIN = 'https://mahjongsteps.com';
-const LASTMOD = '2026-12-17';
+const LASTMOD = '2026-12-21';
 
 // Load project data modules safely in a minimal sandbox
 function loadDataModules() {
@@ -464,13 +464,23 @@ function renderHeroBoardHtml(rootRel, boardFooter) {
           </div>`;
 }
 
+function renderTrustBarHtml(lang) {
+  const items = lang === 'en'
+    ? ['✓ 3–5 min hands', '✓ Close & resume anytime', '✓ No sign-up or download', '✓ Unlimited free vs AI', '✓ Real 4-player (not Solitaire)']
+    : lang === 'tw'
+      ? ['✓ 3–5 分鐘一局', '✓ 隨時退出秒級恢復', '✓ 免下載免註冊', '✓ 無限免費無體力限制', '✓ 正宗 4 人非連連看']
+      : ['✓ 3–5 分钟一局', '✓ 随时退出秒级恢复', '✓ 免下载免注册', '✓ 无限免费无体力限制', '✓ 正宗 4 人非连连看'];
+  const aria = lang === 'en' ? 'Key highlights' : lang === 'tw' ? '核心優勢' : '核心优势';
+  return `<ul class="ms-trust-bar" aria-label="${esc(aria)}">${items.map(item => `<li class="ms-trust-chip">${esc(item)}</li>`).join('')}</ul>`;
+}
+
 function buildLocalizedHome(lang) {
   const rootRel = '../';
   const ui = SITE_UI[lang];
   const copy = {
     tw: {
-      title: '免費線上麻雀網頁版 - 免下載即開即玩 | 雀步 Mahjong Steps',
-      desc: '免費線上麻雀網頁版，免下載、免註冊即開即玩！雀步 Mahjong Steps 提供香港麻雀、中國國標麻將（MCR）、四川血戰到底與美式麻將四套牌桌實戰與零基礎互動課程，含 125 組番種牌型圖解與即時聽牌提示。',
+      title: '免費4人麻雀網頁版：3分鐘一局隨時退出恢復｜免下載免註冊｜雀步',
+      desc: '3–5 分鐘一局的正宗 4 人麻雀網頁版（非連連看）！支援隨時關閉網頁、回來秒級續局，免下載、免註冊、無體力限制無限暢玩。涵蓋香港麻雀、國標 MCR、四川血戰到底與美式麻將，內建 AI 聽牌教練與算番器。',
       keywords: '免費線上麻雀,香港麻雀,香港麻雀計番,國標麻將,四川血戰到底,美式麻將,麻雀教學,雀步',
       navLabel: '主導覽',
       nav: { home: '首頁', guide: '5 分鐘入門', daily: '每日 5 題', vault: '盲盒與收藏', learn: '選擇玩法' },
@@ -507,8 +517,8 @@ function buildLocalizedHome(lang) {
       footDesc: '一個為學習而生的麻雀練習場'
     },
     en: {
-      title: 'Free 4-Player Authentic Mahjong Online (Not Solitaire) | Mahjong Steps',
-      desc: 'Play authentic 4-player Mahjong online free — NOT tile-matching Solitaire. Hong Kong, MCR (81 fans), Sichuan & American tables with AI coach and Daily 5 puzzles.',
+      title: '4-Player Mahjong Online (Not Solitaire) – Free, No Sign-Up',
+      desc: 'Play real 4-player Mahjong in 3–5 minutes—close your tab anytime and resume instantly. Free, no sign-up or download. HK, Sichuan, MCR & American vs AI.',
       keywords: '4-player mahjong online, four player mahjong, 4 person mahjong, authentic mahjong not solitaire, free online mahjong, learn mahjong, daily mahjong puzzle, hong kong mahjong scoring, mcr mahjong 81 fans, sichuan mahjong rules, american mahjong guide',
       navLabel: 'Primary navigation',
       nav: { home: 'Home', guide: '5-Min Guide', daily: 'Daily 5', vault: 'Vault & Box', learn: 'Explore styles' },
@@ -674,6 +684,7 @@ function buildLocalizedHome(lang) {
             <a class="btn alt" href="${rootRel}${lang}/tools/weekend-table/?from=home" style="text-decoration:none">${esc(lang === 'en' ? 'Host a Mahjong Night →' : '發起麻雀局 →')}</a>
             <button class="btn alt" data-mode="begin">${esc(copy.btnCourse)}</button>
           </div>
+          ${renderTrustBarHtml(lang)}
           <div class="caption">${esc(copy.caption)}</div>
           <noscript>
             <p class="noscript-banner">${esc(copy.noscript)}</p>
@@ -793,8 +804,8 @@ function buildGuidePage(lang) {
     },
     en: {
       crumb: '5-Minute Guide',
-      title: 'How to Play 4-Player Mahjong: 5-Min Rules & Setup (Not Solitaire) | Mahjong Steps',
-      desc: 'Learn how to play and set up authentic 4-player Mahjong (Not Solitaire) in 5 minutes: table setup, 13-tile deal, 4 sets + 1 pair formula, Chow/Pung/Kong & free AI table.',
+      title: 'How to Play 4-Player Mahjong in 5 Minutes (Not Solitaire)',
+      desc: 'Learn real 4-player Mahjong fast: 13-tile deal, 4 sets + 1 pair, Chow/Pung/Kong & winning hands, then practice free in your browser with no sign-up.',
       keywords: 'how to play 4 player mahjong, how to play mahjong 4 players, how to set up mahjong for 4 players, 4 player mahjong, four player mahjong, 4 person mahjong, mahjong rules not solitaire',
       h1: 'How to Play 4-Player Mahjong in 5 Minutes: Rules & Setup (Not Solitaire)',
       lead: 'Real 4-player (four-person) table Mahjong — never tile-matching Solitaire. Learn how to set up the table, deal 13 tiles, and win with 4 sets + 1 pair, then play your first hand with a live AI coach.',
@@ -927,8 +938,8 @@ function buildHKPage(lang) {
     },
     en: {
       crumb: 'Hong Kong Mahjong',
-      title: 'Hong Kong Mahjong Scoring Chart & Faan Table (30 Patterns) | Mahjong Steps',
-      desc: 'Complete Hong Kong Mahjong scoring table & faan chart with visual tile examples for all 30 patterns (3-faan minimum, 10-faan limit), plus a free AI practice table.',
+      title: 'Hong Kong Mahjong Scoring Chart & 30 Faan Table | Mahjong Steps',
+      desc: 'Visual Hong Kong Mahjong faan chart (30 patterns, 3-faan min, 10-faan cap) with tile examples + unlimited free browser table vs AI—no sign-up needed.',
       keywords: 'hong kong mahjong scoring table, hk mahjong faan, hong kong mahjong scoring chart, hong kong mahjong faan table, hong kong mahjong rules, 3 faan minimum mahjong',
       h1: 'Hong Kong Mahjong Scoring Chart & Faan Table (All 30 Patterns)',
       lead: 'Built on the classic no-flower HKMA baseline: 3-faan minimum to win, 10-faan limit cap. Browse all 30 scoring patterns with visual example hands below, then practise free online (with an optional 4-faan Seven Pairs house-rule toggle).',
@@ -1033,8 +1044,8 @@ function buildMCRPage(lang) {
     },
     en: {
       crumb: 'MCR 81 Patterns',
-      title: 'Chinese Official Mahjong (MCR) All 81 Scoring Patterns — Visual Guide | Mahjong Steps',
-      desc: 'Complete visual chart of all 81 Chinese Official (MCR) Mahjong scoring patterns from 88 points down to 1 point, with 14-tile example hands, 8-point minimum rules, and a free online MCR practice table.',
+      title: 'Chinese Official Mahjong (MCR) All 81 Fans Chart | Mahjong Steps',
+      desc: 'Complete visual guide to all 81 Chinese Official (MCR) Mahjong scoring patterns (88 pts to 1 pt, 8-pt min) plus a free, no-login browser practice table.',
       keywords: 'chinese official mahjong, mcr mahjong 81 fans, mcr scoring chart, 8 point minimum mahjong, mahjong competition rules',
       h1: 'Chinese Official Mahjong (MCR): All 81 Scoring Patterns',
       lead: 'Under Mahjong Competition Rules (MCR), a winning hand must score at least 8 points before bonus flower tiles (+1 pt each). Jump straight to any tier below to inspect all 81 official patterns with visual 14-tile examples.',
@@ -1136,8 +1147,8 @@ function buildSichuanPage(lang) {
     },
     en: {
       crumb: 'Sichuan Blood Battle',
-      title: 'Sichuan Blood Battle Mahjong Rules, Missing Suit & Scoring | Mahjong Steps',
-      desc: 'Learn Sichuan Blood Battle (Xuezhan Daodi) Mahjong rules fast: 108 suited tiles only, choose a missing suit, no Chows, continuous play after wins, root multipliers, and 9 visual hand examples.',
+      title: 'Sichuan Blood Battle Mahjong Rules & Scoring | Mahjong Steps',
+      desc: 'Learn Sichuan Blood Battle (Xuezhan Daodi) rules: 108 tiles, missing suit, no Chows, root x2 multipliers & 9 visual hands. Practice free with no sign-up.',
       keywords: 'sichuan mahjong rules, blood battle mahjong, xuezhan daodi, sichuan mahjong missing suit, sichuan mahjong scoring',
       h1: 'Sichuan Blood Battle Mahjong: Rules, Missing Suit & Scoring Guide',
       lead: 'Played with just 108 suited tiles (Characters, Dots, Bamboo — zero Winds or Dragons), Sichuan Blood Battle is fast, action-packed, and beginner-friendly. Master the 3 core rules and 9 visual scoring patterns below.',
@@ -1249,9 +1260,9 @@ function buildAmericanPage(lang) {
     },
     en: {
       crumb: 'American Mah Jongg',
-      title: 'American Mah Jongg Guide: Charleston Pass, Jokers & Practice Table | Mahjong Steps',
-      desc: 'Learn American Mah Jongg fast: 152 tiles including 8 Jokers, the Charleston 3-tile pass, Joker substitution and on-table exchange rules, visual teaching card lines, and a free online practice table.',
-      keywords: 'american mah jongg rules, how to play american mahjong, charleston mahjong pass, mahjong joker rules, free american mahjong practice',
+      title: 'Free American Mah Jongg Online – No Sign-Up, Unlimited Practice',
+      desc: 'Free online American Mah Jongg alternative: 152 tiles, 8 Jokers, Charleston passing & learning card. No sign-up, no download, 3–5 min pause/resume hands.',
+      keywords: 'american mah jongg rules, how to play american mahjong, charleston mahjong pass, mahjong joker rules, free american mahjong practice, free ILoveMahj alternative, Real Mah Jongg free alternative, american mahjong online no sign up',
       h1: 'American Mah Jongg Guide: Charleston Pass, Jokers & Card Lines',
       lead: 'American Mah Jongg uses 152 tiles (including 8 Flowers and 8 wild Jokers) and revolves around completing target patterns on a hand card after the opening Charleston pass.',
       cta1: 'Play American Mah Jongg Free →',
@@ -1263,6 +1274,20 @@ function buildAmericanPage(lang) {
         ['Target Hand Card Lines', 'Instead of generic 4 sets + 1 pair, every win matches a specific line on the hand card. Mahjong Steps uses original teaching card lines for free practice (not an official NMJL card).']
       ],
       secPatterns: '5 Original Teaching Card Lines & Joker Rules',
+      compareTitle: 'Free American Mah Jongg Online Alternative (No Sign-Up or Subscription)',
+      compareCols: ['Feature', 'Paid Online Lobbies (e.g. ILoveMahj / Real Mah Jongg)', 'Mahjong Steps (Free Browser Trainer)'],
+      compareRows: [
+        ['Price & Account', 'Monthly/annual subscription + required account', '100% Free · No sign-up or credit card'],
+        ['Session Length', '25–45 min live lobby matches with turn timers', '3–5 min hands vs AI · Close tab & resume anytime'],
+        ['Practice Limits', 'Trial limits or paid tiers for bots/drills', 'Unlimited free hands & Charleston drills'],
+        ['Card Used', 'Official annual NMJL copyrighted card', 'Original beginner-friendly learning card (for learning rules & mechanics)'],
+        ['Best For', 'Competitive live multiplayer with official annual NMJL card', 'Quick 5-min coffee-break practice, beginners & Charleston/Joker refreshers']
+      ],
+      faqTitle: 'American Mah Jongg Online Practice FAQ',
+      faqs: [
+        ['Is there a free American Mah Jongg practice site with no sign-up or download?', 'Yes. Mahjong Steps runs directly in your browser with zero sign-up, zero download, and unlimited free hands vs AI—including a dedicated Charleston & Joker rules trainer. You can close the tab mid-hand and resume instantly.'],
+        ['How is Mahjong Steps different from ILoveMahj or Real Mah Jongg?', 'Paid platforms like ILoveMahj and Real Mah Jongg offer live multiplayer using the copyrighted annual NMJL card. Mahjong Steps is a free, single-player browser alternative focused on 3–5 minute pause-and-resume practice hands, learning Charleston/Joker mechanics, and quick table refreshers without subscriptions or login walls.']
+      ],
       bannerTitle: 'Practise the Charleston & Joker Swaps Risk-Free Online',
       bannerDesc: 'Step-by-step pass direction prompts and live Joker exchange buttons right in your browser.'
     }
@@ -1273,6 +1298,29 @@ function buildAmericanPage(lang) {
     <p class="sp-fan-desc">${esc(pick(item.description, lang))}</p>
     ${renderHand(item.example, lang, rootRel)}
   </article>`).join('');
+
+  const compareSectionHtml = c.compareRows
+    ? `<section class="sp-sec">
+      <h2>${esc(c.compareTitle)}</h2>
+      <div class="sp-quick-table-wrap">
+        <table class="sp-quick-table">
+          <thead><tr>${c.compareCols.map(col => `<th>${esc(col)}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${c.compareRows.map(([feat, paid, free], idx) => `<tr><td><strong>${esc(feat)}</strong></td><td>${esc(paid)}</td><td>${idx === 3 ? esc(free) : `<strong>${esc(free)}</strong>`}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>`
+    : '';
+
+  const faqSectionHtml = c.faqs
+    ? `<section class="sp-sec">
+      <h2>${esc(c.faqTitle)}</h2>
+      <div class="seo-faq">
+        ${c.faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+      </div>
+    </section>`
+    : '';
 
   const bodyHtml = `
     ${breadcrumbHtml(lang, rootRel, c.crumb)}
@@ -1302,18 +1350,28 @@ function buildAmericanPage(lang) {
       <h2>${esc(c.secPatterns)}</h2>
       <div class="sp-fan-list">${cards}</div>
     </section>
+    ${compareSectionHtml}
+    ${faqSectionHtml}
     <section class="sp-banner">
       <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
       <a class="btn" href="${appHref(lang, 'play/am', rootRel)}">${esc(c.cta1)}</a>
     </section>`;
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      breadcrumbLd('american-mahjong', lang, c.crumb),
-      { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: SITE_UI[lang].htmlLang, image: ogImageFor(lang).url }
-    ]
-  };
+  const graph = [
+    breadcrumbLd('american-mahjong', lang, c.crumb),
+    { '@type': 'Article', headline: c.h1, description: c.desc, inLanguage: SITE_UI[lang].htmlLang, image: ogImageFor(lang).url }
+  ];
+  if (c.faqs) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: c.faqs.map(([q, a]) => ({
+        '@type': 'Question',
+        name: q,
+        acceptedAnswer: { '@type': 'Answer', text: a }
+      }))
+    });
+  }
+  const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
 
   return wrapPage({ slug: 'american-mahjong', lang, title: c.title, desc: c.desc, keywords: c.keywords, jsonLd, bodyHtml });
 }
@@ -1383,8 +1441,8 @@ function buildTilesPage(lang) {
     },
     en: {
       crumb: 'All 144 Mahjong Tiles',
-      title: 'All 144 Mahjong Tiles Chart: Names, Numbers & Visual Guide | Mahjong Steps',
-      desc: 'Printable visual chart of all 144 Mahjong tiles (43 unique designs with English corner indices): Dots, Bamboos, Characters, Winds, Dragons, Flowers & American Jokers — for authentic 4-player Mahjong (Not Solitaire).',
+      title: 'All 144 Mahjong Tiles Chart: Names & Numbers | Mahjong Steps',
+      desc: 'Visual chart of all 144 Mahjong tiles (43 designs with English indices): Dots, Bamboos, Characters, Winds, Dragons, Flowers & Jokers—4-player, not Solitaire.',
       keywords: 'all mahjong tiles, mahjong tiles chart, 144 mahjong tiles, mahjong tile names and numbers, printable mahjong tile chart, mahjong number tiles, mahjong tiles sequence, chinese mahjong tile names',
       h1: 'All 144 Mahjong Tiles Chart: Names, Numbers & Visual Guide',
       lead: 'A complete authentic 4-player Mahjong set (not tile-matching Solitaire) contains 136 to 144 tiles — or 152 with American Jokers — built from 43 unique tile designs with crisp English corner indices. Jump to any suit below or print this chart for your weekend table.',
@@ -1502,7 +1560,7 @@ function buildPlayPage(lang) {
   const c = {
     zh: {
       crumb: '免费在线麻将牌桌',
-      title: '免费在线麻将网页版：免下载 AI 教练陪打与四套牌桌操练场 | 雀步',
+      title: '在线玩4人麻将免费网页版：随时暂停续局、免下载免注册｜雀步',
       desc: '免下载、免注册打开浏览器即玩的免费在线麻将网页版！支持香港麻将、中国国标 MCR、四川血战到底与美式麻将四套实战牌桌，内置 AI 切牌/吃碰杠目标路线建议、实时听牌预览与免费桌布盲盒。',
       keywords: '免费在线麻将,在线麻将网页版,单机麻将网页版,AI麻将练习,免下载麻将游戏',
       h1: '免费在线麻将网页版：四套牌桌 + AI 教练陪打',
@@ -1520,7 +1578,7 @@ function buildPlayPage(lang) {
     },
     tw: {
       crumb: '免費線上麻雀牌桌',
-      title: '免費線上麻雀網頁版：免下載 AI 教練陪打與四套牌桌操練場 | 雀步',
+      title: '線上玩4人麻雀免費網頁版：隨時暫停續局、免下載免註冊｜雀步',
       desc: '免下載、免註冊打開瀏覽器即玩的免費線上麻雀網頁版！支援香港麻雀、中國國標 MCR、四川血戰到底與美式麻將四套實戰牌桌，內建 AI 切牌／吃碰槓建議、本地確定性公平洗牌與同牌序 Seed 挑戰連結。',
       keywords: '免費線上麻雀,線上麻雀網頁版,單機麻雀網頁版,AI麻雀練習',
       h1: '免費線上麻雀網頁版：四套牌桌 + AI 教練陪打',
@@ -1538,8 +1596,8 @@ function buildPlayPage(lang) {
     },
     en: {
       crumb: 'Play 4-Player Online',
-      title: 'Play Free 4-Player Authentic Mahjong Online (Not Solitaire) | Mahjong Steps',
-      desc: 'Play free 4-player Mahjong online in your browser — NOT Solitaire. Hong Kong, Sichuan, MCR & American tables with AI coaching, local fair shuffle & Deal Seeds.',
+      title: 'Play 4-Player Mahjong Online Free – No Download, Pause Anytime',
+      desc: 'Play 3–5 minute real 4-player Mahjong in your browser—no download, no sign-up, unlimited AI hands. Close anytime and resume mid-hand. Not Solitaire.',
       keywords: 'play 4-player mahjong online free, four player mahjong, 4 person mahjong, authentic mahjong not solitaire, free browser mahjong game, online mahjong practice with AI, hong kong mahjong online, mcr mahjong online, sichuan mahjong online',
       h1: 'Play Free 4-Player Authentic Mahjong Online (Not Solitaire)',
       lead: 'Launch a genuine 4-player table directly in your browser — never tile-matching Solitaire, never a paywall, completely SFW. Includes live AI Target-Route coaching, 100% local deterministic shuffle (with shareable Deal Seed challenge links), and adjustable pacing.',
@@ -1567,6 +1625,7 @@ function buildPlayPage(lang) {
         <a class="btn alt" href="${appHref(lang, 'daily', rootRel)}">${esc(ui.ctaDaily)}</a>
         <a class="btn alt" href="${appHref(lang, 'coach/hk', rootRel)}">${esc(ui.ctaCoach)}</a>
       </div>
+      ${renderTrustBarHtml(lang)}
     </section>
     <section class="sp-sec">
       <h2>${esc(lang === 'en' ? 'Choose Your 4-Player Table' : (lang === 'tw' ? '選擇牌桌玩法即刻開局' : '选择牌桌玩法即刻开局'))}</h2>
@@ -1662,8 +1721,8 @@ function buildDailyPuzzlePage(lang) {
     },
     en: {
       crumb: 'Daily 5 Mahjong Puzzles',
-      title: 'Daily 5 Mahjong Puzzles — WWYD Discard Efficiency & Scoring Trainer | Mahjong Steps',
-      desc: 'Train 4-player Mahjong in 2 minutes a day like chess puzzles (Not Solitaire). Solve 5 deterministic daily puzzles — 3 WWYD Shanten/Ukeire discard problems + 2 real-engine Hong Kong, MCR & Sichuan scoring hands — and share your Wordle-style Emoji result.',
+      title: 'Daily Mahjong Quiz & Unlimited Practice – Free, No Login',
+      desc: 'Solve 5 daily Mahjong discard & scoring puzzles—then keep going in Unlimited Practice mode. Free, no login, works in 2–5 minutes on mobile or desktop.',
       keywords: 'daily mahjong puzzle, mahjong discard trainer, what would you discard mahjong, mahjong wwyd practice, mahjong scoring trainer, shanten ukeire trainer',
       h1: 'Daily 5 Mahjong Puzzles: WWYD Discard & Scoring Trainer',
       lead: 'Sharpen your 4-player Mahjong instincts in 2 minutes a day — just like chess tactics puzzles. Every day features the same 5 deterministic puzzles worldwide (3 WWYD tile-efficiency + 2 real-engine scoring hands) with instant Shanten/Ukeire breakdowns and a Wordle-style share card.',
@@ -1799,8 +1858,8 @@ function buildWaitCalculatorPage(lang) {
     },
     en: {
       crumb: 'Wait & Discard Calculator',
-      title: 'Mahjong Wait & Discard Calculator (Shanten & Ukeire Tenpai Tool) | Mahjong Steps',
-      desc: 'Free online Mahjong wait calculator & WWYD discard efficiency trainer: enter 13 tiles to see every Tenpai wait and live count, or 14 tiles to compare Top 5 discards by Shanten and Ukeire.',
+      title: 'Free Mahjong Wait & Shanten Calculator – Online, No Login',
+      desc: 'Instant online Mahjong wait & discard calculator (no sign-up): enter 13 tiles for Tenpai waits or 14 tiles to compare Top 5 discards by Shanten & Ukeire.',
       keywords: 'mahjong wait calculator, mahjong tenpai calculator, mahjong discard calculator, shanten ukeire calculator, mahjong wwyd calculator, what tiles am i waiting on mahjong',
       eyebrow: 'FREE MAHJONG SHANTEN & UKEIRE TOOL',
       h1: 'Mahjong Wait & Discard Efficiency Calculator (Tenpai / Shanten / Ukeire)',
@@ -1940,8 +1999,8 @@ function buildHKFaanCalculatorPage(lang) {
     },
     en: {
       crumb: 'HK Faan Calculator',
-      title: 'Hong Kong Mahjong Faan Calculator (3-Faan Min · 10-Faan Cap) | Mahjong Steps',
-      desc: 'Free online Hong Kong Mahjong faan & scoring calculator: enter 14 concealed tiles or Chow/Pung/Kong melds, toggle self-draw, round/seat wind & Seven Pairs to see itemized faan and payout.',
+      title: 'Hong Kong Mahjong Faan Calculator – Free Online Scorer',
+      desc: 'Free online Hong Kong Mahjong faan calculator (no login): enter concealed tiles or melds, toggle self-draw, winds & 7 Pairs for instant itemized faan.',
       keywords: 'hong kong mahjong faan calculator, hk mahjong scoring calculator, hong kong mahjong score calculator, mahjong faan calculator, 3 faan minimum calculator',
       eyebrow: 'FREE HONG KONG MAHJONG SCORING TOOL',
       h1: 'Hong Kong Mahjong Faan & Points Calculator (3-Faan Min · 10-Faan Limit)',
@@ -2085,8 +2144,8 @@ function buildWeekendTablePage(lang) {
     },
     en: {
       crumb: 'Mahjong Night',
-      title: 'Mahjong Night: Invite 3 Friends & 60-Sec Table Challenge | Mahjong Steps',
-      desc: 'Host a free 4-player Mahjong Night in 10s with a shared 60-sec Table Challenge for American, Hong Kong, Sichuan & MCR Mahjong — no app or sign-up.',
+      title: 'Mahjong Night: 4-Player Invite & 60-Sec Challenge | Mahjong Steps',
+      desc: 'Create a free Mahjong Night invite in 10 seconds with a 60-second same-hand Table Challenge for American, HK, Sichuan or MCR Mahjong—no app or sign-up.',
       keywords: 'mahjong night invite, host mahjong night, mahjong table challenge, charleston challenge with friends, 4 player mahjong night, mahjong beginner warmup',
       eyebrow: 'MAHJONG NIGHT · INVITE FRIENDS · WARM UP TOGETHER',
       h1: 'Mahjong Night: Invite 3 Friends & Play a 60-Sec Table Challenge',
@@ -2252,8 +2311,8 @@ function buildSichuanFanCalculatorPage(lang) {
     },
     en: {
       crumb: 'Sichuan Fan Calculator',
-      title: 'Sichuan Blood Battle Mahjong Fan Calculator (Missing Suit, Roots & Cap) | Mahjong Steps',
-      desc: 'Free online Sichuan Blood Battle (Xuezhan Daodi) Mahjong fan & multiplier calculator: verify Missing Suit (Piggy), auto-count Roots (x2), score Full Flush, Seven Pairs, Dragon Seven Pairs & 3/4/5-fan caps with shareable hand links.',
+      title: 'Sichuan Mahjong Fan Calculator – Free Online Scorer (No Login)',
+      desc: 'Free online Sichuan Blood Battle fan calculator: check Missing Suit, auto-count Roots (x2), Seven Pairs, Full Flush & 3/4/5-fan caps. No sign-up required.',
       keywords: 'sichuan mahjong fan calculator, sichuan blood battle scoring calculator, xuezhan daodi calculator, sichuan mahjong roots multiplier, mahjong missing suit piggy check',
       eyebrow: 'FREE SICHUAN BLOOD BATTLE SCORING TOOL',
       h1: 'Sichuan Blood Battle Mahjong Fan & Multiplier Calculator',
@@ -2436,8 +2495,8 @@ function buildAmericanTrainerPage(lang) {
     },
     en: {
       crumb: 'Charleston & Joker Trainer',
-      title: 'American Mah Jongg Charleston Simulator & Joker Rules Quiz (10 Scenarios) | Mahjong Steps',
-      desc: 'Free interactive American Mah Jongg trainer: drill First & Second Charleston (R-A-L / L-A-R), Blind Pass & Courtesy Pass with a live Joker Guard, plus 10 real-world Joker table-dispute quizzes.',
+      title: 'American Mah Jongg Charleston & Joker Trainer – Free Online',
+      desc: 'Free unlimited American Mah Jongg Charleston simulator (R-A-L / L-A-R, Blind & Courtesy Pass) with live Joker Guard + 10 Joker dispute quizzes. No login.',
       keywords: 'american mah jongg charleston practice, charleston mahjong simulator, american mahjong joker rules quiz, blind pass mahjong, courtesy pass mahjong, can you pass a joker in charleston',
       eyebrow: 'AMERICAN MAH JONGG · CHARLESTON & JOKER TRAINER',
       h1: 'American Mah Jongg Charleston Pass Simulator & Joker Rules Trainer',

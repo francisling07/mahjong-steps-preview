@@ -21,9 +21,12 @@ function urlToFile(url) {
   return path.join(ROOT, rel, 'index.html');
 }
 
-// 2. Audit every single one of the 24 pages
+// 2. Audit every single one of the 42 pages
 let checkedAssets = 0;
 let checkedLinks = 0;
+const seenTitles = new Set();
+const seenDescs = new Set();
+const decodeEnt = s => String(s || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
 for (const url of locs) {
   const file = urlToFile(url);
@@ -40,14 +43,40 @@ for (const url of locs) {
     assert.ok(locSet.has(m[1]), `${relPath}: hreflang="${hl}" target not in sitemap: ${m[1]}`);
   }
 
-  // Core metadata + JSON-LD
-  assert.ok(/<title>[^<]{12,}<\/title>/.test(html), `${relPath}: missing or too short <title>`);
-  assert.ok(/<meta name="description" content="[^"]{40,}">/.test(html), `${relPath}: missing or too short description`);
+  // Core metadata + JSON-LD + uniqueness + OG/Twitter sync
+  const titleM = html.match(/<title>([^<]{12,})<\/title>/);
+  const descM = html.match(/<meta name="description" content="([^"]{40,})">/);
+  assert.ok(titleM, `${relPath}: missing or too short <title>`);
+  assert.ok(descM, `${relPath}: missing or too short description`);
+  const decodedTitle = decodeEnt(titleM[1]);
+  const decodedDesc = decodeEnt(descM[1]);
+  assert.ok(!seenTitles.has(decodedTitle), `${relPath}: duplicate <title>: ${decodedTitle}`);
+  assert.ok(!seenDescs.has(decodedDesc), `${relPath}: duplicate meta description: ${decodedDesc}`);
+  seenTitles.add(decodedTitle);
+  seenDescs.add(decodedDesc);
+  assert.ok(html.includes(`property="og:title" content="${titleM[1]}"`), `${relPath}: og:title must match <title>`);
+  assert.ok(html.includes(`property="og:description" content="${descM[1]}"`), `${relPath}: og:description must match meta description`);
+  assert.ok(html.includes(`name="twitter:title" content="${titleM[1]}"`), `${relPath}: twitter:title must match <title>`);
+  assert.ok(html.includes(`name="twitter:description" content="${descM[1]}"`), `${relPath}: twitter:description must match meta description`);
   assert.ok(html.includes('property="og:image"') && html.includes('name="twitter:card"'), `${relPath}: missing OG/Twitter tags`);
   const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(ldMatch, `${relPath}: missing JSON-LD`);
   const parsedLd = JSON.parse(ldMatch[1]);
   assert.ok(parsedLd['@context'] === 'https://schema.org', `${relPath}: invalid JSON-LD @context`);
+
+  // V4 English Title (<= 68 chars) & Meta Description (<= 160 chars) strict SERP bounds
+  if (url.startsWith(`${ORIGIN}/en/`)) {
+    assert.ok(decodedTitle.length <= 68, `${relPath}: EN title exceeds 68 chars (${decodedTitle.length}): ${decodedTitle}`);
+    assert.ok(decodedDesc.length <= 160, `${relPath}: EN meta description exceeds 160 chars (${decodedDesc.length}): ${decodedDesc}`);
+  }
+
+  // V4 Anti-Friction Trust Bar on all 3 homes + all 3 /play/ pages
+  if (
+    url === `${ORIGIN}/` || url === `${ORIGIN}/tw/` || url === `${ORIGIN}/en/` ||
+    url === `${ORIGIN}/play/` || url === `${ORIGIN}/tw/play/` || url === `${ORIGIN}/en/play/`
+  ) {
+    assert.ok(html.includes('class="ms-trust-bar"') && (html.match(/class="ms-trust-chip"/g) || []).length === 5, `${relPath}: must render 5 anti-friction trust chips`);
+  }
 
   // Verify every relative CSS/img asset & internal HTML link resolves on disk
   for (const [, src] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
@@ -73,6 +102,12 @@ for (const url of locs) {
   }
   if (url.includes('/american-mahjong/')) {
     assert.equal((html.match(/class="sp-fan-card"/g) || []).length, 5, `${relPath}: must render all 5 American pattern cards`);
+    if (url.startsWith(`${ORIGIN}/en/`)) {
+      assert.ok(html.includes('Free American Mah Jongg Online Alternative (No Sign-Up or Subscription)'), `${relPath}: missing V4 comparison section`);
+      assert.ok(html.includes('ILoveMahj') && html.includes('Real Mah Jongg'), `${relPath}: comparison table must reference ILoveMahj & Real Mah Jongg objectively`);
+      const faqNode = parsedLd['@graph'].find(x => x['@type'] === 'FAQPage');
+      assert.ok(faqNode && Array.isArray(faqNode.mainEntity) && faqNode.mainEntity.length === 2, `${relPath}: must include 2-item FAQPage JSON-LD`);
+    }
   }
   if (url.includes('/mahjong-tiles/')) {
     assert.equal((html.match(/class="sp-tile-fig"/g) || []).length, 43, `${relPath}: must render all 43 Mahjong tiles`);
@@ -81,7 +116,7 @@ for (const url of locs) {
       assert.ok(html.includes(`href="${anchor}"`), `${relPath}: missing quick jump anchor ${anchor}`);
     }
     if (url.startsWith(`${ORIGIN}/en/`)) {
-      assert.ok(html.includes('<title>All 144 Mahjong Tiles Chart: Names, Numbers &amp; Visual Guide | Mahjong Steps</title>'), `${relPath}: EN tiles title must match P1-D target`);
+      assert.ok(html.includes('<title>All 144 Mahjong Tiles Chart: Names &amp; Numbers | Mahjong Steps</title>'), `${relPath}: EN tiles title must match V4 target`);
     }
   }
   if (url.includes('/daily-mahjong-puzzle/')) {
