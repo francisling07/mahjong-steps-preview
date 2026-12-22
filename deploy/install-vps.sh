@@ -3,7 +3,7 @@
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 domain=mahjongsteps.com
-revision=${1:-128498642447c7059f81bd178775e946c183b16f}
+revision=${1:-e4c50f4d7f20581caedf33c36ef185d18e445950}
 base=/srv/mahjongsteps
 if [[ $(id -u) != 0 ]]; then
   echo '请以 root 运行。' >&2
