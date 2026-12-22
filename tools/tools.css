@@ -494,3 +494,83 @@ button.mj-mn-cseat:hover .mj-mn-avatar{transform:scale(1.06)}
   .mj-mn-big-hand.is-compact .mj-mn-big-tile .tile{width:38px;height:54px}
   .mj-mn-reveal-tiles .tile{width:50px;height:70px}
 }
+
+/* === V5: MCR 81-Fan Calculator, Scoring Quiz & Efficiency Trainer === */
+.mj-mcr-hand-slot,.mj-mcr-q-tile{position:relative;display:inline-flex;align-items:flex-end}
+.mj-mcr-pick-win{position:relative;border:0;padding:0;background:none;cursor:pointer;line-height:0;transition:transform .14s ease}
+.mj-mcr-pick-win:hover{transform:translateY(-4px)}
+.mj-mcr-pick-win .tile,.mj-mcr-q-tile .tile,.mj-mcr-eff-tile .tile{width:44px;height:62px;border-bottom:4px solid #166150;box-shadow:0 4px 8px rgba(2,16,11,.42),inset 0 1px 0 #fff}
+.mj-mcr-hand-slot.is-win-slot .tile,.mj-mcr-q-tile.is-win-slot .tile{box-shadow:0 0 0 2.5px #f4cc72,0 6px 14px rgba(0,0,0,.45)}
+.mj-mcr-win-pill{position:absolute;top:-7px;left:50%;transform:translateX(-50%);padding:1px 6px;border-radius:999px;background:#f4cc72;color:#082b22;font-size:10px;font-weight:900;line-height:1.35;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.35);pointer-events:none}
+.mj-mcr-rm-tile{position:absolute;top:-6px;right:-4px;width:17px;height:17px;border:0;border-radius:999px;background:#b93829;color:#fff;font-size:11px;font-weight:900;line-height:17px;padding:0;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.38);opacity:.92}
+.mj-mcr-rm-tile:hover{background:#8f2216;opacity:1}
+
+.mj-mcr-subhead{font-size:13.5px;font-weight:800;color:#08382f;margin:12px 0 8px}
+.mj-mcr-fan-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:10px;background:#faf8f2;border:1px solid #e3ded0;font-size:13.5px;font-weight:750;color:#08382f;text-decoration:none;transition:border-color .15s,background .15s}
+.mj-mcr-fan-item.is-valid{background:#e9f5ee;border-color:#98cbb0;color:#063d30}
+.mj-mcr-fan-item.is-valid:hover{background:#dcf0e5;border-color:#06493e}
+.mj-mcr-fan-item b{color:#06493e;font-size:14px;white-space:nowrap}
+
+.mj-mcr-ex-box{margin:14px 0;padding:13px 15px;border-radius:12px;background:#fff4f2;border:1.5px solid #e3a298;color:#781f15}
+.mj-mcr-ex-title{font-size:13.5px;font-weight:850;color:#8e2519;margin-bottom:7px}
+.mj-mcr-ex-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.55;color:#6e2218}
+.mj-mcr-share-ok{margin:8px 0 0;font-size:13px;font-weight:750;color:#0b5e43}
+
+/* MCR Quiz Components */
+.mj-mcr-mode-switch{display:flex;flex-wrap:wrap;gap:6px}
+.dp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.dp-chip{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:#eef2ea;border:1px solid #d5ddd2;color:#08382f;font-size:12px;font-weight:750}
+.dp-streak-pill{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:#fff4d8;border:1px solid #e2be63;color:#6b420a;font-size:12.5px;font-weight:800}
+.mj-mcr-q-melds{margin-bottom:10px}
+.mj-mcr-q-lbl{font-size:12px;font-weight:800;color:#edd088;letter-spacing:.03em}
+.mj-mcr-answer-box,.mj-mcr-reveal-box{margin-top:16px;padding:16px;border-radius:14px;background:#faf8f2;border:1px solid #e3ded0}
+.mj-mcr-ans-prompt{margin:0 0 10px;font-size:14px;font-weight:750;color:#08382f}
+.mj-mcr-fast-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.mj-mcr-score-input{width:116px;height:40px;padding:0 12px;border-radius:10px;border:1.5px solid #c9c3b3;background:#fff;color:#08382f;font-size:16px;font-weight:800;box-sizing:border-box}
+.mj-mcr-score-input:focus{outline:none;border-color:#06493e;box-shadow:0 0 0 3px rgba(6,73,62,.14)}
+.mj-mcr-quick-nums{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.mj-mcr-picked-sum{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#eef2ea;border:1px solid #d5ddd2;font-size:13px;font-weight:800;color:#06493e}
+.mj-mcr-tier-group{margin-top:10px}
+.mj-mcr-tier-group small{display:block;font-size:11.5px;font-weight:800;color:#6c7b74;margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
+.mj-mcr-fan-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mj-mcr-quiz-summary{text-align:center}
+.dp-emoji-grid{font-size:28px;letter-spacing:4px;margin:14px 0}
+.dp-summary-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+
+/* MCR Efficiency Trainer Components */
+.mj-mcr-eff-hand{gap:6px 5px}
+.mj-mcr-eff-tile{position:relative;border:0;padding:0;background:none;cursor:pointer;line-height:0;transition:transform .14s ease}
+.mj-mcr-eff-tile:not(:disabled):hover{transform:translateY(-6px)}
+.mj-mcr-eff-tile:disabled{opacity:.85;cursor:default}
+.mj-mcr-eff-tile.is-drawn .tile{box-shadow:0 0 0 2.5px #f4cc72,0 6px 14px rgba(0,0,0,.45)}
+.mj-mcr-drawn-note{margin:0 0 10px;padding:7px 12px;border-radius:9px;background:rgba(244,204,114,.18);border:1px solid rgba(244,204,114,.55);color:#fff6dc;font-size:13px}
+.mj-mcr-eff-insight{padding:13px 15px;border-radius:12px;background:#faf8f2;border:1px solid #e3ded0;margin-bottom:12px;font-size:14px;line-height:1.62;color:#1b3830}
+.mj-mcr-eff-insight p{margin:0 0 6px}
+.mj-mcr-eff-insight p:last-child{margin-bottom:0}
+.mj-mcr-eff-intuition{padding:7px 10px;border-radius:8px;background:#eef2ea;color:#06493e;font-size:13px;font-weight:700}
+.mj-mcr-eff-intuition.is-hit{background:#e6f3ec;border:1px solid #a8d2be}
+.mj-mcr-eff-tenpai{margin-bottom:12px;padding:10px 14px;border-radius:11px;background:#e6f3ec;border:1.5px solid #06493e;color:#06493e;font-size:14px;font-weight:800}
+.mj-mcr-eff-cut{display:inline-flex;align-items:center;gap:8px}
+.mj-mcr-eff-cut .tile{width:32px;height:44px;flex:none}
+.mj-mcr-mini-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.mj-mcr-mini-tag{display:inline-block;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:800}
+.mj-mcr-mini-tag.is-best{background:#06493e;color:#f4cc72}
+.mj-mcr-mini-tag.is-user{background:#eef2ea;color:#08382f;border:1px solid #06493e}
+.mj-mcr-eff-table tr.is-best-row td{background:#f3faf6}
+.mj-mcr-eff-table tr.is-user-row td{background:#fffaf0}
+.mj-mcr-trap-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.mj-mcr-trap-badge.is-high{background:#fde6e2;color:#8e2519;border:1px solid #e39f95}
+.mj-mcr-trap-badge.is-med{background:#fff4d8;color:#74460b;border:1px solid #e2be63}
+.mj-mcr-trap-badge.is-safe{background:#e6f3ec;color:#06493e;border:1px solid #a8d2be}
+.mj-mcr-hist-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 13px;border-radius:12px;background:#eef2ea;border:1px solid #d5ddd2;font-size:12.5px;color:#08382f}
+.mj-mcr-hist-pill{padding:3px 9px;border-radius:999px;background:#fff;border:1px solid #d4cfc1;font-weight:700;font-size:12px}
+.mj-mcr-hist-pill.is-best{background:#e6f3ec;border-color:#06493e;color:#06493e}
+.mj-mcr-hist-pill.is-trap{background:#fde6e2;border-color:#e39f95;color:#8e2519}
+
+@media(max-width:640px){
+  .mj-mcr-pick-win .tile,.mj-mcr-q-tile .tile,.mj-mcr-eff-tile .tile{width:35px;height:49px}
+  .mj-mcr-eff-cut .tile{width:26px;height:36px}
+  .mj-mcr-trap-badge{white-space:normal;font-size:11px;padding:2px 7px}
+  .mj-mcr-eff-table th,.mj-mcr-eff-table td{padding:7px 6px;font-size:12px}
+  .mj-tool-result{padding:15px 13px}
+}

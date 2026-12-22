@@ -8,12 +8,12 @@ const assert = require('node:assert/strict');
 const ROOT = path.resolve(__dirname, '..');
 const ORIGIN = 'https://mahjongsteps.com';
 
-// 1. Parse sitemap.xml and validate 42 indexable URLs
+// 1. Parse sitemap.xml and validate 51 indexable URLs
 const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-assert.equal(locs.length, 42, `sitemap.xml must list exactly 42 URLs (found ${locs.length})`);
+assert.equal(locs.length, 51, `sitemap.xml must list exactly 51 URLs (found ${locs.length})`);
 const locSet = new Set(locs);
-assert.equal(locSet.size, 42, 'All sitemap URLs must be unique');
+assert.equal(locSet.size, 51, 'All sitemap URLs must be unique');
 
 function urlToFile(url) {
   assert.ok(url.startsWith(ORIGIN + '/'), `Sitemap URL must start with ${ORIGIN}/: ${url}`);
@@ -96,6 +96,9 @@ for (const url of locs) {
   }
   if (url.includes('/mcr-mahjong-81-fans/')) {
     assert.equal((html.match(/class="sp-fan-card"/g) || []).length, 81, `${relPath}: must render all 81 MCR fan cards`);
+    assert.ok(html.includes('id="fan-1"') && html.includes('id="fan-81"'), `${relPath}: must render #fan-1..#fan-81 anchors`);
+    assert.ok(html.includes('?fan=1') && html.includes('?fan=81'), `${relPath}: must render ?fan=1..81 drill deep links`);
+    assert.ok(html.includes('id="non-rep-traps"') && html.includes('id="fast-8pt-templates"'), `${relPath}: must render Top 10 Traps & 6 Fast Templates sections`);
   }
   if (url.includes('/sichuan-mahjong/')) {
     assert.equal((html.match(/class="sp-fan-card"/g) || []).length, 9, `${relPath}: must render all 9 Sichuan pattern cards`);
@@ -146,6 +149,24 @@ for (const url of locs) {
   if (url.includes('/tools/american-charleston-trainer/')) {
     assert.ok(html.includes('id="toolRoot" data-tool="american"'), `${relPath}: must mount American trainer #toolRoot`);
     assert.ok(html.includes('tools/american-charleston-trainer.js'), `${relPath}: must load tools/american-charleston-trainer.js`);
+    assert.ok(html.includes('MAHJONG_ASSET_BASE='), `${relPath}: must set MAHJONG_ASSET_BASE`);
+  }
+  if (url.includes('/tools/mcr-fan-calculator/')) {
+    assert.ok(html.includes('id="toolRoot" data-tool="mcr-calc"'), `${relPath}: must mount MCR calculator #toolRoot`);
+    assert.ok(html.includes('meld.js') && html.includes('course/mcr-score.js') && html.includes('tools/mcr-fan-calculator.js'), `${relPath}: must load meld, mcr-score & mcr-fan-calculator scripts`);
+    assert.ok(parsedLd['@graph'].some(x => x['@type'] === 'WebApplication') && parsedLd['@graph'].some(x => x['@type'] === 'FAQPage'), `${relPath}: must include WebApplication & FAQPage JSON-LD`);
+    assert.ok(html.includes('MAHJONG_ASSET_BASE='), `${relPath}: must set MAHJONG_ASSET_BASE`);
+  }
+  if (url.includes('/tools/mcr-fan-quiz/')) {
+    assert.ok(html.includes('id="toolRoot" data-tool="mcr-quiz"'), `${relPath}: must mount MCR quiz #toolRoot`);
+    assert.ok(html.includes('meld.js') && html.includes('course/mcr-score.js') && html.includes('course/fan-examples-data.js') && html.includes('tools/mcr-fan-quiz.js'), `${relPath}: must load meld, mcr-score, fan-examples-data & mcr-fan-quiz scripts`);
+    assert.ok(parsedLd['@graph'].some(x => x['@type'] === 'WebApplication') && parsedLd['@graph'].some(x => x['@type'] === 'FAQPage'), `${relPath}: must include WebApplication & FAQPage JSON-LD`);
+    assert.ok(html.includes('MAHJONG_ASSET_BASE='), `${relPath}: must set MAHJONG_ASSET_BASE`);
+  }
+  if (url.includes('/tools/mcr-efficiency-trainer/')) {
+    assert.ok(html.includes('id="toolRoot" data-tool="mcr-eff"'), `${relPath}: must mount MCR efficiency trainer #toolRoot`);
+    assert.ok(html.includes('playground/efficiency.js') && html.includes('tools/mcr-efficiency-trainer.js'), `${relPath}: must load efficiency & mcr-efficiency-trainer scripts`);
+    assert.ok(parsedLd['@graph'].some(x => x['@type'] === 'WebApplication') && parsedLd['@graph'].some(x => x['@type'] === 'FAQPage'), `${relPath}: must include WebApplication & FAQPage JSON-LD`);
     assert.ok(html.includes('MAHJONG_ASSET_BASE='), `${relPath}: must set MAHJONG_ASSET_BASE`);
   }
 

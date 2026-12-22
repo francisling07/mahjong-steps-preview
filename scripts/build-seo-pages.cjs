@@ -2,7 +2,7 @@
 
 /* Offline static SEO page & sitemap generator for Mahjong Steps (mahjongsteps.com).
    Zero external dependencies. Reads real trilingual course/pattern data and generates
-   41 static HTML landing pages (/tw/, /en/, and 13 topic hubs x 3 languages) + sitemap.xml (42 total URLs). */
+   50 static HTML landing pages (/tw/, /en/, and 16 topic hubs x 3 languages) + sitemap.xml (51 total URLs). */
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -10,7 +10,7 @@ const vm = require('node:vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const ORIGIN = 'https://mahjongsteps.com';
-const LASTMOD = '2026-12-21';
+const LASTMOD = '2026-12-22';
 
 // Load project data modules safely in a minimal sandbox
 function loadDataModules() {
@@ -164,6 +164,24 @@ const TOPICS = [
     slug: 'tools/american-charleston-trainer',
     nav: L('美式换牌与 Joker', '美式換牌與 Joker', 'Charleston & Joker'),
     dir: L('美式麻将 Charleston 换牌 & Joker 规则训练器', '美式麻將 Charleston 換牌 & Joker 規則訓練器', 'American Charleston & Joker Trainer'),
+    priority: '0.9'
+  },
+  {
+    slug: 'tools/mcr-fan-calculator',
+    nav: L('国标 81 番算番器', '國標 81 番算番器', 'MCR Fan Calculator'),
+    dir: L('中国国标麻将 MCR 81 番自动算番器（五原则不重复校验）', '中國國標麻將 MCR 81 番自動算番器（五原則不重複校驗）', 'MCR Mahjong 81-Fan Calculator (Non-Repetition Check)'),
+    priority: '0.9'
+  },
+  {
+    slug: 'tools/mcr-fan-quiz',
+    nav: L('国标算番挑战', '國標算番挑戰', 'MCR Scoring Quiz'),
+    dir: L('国标麻将算番挑战 & 每日 5 题（诈和陷阱/错题本）', '國標麻將算番挑戰 & 每日 5 題（詐和陷阱/錯題本）', 'MCR Mahjong Scoring Quiz & Daily 5 Practice'),
+    priority: '0.9'
+  },
+  {
+    slug: 'tools/mcr-efficiency-trainer',
+    nav: L('国标凑 8 番何切', '國標湊 8 番何切', 'MCR 8-Fan Trainer'),
+    dir: L('国标麻将凑 8 番何切与做牌效率训练器（死手预警）', '國標麻將湊 8 番何切與做牌效率訓練器（死手預警）', 'MCR Mahjong WWYD & 8-Fan Efficiency Trainer'),
     priority: '0.9'
   }
 ];
@@ -1026,19 +1044,95 @@ function buildMCRPage(lang) {
       cta1: '立即开打国标 MCR 牌桌 →',
       cta2: '进入国标 MCR 系统课程 →',
       ptsUnit: ' 分',
+      exLbl: '不计：',
+      drillLink: '练包含此番的算番题 →',
+      toolsSecTitle: '国标麻将（MCR）三大免费专项训练工具',
+      toolCards: [
+        ['tools/mcr-fan-calculator', '🧮 国标 81 番全量算番器', '内置世界麻将组织五原则与套算一次校验，自动红绿拆分有效番与被排除项，花牌不计入 8 番起和门槛。', '打开 81 番算番器 →'],
+        ['tools/mcr-fan-quiz', '🎯 国标算番挑战 & 每日 5 题', '全球同步 UTC 每日 5 题 + 无限刷题（入门/不重复/地狱诈和），支持速算与精确点选番种双模式 + 错题本。', '开始国标算番挑战 →'],
+        ['tools/mcr-efficiency-trainer', '🧭 凑 8 番何切与做牌训练器', '对比「纯速度 vs 8 番主线」，覆盖花龙/组合龙/五门齐/清龙/七对，内置低番死手预警与 5 巡续摸模拟。', '开始凑 8 番何切训练 →']
+      ],
+      trapsId: 'non-rep-traps',
+      trapsToc: '不重复原则 10 大经典陷阱',
+      trapsTitle: '国标麻将「不重复原则」10 大经典算番陷阱（点开一键验牌）',
+      trapsLead: '刚学国标最容易「多算了已被包含的小番，误以为够 8 番而诈和」。下面 10 个高频陷阱均配有算番器一键验牌链接：',
+      traps: [
+        ['1. 清一色（24）不计无字（1）', '清一色全由同一花色数牌组成，必然不含字牌，因此不再另计 1 分无字（也不可重复计缺一门）。', 'hand=m2,m3,m4,m4,m5,m6,m6,m7,m8,m5,m5&melds=pung:m2&win=m8&fl=1'],
+        ['2. 断幺（2）不计无字（1）', '断幺只含 2–8 序数牌，天然不含任何字牌，算番时绝不可把「断幺 2 + 无字 1」当成 3 分。', 'hand=m2,m3,m4,p3,p4,p5,s5,s6,s7,m6,m6&melds=pung:p7&win=s7'],
+        ['3. 七对（24）不计门前清 / 不求人 / 单调将', '七对本身必为门清且必为单调听牌，因此门前清（2）、不求人（4）、单调将（1）全部不重复计分；但若自摸可另加自摸（1）。', 'hand=m2,m2,m5,m5,p3,p3,p8,p8,s4,s4,s7,s7,z1,z1&win=z1'],
+        ['4. 碰碰和（6）不计四归一？不！四归一可计，但箭刻/圈风可叠加', '碰碰和本身只有 6 番，单靠碰碰和不能起和！必须靠箭刻（2）、双暗刻（2）或混一色（6）凑足 8 番。', 'hand=m3,m3,m3,p7,p7,p7,z1,z1&melds=pung:s2,pung:z6&win=z1&sw=z2'],
+        ['5. 花牌绝对不计入 8 番起和门槛', '手牌 7 番 + 3 张花牌 = 仍旧不足 8 番，推倒即判诈和！花牌只能在基础有效番 ≥ 8 后作为附加分计入。', 'hand=m2,m3,m4,m4,m5,m6,z2,z2&melds=pung:m7,pung:m8&win=m6&src=selfDraw&fl=2'],
+        ['6. 绿一色（88）不计混一色，但纯无发财的绿一色可另计清一色（24）', '绿一色含发财时不计混一色；若全由 23468 条组成不含发财，按规则清一色（24）可叠加。', 'hand=s2,s3,s4,s2,s3,s4,s6,s6,s6,s8,s8&melds=pung:z6&win=s8'],
+        ['7. 一色三同顺（24）与一色三节高（24）只能二选一', '三副完全相同的顺子按「就高不就低」计 24 番一色三同顺，不可同时拆成三个刻子再重复计一色三节高，且不计一般高与一色三步高。', 'hand=m2,m2,m2,m3,m3,m3,m4,m4,m4,p6,p7,p8,s5,s5&win=p8'],
+        ['8. 妙手回春（8）不计自摸，海底捞月（8）不计和绝张？不，绝张可叠加，但抢杠和（8）不计和绝张', '妙手回春/杠上开花本身必为自摸，故不另计 1 番自摸；抢杠和本身抢的是第 4 张牌，故明确不计 4 番和绝张！', 'hand=m2,m3,m4,p5,p6,p7,s7,s8,s9,z2,z2&melds=pung:m5&win=m4&m=rob-kong&lt=1'],
+        ['9. 套算一次原则：清龙 123m+456m+789m + 123p', '123 万与 123 筒可计喜相逢（+1），但 123 万、456 万、789 万内部已经组成清龙，不能再把 456/789 重复拆出连六或老少副。', 'hand=m1,m2,m3,m4,m5,m6,m7,m8,m9,z1,z1&melds=chow:p1&win=m6'],
+        ['10. 组合龙（12）与全不靠（12）的区别', '组合龙是 147a+258b+369c 外加「1 副常规面子 + 1 对将」，允许叠加平和/门前清；全不靠则是 14 张全单张不靠，不计门前清。', 'hand=m1,m4,m7,p2,p5,p8,s3,s6,s9,m2,m3,m4,p5,p5&win=m2&src=selfDraw']
+      ],
+      verifyBtn: '在 81 番算番器中验牌 →',
+      tplId: 'fast-8pt-templates',
+      tplToc: '6 套快速凑 8 番模板',
+      tplTitle: '新手实战最常用的 6 套「快速凑 8 番」起和模板',
+      tplLead: '不用死背全部 81 番也能打赢国标牌桌！掌握这 6 套高频组合即可覆盖 80% 以上的实战和牌：',
+      tpls: [
+        ['1. 花龙直达（8 番）', '三种花色凑齐 123 + 456 + 789 直接满 8 番，吃碰自由，速度极快。'],
+        ['2. 混一色（6）+ 箭刻 / 圈门风 / 门清（≥2）', '只要手牌一色较多且带字牌对子，碰出红中/发财/白板或保持门清即达标 8 番。'],
+        ['3. 五门齐（6）+ 箭刻 / 门清 / 断幺等（≥2）', '万、筒、条、风、箭五门各占一组，极其灵活，常在散牌起手中逆袭起和。'],
+        ['4. 碰碰和（6）+ 双暗刻 / 箭刻 / 圈门风（≥2）', '对子多时直接碰出碰碰和，只需搭任意 2 番（如箭刻或双暗刻）即可起和。'],
+        ['5. 三色三步高（6）+ 平和（2）或断幺（2）', '如 234 万 + 345 筒 + 456 条，天然极易附带平和或断幺直接突破 8 番。'],
+        ['6. 组合龙（12）或 七对（24）', '起手 147/258/369 散牌多立刻转 12 番组合龙；对子 ≥ 4 组立刻盯紧 24 番七对。']
+      ],
+      tplBtn: '去凑 8 番何切训练器实战演练 →',
       bannerTitle: '8 分起和总算不明白？上免费牌桌让 AI 实时帮你凑番！',
       bannerDesc: '雀步国标牌桌支持 144 张含花牌完整牌墙、8 分起和自动核算与目标番型路线建议。'
     },
     tw: {
       crumb: '國標麻將 81 番圖解',
       title: '中國國標麻將 MCR 81 番種完整圖解速查表（8 分起和） | 雀步',
-      desc: '完整收錄世界麻將組織《麻將競賽規則》全部 81 番種（88 分到 1 分共 12 檔），每項均附真實 14 張牌面圖解與規則說明，支援免費線上國標麻將實戰練習。',
+      desc: '完整收錄世界麻將組織《麻將競賽規則》全部 81 番種（88 分到 1 分共 12 檔），每項均附真實 14 張牌面圖解、不重複排除關係與免費算番器／算番挑戰入口。',
       keywords: '國標麻將,國標麻將81番,MCR麻將,中國國標麻將規則,8分起和',
       h1: '中國國標麻將（MCR）全部 81 番種圖解速查表',
-      lead: '遵循世界麻將組織《麻將競賽規則》：和牌須滿足至少 8 分起和（花牌每張 +1 分但不計入 8 分起和門檻）。下方按 88 分至 1 分共 12 檔完整展示全部 81 番真實牌例。',
+      lead: '遵循世界麻將組織《麻將競賽規則》：和牌須滿足至少 8 分起和（花牌每張 +1 分但不計入 8 分起和門檻）。下方按 88 分至 1 分共 12 檔完整展示全部 81 番真實牌例、不重複排除關係與對應練習入口。',
       cta1: '立即開打國標 MCR 牌桌 →',
       cta2: '進入國標 MCR 系統課程 →',
       ptsUnit: ' 分',
+      exLbl: '不計：',
+      drillLink: '練包含此番的算番題 →',
+      toolsSecTitle: '國標麻將（MCR）三大免費專項訓練工具',
+      toolCards: [
+        ['tools/mcr-fan-calculator', '🧮 國標 81 番全量算番器', '內建世界麻將組織五原則與套算一次校驗，自動紅綠區分有效番與被排除項，花牌不計入 8 番起和門檻。', '開啟 81 番算番器 →'],
+        ['tools/mcr-fan-quiz', '🎯 國標算番挑戰 & 每日 5 題', '全球同步 UTC 每日 5 題 + 無限刷題（入門/不重複/地獄詐和），支援速算與精確點選番種雙模式 + 錯題本。', '開始國標算番挑戰 →'],
+        ['tools/mcr-efficiency-trainer', '🧭 湊 8 番何切與做牌訓練器', '對比「純速度 vs 8 番主線」，涵蓋花龍/組合龍/五門齊/清龍/七對，內建低番死手預警與 5 巡續摸模擬。', '開始湊 8 番何切訓練 →']
+      ],
+      trapsId: 'non-rep-traps',
+      trapsToc: '不重複原則 10 大經典陷阱',
+      trapsTitle: '國標麻將「不重複原則」10 大經典算番陷阱（一鍵驗牌）',
+      trapsLead: '初學國標最容易「誤算已被包含的小番而錯判夠 8 番詐和」。以下 10 個高頻陷阱皆可一鍵點開算番器驗證：',
+      traps: [
+        ['1. 清一色（24）不計無字（1）', '清一色全為單一花色序數牌，必然不含字牌，不再另計無字或缺一門。', 'hand=m2,m3,m4,m4,m5,m6,m6,m7,m8,m5,m5&melds=pung:m2&win=m8&fl=1'],
+        ['2. 斷么（2）不計無字（1）', '斷么只含 2–8 數牌，天然無字，不可把斷么 + 無字算成 3 分。', 'hand=m2,m3,m4,p3,p4,p5,s5,s6,s7,m6,m6&melds=pung:p7&win=s7'],
+        ['3. 七對（24）不計門前清 / 不求人 / 單調將', '七對必門清且單釣，門前清、不求人與單調將均不重複計分；自摸則可另計 1 分。', 'hand=m2,m2,m5,m5,p3,p3,p8,p8,s4,s4,s7,s7,z1,z1&win=z1'],
+        ['4. 碰碰和（6）單獨不足 8 番', '碰碰和本身僅 6 番，必須搭配箭刻（2）、雙暗刻（2）或混一色（6）才能起和。', 'hand=m3,m3,m3,p7,p7,p7,z1,z1&melds=pung:s2,pung:z6&win=z1&sw=z2'],
+        ['5. 花牌絕不計入 8 番起和門檻', '手牌 7 番 + 2 張花牌仍不足 8 番，推倒即判詐和！花牌僅於達標後加分。', 'hand=m2,m3,m4,m4,m5,m6,z2,z2&melds=pung:m7,pung:m8&win=m6&src=selfDraw&fl=2'],
+        ['6. 綠一色（88）與清一色之關係', '綠一色含發財時不計混一色；若全由 23468 條組成不含發財，可另計清一色（24）。', 'hand=s2,s3,s4,s2,s3,s4,s6,s6,s6,s8,s8&melds=pung:z6&win=s8'],
+        ['7. 一色三同順（24）與一色三節高不可重複', '依就高不就低原則擇一計 24 番，不再另計一般高與一色三步高。', 'hand=m2,m2,m2,m3,m3,m3,m4,m4,m4,p6,p7,p8,s5,s5&win=p8'],
+        ['8. 搶槓和（8）不計和絕張（4）', '搶槓和搶的是第 4 張牌，官方規則明確排除和絕張；妙手回春／槓上開花則不計自摸。', 'hand=m2,m3,m4,p5,p6,p7,s7,s8,s9,z2,z2&melds=pung:m5&win=m4&m=rob-kong&lt=1'],
+        ['9. 套算一次原則：清龍 + 123 筒', '123 萬與 123 筒可另計喜相逢（+1），但清龍內部不可再拆連六或老少副。', 'hand=m1,m2,m3,m4,m5,m6,m7,m8,m9,z1,z1&melds=chow:p1&win=m6'],
+        ['10. 組合龍（12）與全不靠（12）差異', '組合龍含 1 副常規面子 + 1 對將，可疊加平和／門前清；全不靠全為單張，不計門前清。', 'hand=m1,m4,m7,p2,p5,p8,s3,s6,s9,m2,m3,m4,p5,p5&win=m2&src=selfDraw']
+      ],
+      verifyBtn: '在 81 番算番器中驗牌 →',
+      tplId: 'fast-8pt-templates',
+      tplToc: '6 套快速湊 8 番模板',
+      tplTitle: '新手實戰最常用的 6 套「快速湊 8 番」起和模板',
+      tplLead: '不用死背全部 81 番就能上場！掌握這 6 套高頻組合即可覆蓋 80% 以上的國標和牌：',
+      tpls: [
+        ['1. 花龍直達（8 番）', '三種花色湊齊 123 + 456 + 789 直接滿 8 番，吃碰自由、成牌極快。'],
+        ['2. 混一色（6）+ 箭刻 / 圈門風 / 門清（≥2）', '單一花色較多搭配字牌對子，碰出三元牌或守門清即達標 8 番。'],
+        ['3. 五門齊（6）+ 箭刻 / 門清（≥2）', '萬、筒、條、風、箭五門各占一組，散牌起手時最實用的轉型路線。'],
+        ['4. 碰碰和（6）+ 雙暗刻 / 箭刻（≥2）', '對子多時直走碰碰和，搭任意 2 番即可輕鬆起和。'],
+        ['5. 三色三步高（6）+ 平和（2）或斷么（2）', '如 234 萬 + 345 筒 + 456 條，極易天然附帶平和或斷么破 8 番。'],
+        ['6. 組合龍（12）或 七對（24）', '起手 147/258/369 多時直轉 12 番組合龍；對子多則直攻 24 番七對。']
+      ],
+      tplBtn: '去湊 8 番何切訓練器實戰演練 →',
       bannerTitle: '8 分起和總算不明白？上免費牌桌讓 AI 即時幫你湊番！',
       bannerDesc: '雀步國標牌桌支援 144 張含花牌完整牌牆、8 分起和自動核算與目標番型路線建議。'
     },
@@ -1048,24 +1142,77 @@ function buildMCRPage(lang) {
       desc: 'Complete visual guide to all 81 Chinese Official (MCR) Mahjong scoring patterns (88 pts to 1 pt, 8-pt min) plus a free, no-login browser practice table.',
       keywords: 'chinese official mahjong, mcr mahjong 81 fans, mcr scoring chart, 8 point minimum mahjong, mahjong competition rules',
       h1: 'Chinese Official Mahjong (MCR): All 81 Scoring Patterns',
-      lead: 'Under Mahjong Competition Rules (MCR), a winning hand must score at least 8 points before bonus flower tiles (+1 pt each). Jump straight to any tier below to inspect all 81 official patterns with visual 14-tile examples.',
+      lead: 'Under Mahjong Competition Rules (MCR / EMA), a winning hand must score at least 8 points before bonus flower tiles (+1 pt each). Browse all 81 official patterns with visual 14-tile examples, non-repetition exclusions, and direct drill links below.',
       cta1: 'Play MCR Mahjong Online Free →',
       cta2: 'Open Interactive MCR Course →',
       ptsUnit: ' pts',
+      exLbl: 'Excludes:',
+      drillLink: 'Practice this fan →',
+      toolsSecTitle: 'Free MCR 81-Fan Training Toolkit (No Login)',
+      toolCards: [
+        ['tools/mcr-fan-calculator', '🧮 MCR 81-Fan Calculator', 'Full WMO/EMA 5-Principle engine with green valid breakdown, red non-repetition exclusion alerts, and 8-pt minimum check.', 'Open Fan Calculator →'],
+        ['tools/mcr-fan-quiz', '🎯 MCR Scoring Quiz & Daily 5', 'UTC Daily 5 + Unlimited Practice across Starter, Non-Repetition & 6–7 pt Fraud Traps. Dual answer modes + Mistake Book.', 'Start Scoring Quiz →'],
+        ['tools/mcr-efficiency-trainer', '🧭 MCR 8-Fan Efficiency Trainer', 'Compare Raw Speed vs 8-Point Route Efficiency (Mixed Straight, All Types, Knitted, Seven Pairs) with dead-hand trap warnings.', 'Open Efficiency Trainer →']
+      ],
+      trapsId: 'non-rep-traps',
+      trapsToc: 'Top 10 Non-Repetition Traps',
+      trapsTitle: 'Top 10 MCR Non-Repetition Traps (Click to Verify Live)',
+      trapsLead: 'The #1 cause of false wins in MCR is counting implied low fans that are already excluded by a higher pattern. Verify all 10 classic traps live in our calculator:',
+      traps: [
+        ['1. Full Flush (24) excludes No Honors (1)', 'A single-suit hand inherently contains zero honors, so No Honors (+1) and One Voided Suit (+1) are excluded.', 'hand=m2,m3,m4,m4,m5,m6,m6,m7,m8,m5,m5&melds=pung:m2&win=m8&fl=1'],
+        ['2. All Simples (2) excludes No Honors (1)', 'Tiles 2–8 contain no honors by definition, so All Simples never stacks with No Honors for 3 points.', 'hand=m2,m3,m4,p3,p4,p5,s5,s6,s7,m6,m6&melds=pung:p7&win=s7'],
+        ['3. Seven Pairs (24) excludes Concealed Hand & Single Wait', 'Seven Pairs is always concealed and always a single wait—Concealed Hand (2), Fully Concealed (4), and Single Wait (1) are excluded (Self-Drawn +1 still counts).', 'hand=m2,m2,m5,m5,p3,p3,p8,p8,s4,s4,s7,s7,z1,z1&win=z1'],
+        ['4. All Pungs (6) alone is NOT legal', 'All Pungs scores only 6 points! You must pair it with a Dragon Pung (2), Two Concealed Pungs (2), or Half Flush (6) to cross 8 points.', 'hand=m3,m3,m3,p7,p7,p7,z1,z1&melds=pung:s2,pung:z6&win=z1&sw=z2'],
+        ['5. Flower Tiles NEVER count toward the 8-pt minimum', 'A 7-point hand plus 2 Flowers is still a false win! Flowers add +1 each only after your base patterns hit 8+ points.', 'hand=m2,m3,m4,m4,m5,m6,z2,z2&melds=pung:m7,pung:m8&win=m6&src=selfDraw&fl=2'],
+        ['6. All Green (88) vs Full Flush (24)', 'All Green with Green Dragons excludes Half Flush; a pure 2-3-4-6-8 Bamboo All Green without Dragons legally stacks Full Flush (+24).', 'hand=s2,s3,s4,s2,s3,s4,s6,s6,s6,s8,s8&melds=pung:z6&win=s8'],
+        ['7. Pure Triple Chow (24) vs Pure Shifted Pungs (24)', 'Under the Highest Score & No Rearrangement principles, three identical chows score 24 once—never both—and exclude Pure Double Chow.', 'hand=m2,m2,m2,m3,m3,m3,m4,m4,m4,p6,p7,p8,s5,s5&win=p8'],
+        ['8. Robbing the Kong (8) excludes Last Tile (4)', 'Robbing a 4th tile inherently wins on the last copy, so WMO rules explicitly exclude Last Tile (+4). Last Tile Draw & Out with Replacement Tile exclude Self-Drawn (+1).', 'hand=m2,m3,m4,p5,p6,p7,s7,s8,s9,z2,z2&melds=pung:m5&win=m4&m=rob-kong&lt=1'],
+        ['9. Once-Only Principle: Pure Straight + 123 Dots', '123m pairs with 123p for Mixed Double Chow (+1), but 123m/456m/789m cannot also spawn Short Straight or Two Terminal Chows.', 'hand=m1,m2,m3,m4,m5,m6,m7,m8,m9,z1,z1&melds=chow:p1&win=m6'],
+        ['10. Knitted Straight (12) vs Lesser Honors & Knitted (12)', 'Knitted Straight pairs 147a+258b+369c with 1 regular meld + 1 pair (can stack All Chows/Concealed); Lesser Honors & Knitted is 14 singletons and excludes Concealed Hand.', 'hand=m1,m4,m7,p2,p5,p8,s3,s6,s9,m2,m3,m4,p5,p5&win=m2&src=selfDraw']
+      ],
+      verifyBtn: 'Verify in Fan Calculator →',
+      tplId: 'fast-8pt-templates',
+      tplToc: '6 Fast 8-Point Templates',
+      tplTitle: '6 Fast 8-Point Hand Templates for Beginners',
+      tplLead: 'You do not need to memorize all 81 fans before playing MCR! Master these 6 high-frequency builders to cover 80%+ of real table wins:',
+      tpls: [
+        ['1. Mixed Straight (8 pts flat)', '123 in one suit + 456 in a second + 789 in the third hits 8 points outright—call Chows freely for maximum speed.'],
+        ['2. Half Flush (6) + Dragon/Wind Pung or Concealed (2+)', 'Lean into your heaviest suit plus honors; one value honor pung or a concealed finish cleanly clears 8 points.'],
+        ['3. All Types (6) + Dragon Pung / Concealed (2+)', 'Include one group from every category (Characters, Dots, Bamboo, Wind, Dragon) to turn scattered opening hands into wins.'],
+        ['4. All Pungs (6) + Two Concealed Pungs or Dragon (2+)', 'When dealt 4+ pairs, call Pungs toward All Pungs and pair it with any 2-point bonus.'],
+        ['5. Mixed Shifted Chows (6) + All Chows (2) or All Simples (2)', 'Shifted sequences like 234m + 345p + 456s naturally combine with All Chows or All Simples to cross 8 points.'],
+        ['6. Knitted Straight (12) or Seven Pairs (24)', 'Spotting 147/258/369 early unlocks a fast 12-point Knitted Straight; 4+ pairs opens a direct 24-point Seven Pairs line.']
+      ],
+      tplBtn: 'Drill These 6 Templates in Efficiency Trainer →',
       bannerTitle: 'Practise Reaching the 8-Point Minimum at a Live MCR Table',
       bannerDesc: 'Full 144-tile deck with flowers, automated 8-point checks, and live AI Target-Route planning.'
     }
   }[lang];
 
   const groups = MCRFans.groupByPoints();
-  const toc = groups.map(g => `<a href="#pts-${g.points}">${g.points}${c.ptsUnit} (${g.fans.length})</a>`).join('');
+  const quizBase = relHref('tools/mcr-fan-quiz', lang, rootRel);
+  const calcBase = relHref('tools/mcr-fan-calculator', lang, rootRel);
+  const effBase = relHref('tools/mcr-efficiency-trainer', lang, rootRel);
+  const toc = groups.map(g => `<a href="#pts-${g.points}">${g.points}${c.ptsUnit} (${g.fans.length})</a>`).join('')
+    + `<a href="#${c.trapsId}">${esc(c.trapsToc)}</a><a href="#${c.tplId}">${esc(c.tplToc)}</a>`;
+
   const sections = groups.map(g => {
     const cards = g.fans.map(f => {
       const ex = Examples.mcr[f.no];
-      return `<article class="sp-fan-card">
+      const exList = Array.isArray(f.excludes) && f.excludes.length
+        ? `<div class="sp-ex-chips"><span class="sp-ex-lbl">${esc(c.exLbl)}</span>${f.excludes.slice(0, 6).map(exNo => {
+          const ef = MCRFans.byNo(exNo);
+          return ef ? `<a class="sp-ex-chip" href="#fan-${ef.no}">${esc(pick(ef.name, lang))} (${ef.points})</a>` : '';
+        }).join('')}</div>`
+        : '';
+      return `<article class="sp-fan-card" id="fan-${f.no}">
         <div class="sp-fan-head"><strong>#${f.no} · ${esc(pick(f.name, lang))}</strong><span class="sp-fan-badge">${f.points}${c.ptsUnit}</span></div>
         <p class="sp-fan-desc">${esc(pick(f.desc, lang))}</p>
         ${renderHand(ex, lang, rootRel)}
+        ${exList}
+        <div class="sp-fan-foot">
+          <a class="sp-fan-drill" href="${quizBase}?fan=${f.no}">${esc(c.drillLink)}</a>
+        </div>
       </article>`;
     }).join('');
     return `<section class="sp-sec" id="pts-${g.points}">
@@ -1074,6 +1221,43 @@ function buildMCRPage(lang) {
     </section>`;
   }).join('');
 
+  const toolsSection = `<section class="sp-sec">
+    <h2>${esc(c.toolsSecTitle)}</h2>
+    <div class="sp-grid">
+      ${c.toolCards.map(([slug, h3, p, link]) => `<article class="sp-card">
+        <h3>${esc(h3)}</h3>
+        <p>${esc(p)}</p>
+        <a class="sp-card-link" href="${relHref(slug, lang, rootRel)}">${esc(link)}</a>
+      </article>`).join('')}
+    </div>
+  </section>`;
+
+  const trapsSection = `<section class="sp-sec" id="${c.trapsId}">
+    <h2>${esc(c.trapsTitle)}</h2>
+    <p>${esc(c.trapsLead)}</p>
+    <div class="sp-trap-list">
+      ${c.traps.map(([title, desc, qs]) => `<article class="sp-trap-card">
+        <h3>${esc(title)}</h3>
+        <p>${esc(desc)}</p>
+        <a href="${calcBase}?${qs}">${esc(c.verifyBtn)}</a>
+      </article>`).join('')}
+    </div>
+  </section>`;
+
+  const templatesSection = `<section class="sp-sec" id="${c.tplId}">
+    <h2>${esc(c.tplTitle)}</h2>
+    <p>${esc(c.tplLead)}</p>
+    <div class="sp-grid">
+      ${c.tpls.map(([h3, p]) => `<article class="sp-card">
+        <h3>${esc(h3)}</h3>
+        <p>${esc(p)}</p>
+      </article>`).join('')}
+    </div>
+    <div class="sp-cta-row" style="margin-top:16px">
+      <a class="btn" href="${effBase}">${esc(c.tplBtn)}</a>
+    </div>
+  </section>`;
+
   const bodyHtml = `
     ${breadcrumbHtml(lang, rootRel, c.crumb)}
     <section class="sp-hero">
@@ -1081,15 +1265,22 @@ function buildMCRPage(lang) {
       <h1>${esc(c.h1)}</h1>
       <p class="sp-lead">${esc(c.lead)}</p>
       <div class="sp-cta-row">
-        <a class="btn" href="${appHref(lang, 'play/mcr', rootRel)}">${esc(c.cta1)}</a>
-        <a class="btn alt" href="${appHref(lang, 'mcr', rootRel)}">${esc(c.cta2)}</a>
+        <a class="btn" href="${calcBase}">${esc(c.toolCards[0][3])}</a>
+        <a class="btn alt" href="${quizBase}">${esc(c.toolCards[1][3])}</a>
+        <a class="btn alt" href="${appHref(lang, 'play/mcr', rootRel)}">${esc(c.cta1)}</a>
       </div>
       <div class="sp-toc">${toc}</div>
     </section>
+    ${toolsSection}
     ${sections}
+    ${trapsSection}
+    ${templatesSection}
     <section class="sp-banner">
       <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
-      <a class="btn" href="${appHref(lang, 'play/mcr', rootRel)}">${esc(c.cta1)}</a>
+      <div class="sp-cta-row">
+        <a class="btn" href="${appHref(lang, 'play/mcr', rootRel)}">${esc(c.cta1)}</a>
+        <a class="btn alt" href="${appHref(lang, 'mcr', rootRel)}">${esc(c.cta2)}</a>
+      </div>
     </section>`;
 
   const jsonLd = {
@@ -1626,6 +1817,13 @@ function buildPlayPage(lang) {
         <a class="btn alt" href="${appHref(lang, 'coach/hk', rootRel)}">${esc(ui.ctaCoach)}</a>
       </div>
       ${renderTrustBarHtml(lang)}
+      <div class="sp-inline-links">
+        <a href="${relHref('tools/mcr-fan-calculator', lang, rootRel)}">${esc(pick(TOPICS.find(t => t.slug === 'tools/mcr-fan-calculator').nav, lang))}</a>
+        <span>·</span>
+        <a href="${relHref('tools/mcr-fan-quiz', lang, rootRel)}">${esc(pick(TOPICS.find(t => t.slug === 'tools/mcr-fan-quiz').nav, lang))}</a>
+        <span>·</span>
+        <a href="${relHref('tools/mcr-efficiency-trainer', lang, rootRel)}">${esc(pick(TOPICS.find(t => t.slug === 'tools/mcr-efficiency-trainer').nav, lang))}</a>
+      </div>
     </section>
     <section class="sp-sec">
       <h2>${esc(lang === 'en' ? 'Choose Your 4-Player Table' : (lang === 'tw' ? '選擇牌桌玩法即刻開局' : '选择牌桌玩法即刻开局'))}</h2>
@@ -1887,6 +2085,10 @@ function buildWaitCalculatorPage(lang) {
       <div class="sp-inline-links">
         <a href="${relHref('mahjong-tiles', lang, rootRel)}">${esc(tilesChartAnchor(lang))}</a>
         <span>·</span>
+        <a href="${relHref('tools/mcr-efficiency-trainer', lang, rootRel)}">${esc(pick(TOPICS.find(t => t.slug === 'tools/mcr-efficiency-trainer').nav, lang))}</a>
+        <span>·</span>
+        <a href="${relHref('tools/mcr-fan-calculator', lang, rootRel)}">${esc(pick(TOPICS.find(t => t.slug === 'tools/mcr-fan-calculator').nav, lang))}</a>
+        <span>·</span>
         <a href="${relHref('tools/weekend-table', lang, rootRel)}">${esc(weekendCtaLabel(lang))}</a>
       </div>
     </section>
@@ -2027,6 +2229,10 @@ function buildHKFaanCalculatorPage(lang) {
       <p class="sp-lead">${esc(c.lead)}</p>
       <div class="sp-inline-links">
         <a href="${relHref('mahjong-tiles', lang, rootRel)}">${esc(tilesChartAnchor(lang))}</a>
+        <span>·</span>
+        <a href="${relHref('tools/mcr-efficiency-trainer', lang, rootRel)}">${esc(pick(TOPICS.find(t => t.slug === 'tools/mcr-efficiency-trainer').nav, lang))}</a>
+        <span>·</span>
+        <a href="${relHref('tools/mcr-fan-calculator', lang, rootRel)}">${esc(pick(TOPICS.find(t => t.slug === 'tools/mcr-fan-calculator').nav, lang))}</a>
         <span>·</span>
         <a href="${relHref('tools/weekend-table', lang, rootRel)}">${esc(weekendCtaLabel(lang))}</a>
       </div>
@@ -2611,6 +2817,537 @@ function buildAmericanTrainerPage(lang) {
   });
 }
 
+function buildMCRFanCalculatorPage(lang) {
+  const depth = (lang === 'zh' ? 0 : 1) + 2;
+  const rootRel = '../'.repeat(depth);
+  const ui = SITE_UI[lang];
+  const c = {
+    zh: {
+      crumb: '国标 81 番算番器',
+      title: '国标麻将算番器（81番全量自动计分与不重复校验）｜雀步',
+      desc: '免费在线中国国标麻将（MCR / EMA）81 番自动算番器，免登录免下载：支持吃碰杠副露、指定和牌张、五原则不重复排除明细、8 番起和与诈和校验及一键分享验牌。',
+      keywords: '国标麻将算番器,国标81番计算器,MCR算番器,国标麻将怎么算番,不重复原则,8番起和',
+      eyebrow: 'CHINESE OFFICIAL MAHJONG (MCR) · 81-FAN CALCULATOR',
+      h1: '中国国标麻将（MCR）全量 81 番自动算番器',
+      lead: '内置世界麻将组织（WMO / EMA）完整 81 番引擎与五项计分原则（不重复、不拆移、不得相同、套算一次、就高不就低）。点选暗牌、明吃/明碰/明暗杠与和牌张，实时区分绿色有效番与红色「被排除项」，花牌严格不计入 8 番起和门槛。',
+      noscript: '请启用浏览器 JavaScript 以使用互动国标麻将 81 番算番器。',
+      rulesTitle: '世界麻将组织（WMO / EMA）国标算番五大原则速查',
+      rulesCols: ['计分原则', '核心判定规则与常见误区'],
+      rulesRows: [
+        ['1. 不重复原则', '凡已在某高番种中必然包含的低番种一律不再重复计分（例如清一色不计无字、断幺不计无字、七对不计门前清与单调将）。本算番器会在红色排除框逐条列出原因。'],
+        ['2. 不拆移原则', '确定一种牌型拆法后，不得将已经成组的牌拆开重新组合去凑另一项番种。'],
+        ['3. 不得相同原则', '凡已组合过某一番种的牌，不能再以完全相同的牌组重复计入同一番种。'],
+        ['4. 套算一次原则', '已与其他牌组套算过的面子，最多只能再与尚未组合的牌组套算一次（例如清龙 123/456/789m 搭配 123p 可计 1 次喜相逢，但不可在清龙内部再拆连六）。'],
+        ['5. 就高不就低 & 8 番起和', '同一手牌存在多种合法拆法时，自动取总番数最高的一套；且基础有效番必须 ≥ 8 番方可和牌，花牌仅在达标后额外加分。']
+      ],
+      faqTitle: '国标麻将 81 番算番器常见问题',
+      faqs: [
+        ['花牌可以算进国标麻将 8 番起和门槛吗？', '绝对不可以！根据 WMO/EMA 官方竞赛规则，手牌基础番数必须至少达到 8 番才能合法和牌（如 7 番 + 2 张花牌仍算不足 8 番诈和）；只有基础番 ≥ 8 番后，每张花牌才额外加 +1 分。'],
+        ['为什么我的手牌明明满足「无字」，算番器却标红排除了？', '因为触发了「不重复原则」。例如你已经计入了清一色（24 番）或断幺（2 番），这两种牌型本身就必然不含字牌，所以不能再重复计 1 番无字。算番器会用红框明确说明是被哪一项排除的。'],
+        ['国标麻将 8 番底分结算（自摸 vs 点炮）是怎么算的？', '官方竞赛采用底分 8 分制：点炮和牌时，点炮者付「番数 + 8」，其余两家各付底分 8；自摸和牌时，其余三家每人各付「番数 + 8」。算番器下方会自动算出三家应付明细。'],
+        ['算好的争议牌可以发给牌友复核吗？', '可以！点击结果区「复制验牌分享链接」，好友打开 URL 即可 100% 还原相同的手牌、副露、和牌张、圈门风、花牌与完整红绿算番明细。']
+      ],
+      ctaQuiz: '去国标算番挑战测测眼力 →',
+      ctaGuide: '查看全部 81 番图文速查表 →',
+      ctaTable: '去免费国标 MCR 牌桌实战 →',
+      bannerTitle: '验完牌还想练手速与眼力？挑战今日国标算番 5 题！',
+      bannerDesc: '每天 5 道由同一套 81 番引擎实时验题的算番挑战，专治不重复陷阱与 6–7 番诈和。'
+    },
+    tw: {
+      crumb: '國標 81 番算番器',
+      title: '國標麻將算番器（81番全量自動計分與不重複校驗）｜雀步',
+      desc: '免費線上中國國標麻將（MCR / EMA）81 番自動算番器，免登入免下載：支援吃碰槓副露、指定和牌張、五原則不重複排除明細、8 番起和與詐和校驗及一鍵分享驗牌。',
+      keywords: '國標麻將算番器,國標81番計算器,MCR算番器,不重複原則,8番起和',
+      eyebrow: 'CHINESE OFFICIAL MAHJONG (MCR) · 81-FAN CALCULATOR',
+      h1: '中國國標麻將（MCR）全量 81 番自動算番器',
+      lead: '內建世界麻將組織（WMO / EMA）完整 81 番引擎與五項計分原則（不重複、不拆移、不得相同、套算一次、就高不就低）。點選暗牌、明吃/明碰/明暗槓與和牌張，即時區分綠色有效番與紅色「被排除項」，花牌嚴格不計入 8 番起和門檻。',
+      noscript: '請啟用瀏覽器 JavaScript 以使用互動國標麻將 81 番算番器。',
+      rulesTitle: '世界麻將組織（WMO / EMA）國標算番五大原則速查',
+      rulesCols: ['計分原則', '核心判定規則與常見誤區'],
+      rulesRows: [
+        ['1. 不重複原則', '凡已在某高番種中必然包含的低番種一律不再重複計分（例如清一色不計無字、斷么不計無字、七對不計門前清與單調將）。'],
+        ['2. 不拆移原則', '確定一種牌型拆法後，不得將已成組的牌拆開重組去湊另一番種。'],
+        ['3. 不得相同原則', '已組合過某番種的牌不可再以完全相同組合重複計分。'],
+        ['4. 套算一次原則', '已與其他牌組套算過的面子，最多只能再與未組合的牌組套算一次。'],
+        ['5. 就高不就低 & 8 番起和', '多種合法拆法自動取最高分；基礎有效番必須 ≥ 8 番方可和牌，花牌僅於達標後加分。']
+      ],
+      faqTitle: '國標麻將 81 番算番器常見問題',
+      faqs: [
+        ['花牌可以算進國標麻將 8 番起和門檻嗎？', '絕對不可以！基礎番數必須至少達到 8 番才能合法和牌，達標後每張花牌再額外加 +1 分。'],
+        ['為什麼滿足「無字」卻被標紅排除？', '觸發了「不重複原則」（例如清一色或斷么本身必無字），算番器會於紅框標明排除原因。'],
+        ['國標底分 8 分制如何結算？', '點炮時點炮者付「番數 + 8」，另兩家各付 8；自摸時三家各付「番數 + 8」。'],
+        ['可以把爭議牌局連結分享給牌友覆核嗎？', '點擊「複製驗牌分享連結」即可產生帶參數連結，打開即 100% 還原完整牌面與紅綠算番明細。']
+      ],
+      ctaQuiz: '去國標算番挑戰測測眼力 →',
+      ctaGuide: '查看全部 81 番圖文速查表 →',
+      ctaTable: '去免費國標 MCR 牌桌實戰 →',
+      bannerTitle: '驗完牌想練眼力？挑戰今日國標算番 5 題！',
+      bannerDesc: '每天 5 道由同一套 81 番引擎即時驗題的算番挑戰，專治不重複陷阱與詐和。'
+    },
+    en: {
+      crumb: 'MCR 81-Fan Calculator',
+      title: 'MCR Mahjong Fan Calculator – Free Online 81-Fan Scorer (No Login)',
+      desc: 'Free online Chinese Official (MCR / EMA) Mahjong fan calculator with no sign-up: full 81-fan engine, non-repetition exclusion breakdown & 8-pt minimum check.',
+      keywords: 'mcr mahjong fan calculator, chinese official mahjong calculator, ema mahjong scoring calculator, mcr 81 fans calculator, mahjong 8 point minimum check',
+      eyebrow: 'CHINESE OFFICIAL MAHJONG (MCR / EMA) · 81-FAN CALCULATOR',
+      h1: 'Chinese Official Mahjong (MCR) 81-Fan Calculator',
+      lead: 'Score any Chinese Official / EMA Mahjong hand in seconds with zero sign-up. Powered by a complete 81-fan WMO Five-Principles engine that separates green valid fans from red Non-Repetition & Once-Only exclusions, enforces the 8-point minimum (excluding bonus flowers), and generates shareable verification URLs.',
+      noscript: 'Enable JavaScript in your browser to use the interactive MCR 81-Fan Calculator.',
+      rulesTitle: 'The 5 Official WMO / EMA MCR Scoring Principles',
+      rulesCols: ['Principle', 'How the Engine Enforces It'],
+      rulesRows: [
+        ['1. Non-Repetition', 'Lower fans inherently implied by a higher pattern are never double-counted (e.g., Full Flush excludes No Honors; Seven Pairs excludes Concealed Hand & Single Wait). All excluded fans appear in the red alert panel.'],
+        ['2. No Rearrangement', 'Once tiles are grouped into a winning decomposition, you cannot rearrange them mid-calculation to double-claim another pattern.'],
+        ['3. No Identical Reuse', 'A set of tiles already scored for a pattern cannot be reused identically to score the same pattern again.'],
+        ['4. Once-Only Combination', 'A meld already paired in one relational fan may combine at most once more with an unused meld—enforced via exact maximum-weight spanning hyperforest optimization.'],
+        ['5. Highest Score & 8-Pt Minimum', 'When multiple legal decompositions exist, the calculator automatically picks the highest-scoring layout. Base patterns must total at least 8 points before bonus Flower tiles (+1 pt each) are added.']
+      ],
+      faqTitle: 'MCR Mahjong Fan Calculator FAQ',
+      faqs: [
+        ['Do Flower tiles count toward the 8-point minimum in MCR Mahjong?', 'No. Under official WMO and EMA Mahjong Competition Rules, your hand must reach at least 8 points from base scoring patterns alone. Flower tiles add +1 point each only after the 8-point threshold is met.'],
+        ['Why does the calculator show excluded fans in a red box?', 'MCR’s Non-Repetition and Once-Only principles are the #1 source of scoring disputes. Displaying every implied or once-only excluded fan alongside the exact higher pattern that overrides it lets you audit table rulings instantly.'],
+        ['How does official MCR Base-8 settlement work?', 'On a Self-Drawn win (Zimo), each of the 3 opponents pays (Total Points + 8). On a Discard win, the discarder pays (Total Points + 8) while the other two players each pay the 8-point base.'],
+        ['Can I share a disputed MCR hand with my club or EMA referee?', 'Yes—click "Copy Verification Link" to generate a compact URL encoding the exact concealed hand, melds, winning tile, winds, flowers, and special win flags.']
+      ],
+      ctaQuiz: 'Test Your Scoring in MCR Daily 5 Quiz →',
+      ctaGuide: 'Browse All 81 MCR Patterns Chart →',
+      ctaTable: 'Play Free 4-Player MCR Table →',
+      bannerTitle: 'Ready to Test Your 81-Fan Scoring Speed?',
+      bannerDesc: 'Try our MCR Daily 5 & Unlimited Quiz—100% live-verified by the exact same 81-fan engine.'
+    }
+  }[lang];
+
+  const bodyHtml = `
+    ${breadcrumbHtml(lang, rootRel, c.crumb)}
+    <section class="sp-hero">
+      <div class="eyebrow">${esc(c.eyebrow)}</div>
+      <h1>${esc(c.h1)}</h1>
+      <p class="sp-lead">${esc(c.lead)}</p>
+      <div class="sp-inline-links">
+        <a href="${relHref('mcr-mahjong-81-fans', lang, rootRel)}">${esc(c.ctaGuide)}</a>
+        <span>·</span>
+        <a href="${relHref('tools/mcr-fan-quiz', lang, rootRel)}">${esc(pick(TOPICS.find(t => t.slug === 'tools/mcr-fan-quiz').nav, lang))}</a>
+        <span>·</span>
+        <a href="${relHref('tools/mcr-efficiency-trainer', lang, rootRel)}">${esc(pick(TOPICS.find(t => t.slug === 'tools/mcr-efficiency-trainer').nav, lang))}</a>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <div id="toolRoot" data-tool="mcr-calc" data-lang="${lang}" data-root-rel="${rootRel}">
+        <noscript><p class="noscript-banner">${esc(c.noscript)}</p></noscript>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.rulesTitle)}</h2>
+      <div class="sp-quick-table-wrap">
+        <table class="sp-quick-table">
+          <thead><tr>${c.rulesCols.map(col => `<th>${esc(col)}</th>`).join('')}</tr></thead>
+          <tbody>${c.rulesRows.map(row => `<tr><td><strong>${esc(row[0])}</strong></td><td>${esc(row[1])}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.faqTitle)}</h2>
+      <div class="seo-faq">
+        ${c.faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+      </div>
+    </section>
+    <section class="sp-banner">
+      <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
+      <div class="sp-cta-row">
+        <a class="btn" href="${relHref('tools/mcr-fan-quiz', lang, rootRel)}">${esc(c.ctaQuiz)}</a>
+        <a class="btn alt" href="${appHref(lang, 'play/mcr', rootRel)}">${esc(c.ctaTable)}</a>
+      </div>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd('tools/mcr-fan-calculator', lang, c.crumb),
+      {
+        '@type': 'WebApplication',
+        name: c.crumb,
+        url: absUrl('tools/mcr-fan-calculator', lang),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (Web Browser)',
+        inLanguage: ui.htmlLang,
+        image: ogImageFor(lang).url,
+        description: c.desc,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: c.faqs.map(([q, a]) => ({
+          '@type': 'Question',
+          name: q,
+          acceptedAnswer: { '@type': 'Answer', text: a }
+        }))
+      }
+    ]
+  };
+
+  return wrapPage({
+    slug: 'tools/mcr-fan-calculator',
+    lang,
+    title: c.title,
+    desc: c.desc,
+    keywords: c.keywords,
+    jsonLd,
+    bodyHtml,
+    extraStyles: ['tools/tools.css'],
+    extraScripts: ['meld.js', 'tile-art.js', 'tile-utils.js', 'course/hk-rules.js', 'course/mcr-fans.js', 'course/mcr-score.js', 'tools/mcr-fan-calculator.js']
+  });
+}
+
+function buildMCRFanQuizPage(lang) {
+  const depth = (lang === 'zh' ? 0 : 1) + 2;
+  const rootRel = '../'.repeat(depth);
+  const ui = SITE_UI[lang];
+  const c = {
+    zh: {
+      crumb: '国标算番挑战 & 每日 5 题',
+      title: '国标麻将算番训练 & 每日 5 题（含不重复与诈和陷阱）｜雀步',
+      desc: '免费国标麻将（MCR / EMA）81 番算番挑战：全球同步 UTC 每日 5 题 + 无限刷题（基础/不重复/地狱诈和）、速算与点选番种双模式、错题本与红绿排除复盘。免登录即练。',
+      keywords: '国标麻将算番练习,国标81番题库,MCR算番测试,国标麻将每日5题,国标诈和陷阱',
+      eyebrow: 'CHINESE OFFICIAL MAHJONG (MCR) · SCORING QUIZ & DAILY 5',
+      h1: '国标麻将 81 番算番挑战 & 每日 5 题',
+      lead: '想在国标赛场或雀庄里 3 秒报出准确番数？本训练器所有题目均由全量 81 番五原则引擎实时出题校验（零错题），内置全球同步 UTC 每日 5 题、三大难度无限练习、6–7 番诈和陷阱、自动错题本，以及一键导出 Wordle 战绩与海报。',
+      noscript: '请启用浏览器 JavaScript 以使用互动国标麻将 81 番算番挑战。',
+      tiersTitle: '三大训练梯度与双答题模式说明',
+      tiersCols: ['梯度 / 模式', '训练重点'],
+      tiersRows: [
+        ['🟢 入门必会（高频 8+ 番）', '花龙、清龙、七对、混一色、三色三步高、五门齐、碰碰和等 80% 实战高频起和牌型。'],
+        ['🟡 不重复进阶（排除陷阱）', '专攻清一色不计无字、七对不计门清、一色三同顺、组合龙与双暗杠等常见多算误区。'],
+        ['🔴 地狱级（6–7 番诈和 & 套算一次）', '包含 7 番 + 花牌假够番、无番和（8 番）、抢杠和不计绝张及套算一次边界案例。'],
+        ['⚡ 模式 A 速算 / 🧩 模式 B 精确点番', '新手可用速算模式快练总番 + 合法/诈和判断；进阶玩家切换点选番种，逐一勾选每一个有效番。']
+      ],
+      faqTitle: '国标麻将算番挑战常见问题',
+      faqs: [
+        ['每日 5 题什么时候刷新？全球玩家拿到的题目一样吗？', '每日 5 题按 UTC 零点自动刷新，使用确定性算法生成，全球玩家同一天做到完全相同的 5 道题（含基础、不重复与诈和梯队），答完可分享无剧透 Emoji 战绩。'],
+        ['答错的题目会自动保存吗？', '会的。所有未全对的题目都会自动加入浏览器本地「错题本」（无需注册账号），随时点开错题本反复刷到熟练为止，也可点击「去算番器拆解」自由改牌实验。'],
+        ['如何只练习某一个特定番种（例如花龙或组合龙）？', '在「国标 81 番图解表」任意番种卡片底部点击「练包含此番的算番题」，或在网址后加上 ?fan=39（1–81 任意编号）即可直达定向专练包！']
+      ],
+      ctaCalc: '去 81 番算番器自由验牌 →',
+      ctaEff: '去凑 8 番何切训练器 →',
+      ctaGuide: '查国标 81 番图解表 →',
+      bannerTitle: '算番练熟了？接下来练开局「如何快速凑出 8 番」！',
+      bannerDesc: '试试国标凑 8 番何切训练器，识别低番死手陷阱，并支持 5 巡续摸演练。'
+    },
+    tw: {
+      crumb: '國標算番挑戰 & 每日 5 題',
+      title: '國標麻將算番訓練 & 每日 5 題（含不重複與詐和陷阱）｜雀步',
+      desc: '免費國標麻將（MCR / EMA）81 番算番挑戰：全球同步 UTC 每日 5 題 + 無限刷題（基礎/不重複/地獄詐和）、速算與點選番種雙模式、錯題本與紅綠排除覆盤。免登入即練。',
+      keywords: '國標麻將算番練習,國標81番題庫,MCR算番測試,國標麻將每日5題',
+      eyebrow: 'CHINESE OFFICIAL MAHJONG (MCR) · SCORING QUIZ & DAILY 5',
+      h1: '國標麻將 81 番算番挑戰 & 每日 5 題',
+      lead: '想在國標牌桌 3 秒精準報番？本訓練器全數題目皆由 81 番五原則引擎即時校驗，提供全球同步 UTC 每日 5 題、三大難度無限練習、6–7 番詐和陷阱與自動錯題本。',
+      noscript: '請啟用瀏覽器 JavaScript 以使用互動國標麻將算番挑戰。',
+      tiersTitle: '三大訓練梯度與雙答題模式說明',
+      tiersCols: ['梯度 / 模式', '訓練重點'],
+      tiersRows: [
+        ['🟢 入門必會（高頻 8+ 番）', '花龍、清龍、七對、混一色、三色三步高、五門齊與碰碰和等高頻起和牌型。'],
+        ['🟡 不重複進階（排除陷阱）', '專攻清一色不計無字、七對不計門清、組合龍與雙暗槓等常見多算誤區。'],
+        ['🔴 地獄級（6–7 番詐和 & 套算一次）', '包含 7 番 + 花牌假夠番、無番和、搶槓和不計絕張及套算一次邊界判例。'],
+        ['⚡ 模式 A 速算 / 🧩 模式 B 精確點番', '支援快速填總分 + 合法/詐和判斷，或精確逐一點選所有有效番種。']
+      ],
+      faqTitle: '國標麻將算番挑戰常見問題',
+      faqs: [
+        ['每日 5 題什麼時候刷新？', '按 UTC 零點自動刷新，全球玩家同日做到完全相同的 5 題，答完可分享無劇透 Emoji 戰績卡片。'],
+        ['答錯的題目會保留嗎？', '會自動加入本地錯題本（免註冊），隨時可重複複習或一鍵跳轉算番器自由改牌驗證。'],
+        ['可以只針對單一番種專項練習嗎？', '可從國標 81 番圖解表點擊「練包含此番的算番題」，或以 ?fan=編號 直達專項練習包。']
+      ],
+      ctaCalc: '去 81 番算番器自由驗牌 →',
+      ctaEff: '去湊 8 番何切訓練器 →',
+      ctaGuide: '查國標 81 番圖解表 →',
+      bannerTitle: '算番熟練了？接著練開局「怎麼快速湊出 8 番」！',
+      bannerDesc: '試試國標湊 8 番何切訓練器，避開低番死手陷阱並體驗 5 巡續摸。'
+    },
+    en: {
+      crumb: 'MCR Scoring Quiz & Daily 5',
+      title: 'MCR Mahjong Scoring Quiz & Daily 5 – Free Unlimited Practice',
+      desc: 'Master Chinese Official (MCR / EMA) 81-fan scoring with Daily 5 challenges, Unlimited Practice, 6–7 pt trap hands & red/green exclusion breakdowns. No login.',
+      keywords: 'mcr mahjong scoring quiz, chinese official mahjong quiz, ema mahjong scoring practice, mcr 81 fan test, mahjong daily 5 mcr',
+      eyebrow: 'CHINESE OFFICIAL MAHJONG (MCR / EMA) · SCORING QUIZ & DAILY 5',
+      h1: 'MCR Mahjong 81-Fan Scoring Quiz & Daily 5',
+      lead: 'Train rapid, tournament-accurate MCR / EMA hand scoring with zero sign-up. Every single hand is adjudicated live by our full 81-fan Five-Principles engine—featuring a global UTC Daily 5 pack, Unlimited Practice across 3 tiers (including 6–7 pt false-win traps), dual answer modes, and an automatic local Mistake Book.',
+      noscript: 'Enable JavaScript in your browser to use the interactive MCR Mahjong Scoring Quiz.',
+      tiersTitle: '3 Difficulty Tiers & Dual Answer Modes',
+      tiersCols: ['Tier / Mode', 'What You Train'],
+      tiersRows: [
+        ['🟢 Starter (High-Frequency 8+ Pts)', 'Mixed Straight, Pure Straight, Seven Pairs, Half Flush, All Types, All Pungs, and Mixed Shifted Chows.'],
+        ['🟡 Non-Repetition Traps', 'Master implied exclusions such as Full Flush excluding No Honors, Seven Pairs excluding Concealed Hand, and Knitted Straight interactions.'],
+        ['🔴 Hell Tier (6–7 Pt Fraud & Once-Only)', 'Spot illegal 7-pt + Flowers hands, Chicken Hand (8 pts), Robbing the Kong excluding Last Tile, and Once-Only meld constraints.'],
+        ['⚡ Fast Score vs 🧩 Exact Fan Picker', 'Use Fast Score for rapid points + Legal/False-Win reflexes, or switch to Exact Fan Picker to select every valid pattern by name.']
+      ],
+      faqTitle: 'MCR Scoring Quiz & Daily 5 FAQ',
+      faqs: [
+        ['When does the MCR Daily 5 reset and does everyone get the same hands?', 'The Daily 5 resets at 00:00 UTC every day using a deterministic seed, so players worldwide solve the exact same 5-hand pack and can share spoiler-free Emoji grids or PNG scorecards.'],
+        ['How does the Mistake Book work without an account?', 'Any question you miss or score close on is saved automatically in your browser’s local storage under the Mistake Book tab. You can drill missed hands anytime or open any hand directly in the 81-Fan Calculator.'],
+        ['Can I drill a single specific MCR fan like Mixed Straight or Knitted Straight?', 'Yes! Click "Practice this fan →" on any of the 81 cards in our MCR 81-Fan Guide (or append ?fan=1..81 to this URL) to launch a targeted pack containing that exact pattern.']
+      ],
+      ctaCalc: 'Open MCR 81-Fan Calculator →',
+      ctaEff: 'Train 8-Pt Discards (WWYD) →',
+      ctaGuide: 'Browse All 81 MCR Patterns →',
+      bannerTitle: 'Now Build 8-Point Hands From Turn 1!',
+      bannerDesc: 'Pair your scoring instincts with our MCR 8-Fan Efficiency Trainer and spot low-fan dead-hand traps early.'
+    }
+  }[lang];
+
+  const bodyHtml = `
+    ${breadcrumbHtml(lang, rootRel, c.crumb)}
+    <section class="sp-hero">
+      <div class="eyebrow">${esc(c.eyebrow)}</div>
+      <h1>${esc(c.h1)}</h1>
+      <p class="sp-lead">${esc(c.lead)}</p>
+      <div class="sp-inline-links">
+        <a href="${relHref('tools/mcr-fan-calculator', lang, rootRel)}">${esc(c.ctaCalc)}</a>
+        <span>·</span>
+        <a href="${relHref('tools/mcr-efficiency-trainer', lang, rootRel)}">${esc(c.ctaEff)}</a>
+        <span>·</span>
+        <a href="${relHref('mcr-mahjong-81-fans', lang, rootRel)}">${esc(c.ctaGuide)}</a>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <div id="toolRoot" data-tool="mcr-quiz" data-lang="${lang}" data-root-rel="${rootRel}">
+        <noscript><p class="noscript-banner">${esc(c.noscript)}</p></noscript>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.tiersTitle)}</h2>
+      <div class="sp-quick-table-wrap">
+        <table class="sp-quick-table">
+          <thead><tr>${c.tiersCols.map(col => `<th>${esc(col)}</th>`).join('')}</tr></thead>
+          <tbody>${c.tiersRows.map(row => `<tr><td><strong>${esc(row[0])}</strong></td><td>${esc(row[1])}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.faqTitle)}</h2>
+      <div class="seo-faq">
+        ${c.faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+      </div>
+    </section>
+    <section class="sp-banner">
+      <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
+      <div class="sp-cta-row">
+        <a class="btn" href="${relHref('tools/mcr-efficiency-trainer', lang, rootRel)}">${esc(c.ctaEff)}</a>
+        <a class="btn alt" href="${relHref('tools/mcr-fan-calculator', lang, rootRel)}">${esc(c.ctaCalc)}</a>
+      </div>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd('tools/mcr-fan-quiz', lang, c.crumb),
+      {
+        '@type': 'WebApplication',
+        name: c.crumb,
+        url: absUrl('tools/mcr-fan-quiz', lang),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (Web Browser)',
+        inLanguage: ui.htmlLang,
+        image: ogImageFor(lang).url,
+        description: c.desc,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: c.faqs.map(([q, a]) => ({
+          '@type': 'Question',
+          name: q,
+          acceptedAnswer: { '@type': 'Answer', text: a }
+        }))
+      }
+    ]
+  };
+
+  return wrapPage({
+    slug: 'tools/mcr-fan-quiz',
+    lang,
+    title: c.title,
+    desc: c.desc,
+    keywords: c.keywords,
+    jsonLd,
+    bodyHtml,
+    extraStyles: ['tools/tools.css'],
+    extraScripts: ['meld.js', 'tile-art.js', 'tile-utils.js', 'course/hk-rules.js', 'course/mcr-fans.js', 'course/fan-examples-data.js', 'course/mcr-score.js', 'tools/mcr-fan-quiz.js']
+  });
+}
+
+function buildMCREfficiencyTrainerPage(lang) {
+  const depth = (lang === 'zh' ? 0 : 1) + 2;
+  const rootRel = '../'.repeat(depth);
+  const ui = SITE_UI[lang];
+  const c = {
+    zh: {
+      crumb: '国标凑 8 番何切训练器',
+      title: '国标麻将凑 8 番何切与做牌效率训练器（低番死手预警）｜雀步',
+      desc: '免费国标麻将（MCR / EMA）起手定型与凑 8 番何切训练器：覆盖花龙、组合龙、五门齐、清龙、七对、三色三步高等路线，对比纯速度与 8 番效率，附死手预警与 5 巡续摸模拟。',
+      keywords: '国标麻将何切,国标麻将怎么凑8番,MCR做牌训练,花龙五门齐组合龙,国标牌效训练器',
+      eyebrow: 'CHINESE OFFICIAL MAHJONG (MCR) · 8-FAN WWYD & EFFICIENCY TRAINER',
+      h1: '国标麻将凑 8 番何切与做牌效率训练器',
+      lead: '打国标麻将最大的痛点不是听不了牌，而是「听牌了却只有 3–5 番成为死手」。本训练器同时计算常规纯向听与 10+ 条国标 8 番主力路线（花龙 / 组合龙 / 清龙 / 五门齐 / 混一色 / 七对 / 三色三步高 / 碰碰和），自动标出「⚠️ 低番陷阱 / 易死手」切牌，并支持连续 5 巡续摸演练。',
+      noscript: '请启用浏览器 JavaScript 以使用互动国标麻将凑 8 番何切训练器。',
+      routesTitle: '国标麻将开局 8 番主力路线判断速查',
+      routesCols: ['主力路线', '核心特征', '典型起和方案'],
+      routesRows: [
+        ['花龙（8 番）', '三门各占 123 / 456 / 789 中一段，已有 6+ 张骨架', '单靠花龙即满 8 番，允许吃碰提速'],
+        ['组合龙（12 番）', '三门分散出现 147 / 258 / 369 累计 ≥ 7 张', '12 番直接起和，切忌误拆看似孤张的 147/258/369'],
+        ['五门齐（6+ 复合）', '万、筒、条 + 风牌对 + 箭牌对全部出现', '五门齐（6）+ 箭刻/圈门风/门清（2）轻松达标'],
+        ['混一色 / 清龙 / 七对', '单花色 ≥ 8 张，或同花色 1–9 缺 ≤ 2 张，或对子 ≥ 4 组', '果断清空异色中张噪音，避免速度与番数两头落空']
+      ],
+      faqTitle: '国标凑 8 番何切训练器常见问题',
+      faqs: [
+        ['为什么有时候纯向听最快的切牌会被标红「⚠️ 低番陷阱 / 易死手」？', '国标麻将实行 8 番起和。若某张切牌虽然保留了最多两面搭子，却破坏了花龙、组合龙或五门齐的骨架，导致距离任何 8 番主线反而慢了 2 向听以上，实战中极易打成无番死手。'],
+        ['「继续摸下一张（第 2–5 巡）」是怎么模拟的？', '点击续摸后，训练器会从本局剩余真实 136 张牌墙中随机发一张新牌进手，你可以连续演练 3–5 巡切牌，亲眼验证自己的大局路线是否顺利进入 8 番听牌！'],
+        ['除了 12 副精选教学局，能随机发新牌练习吗？', '可以！点击顶栏「🎲 随机发一副多路线手牌」，引擎会自动从完整牌墙抽选至少包含 2 条竞争 8 番路线的实战起手，无限免费练习。']
+      ],
+      ctaCalc: '打开国标 81 番算番器 →',
+      ctaQuiz: '挑战国标算番每日 5 题 →',
+      ctaTable: '去免费国标 MCR 牌桌实战 →',
+      bannerTitle: '定型思路清晰了？立刻去 4 人国标牌桌实战验证！',
+      bannerDesc: '免下载免注册，内置同源 AI 8 番目标路线教练与 81 番自动裁定。'
+    },
+    tw: {
+      crumb: '國標湊 8 番何切訓練器',
+      title: '國標麻將湊 8 番何切與做牌效率訓練器（低番死手預警）｜雀步',
+      desc: '免費國標麻將（MCR / EMA）起手定型與湊 8 番何切訓練器：涵蓋花龍、組合龍、五門齊、清龍、七對與三色三步高，對比純速度與 8 番效率，附死手預警與 5 巡續摸。',
+      keywords: '國標麻將何切,國標麻將怎麼湊8番,MCR做牌訓練,花龍五門齊組合龍',
+      eyebrow: 'CHINESE OFFICIAL MAHJONG (MCR) · 8-FAN WWYD & EFFICIENCY TRAINER',
+      h1: '國標麻將湊 8 番何切與做牌效率訓練器',
+      lead: '打國標最怕「聽牌卻不足 8 番變成死手」。本訓練器同步計算常規純向聽與 10+ 條國標 8 番主力路線，自動標出「⚠️ 低番陷阱 / 易死手」切牌，並支援連續 5 巡續摸演練。',
+      noscript: '請啟用瀏覽器 JavaScript 以使用互動國標湊 8 番何切訓練器。',
+      routesTitle: '國標麻將開局 8 番主力路線判斷速查',
+      routesCols: ['主力路線', '核心特徵', '典型起和方案'],
+      routesRows: [
+        ['花龍（8 番）', '三門各占 123 / 456 / 789 中一段，已有 6+ 張骨架', '單靠花龍即滿 8 番，吃碰自由提速'],
+        ['組合龍（12 番）', '三門分散出現 147 / 258 / 369 累計 ≥ 7 張', '12 番直接起和，切忌誤拆看似孤張的骨幹牌'],
+        ['五門齊（6+ 複合）', '萬、筒、條 + 風牌對 + 箭牌對全部出現', '五門齊（6）+ 箭刻/門清（2）穩過 8 番'],
+        ['混一色 / 清龍 / 七對', '單花色 ≥ 8 張，或同花色 1–9 缺 ≤ 2 張，或對子 ≥ 4 組', '果斷清掉異色雜張，避免速度與番數兩頭空']
+      ],
+      faqTitle: '國標湊 8 番何切訓練器常見問題',
+      faqs: [
+        ['為什麼純向聽最快的切牌會被標記為「低番陷阱」？', '若為了純速度而拆掉花龍、組合龍或五門齊的關鍵牌，會讓 8 番主線倒退，實戰中極易落入無番死手。'],
+        ['5 巡續摸演練如何運作？', '從本局剩餘真實 136 張牌牆持續發牌，讓你體驗連續 5 巡決策並觀察路線向聽推進。'],
+        ['支援無限隨機發牌練習嗎？', '點擊頂欄「隨機發一副多路線手牌」即可自動抽取含 2 條以上競爭路線的新手牌無限練習。']
+      ],
+      ctaCalc: '開啟國標 81 番算番器 →',
+      ctaQuiz: '挑戰國標算番每日 5 題 →',
+      ctaTable: '去免費國標 MCR 牌桌實戰 →',
+      bannerTitle: '定型思路清晰了？立即上 4 人國標牌桌實戰驗證！',
+      bannerDesc: '免下載免註冊，內建同源 AI 8 番目標路線教練與 81 番自動裁定。'
+    },
+    en: {
+      crumb: 'MCR 8-Fan Efficiency Trainer',
+      title: 'MCR Mahjong WWYD & 8-Fan Efficiency Trainer – Free Online',
+      desc: 'Practice MCR Mahjong opening discards & 8-point route building (Mixed Straight, All Types, Knitted, Seven Pairs) with dead-hand trap warnings. Free, no login.',
+      keywords: 'mcr mahjong wwyd, mcr mahjong efficiency trainer, chinese official mahjong strategy, how to reach 8 points mcr, mahjong knitted straight trainer',
+      eyebrow: 'CHINESE OFFICIAL MAHJONG (MCR / EMA) · 8-FAN WWYD TRAINER',
+      h1: 'MCR Mahjong WWYD & 8-Point Efficiency Trainer',
+      lead: 'In Chinese Official Mahjong (MCR), raw tile-efficiency speed alone can lead straight into an illegal 4-point dead hand. Click a discard on 14-tile opening hands to compare Raw Speed vs 8-Point Route Efficiency across Mixed Straight, Knitted Straight, Pure Straight, All Types, Half Flush, and Seven Pairs—with Low-Fan Dead-Hand warnings and 5-turn follow-up draws.',
+      noscript: 'Enable JavaScript in your browser to use the interactive MCR 8-Fan Efficiency Trainer.',
+      routesTitle: 'MCR Turn-1 8-Point Route Decision Cheat Sheet',
+      routesCols: ['8-Pt Route', 'Opening Signal', 'Why It Works'],
+      routesRows: [
+        ['Mixed Straight (8 pts)', '6+ tiles already fitting 123a + 456b + 789c across 3 suits', 'Hits 8 points outright—call Chows freely to race into Tenpai'],
+        ['Knitted Straight (12 pts)', '7+ tiles across 147a + 258b + 369c', 'Hidden 12-point highway that standard instincts accidentally discard'],
+        ['All Types (6 + 2+)', 'All 5 categories (m, p, s, Wind, Dragon) live early', 'Pairs with a Dragon/Wind Pung or Concealed Hand to rescue scattered deals'],
+        ['Half Flush / Pure Straight / Seven Pairs', '8+ tiles in one suit, 7+ of 1–9 in one suit, or 4+ pairs', 'Clear off-suit middle floaters early so speed and points align']
+      ],
+      faqTitle: 'MCR 8-Fan Efficiency Trainer FAQ',
+      faqs: [
+        ['Why does a fast raw-shanten discard trigger a "Low-Fan Dead-Hand Trap" warning?', 'Because MCR enforces a strict 8-point minimum! A discard that keeps generic two-sided shapes while breaking your Mixed Straight, Knitted Straight, or All Types skeleton often falls 2+ shanten behind any legal 8-point win.'],
+        ['How does the 3–5 turn follow-up draw simulation work?', 'After comparing your Turn-1 cut against the Top 3 recommendations, click "Draw Next Tile" to pull real tiles from the remaining 136-tile MCR wall for up to 5 turns and watch your 8-point route advance toward Tenpai.'],
+        ['Can I practice unlimited random MCR hands beyond the 12 curated drills?', 'Yes—click "Deal Random Multi-Route Hand" to generate fresh 14-tile hands filtered for at least two competing 8-point routes, completely free with no login.']
+      ],
+      ctaCalc: 'Open MCR 81-Fan Calculator →',
+      ctaQuiz: 'Try MCR Scoring Quiz & Daily 5 →',
+      ctaTable: 'Play Free 4-Player MCR Table →',
+      bannerTitle: 'Put Your 8-Point Route Instincts to Work at a Live Table!',
+      bannerDesc: 'Play 3–5 minute 4-player MCR hands vs AI with live target-route coaching and zero sign-up.'
+    }
+  }[lang];
+
+  const bodyHtml = `
+    ${breadcrumbHtml(lang, rootRel, c.crumb)}
+    <section class="sp-hero">
+      <div class="eyebrow">${esc(c.eyebrow)}</div>
+      <h1>${esc(c.h1)}</h1>
+      <p class="sp-lead">${esc(c.lead)}</p>
+      <div class="sp-inline-links">
+        <a href="${relHref('tools/mcr-fan-calculator', lang, rootRel)}">${esc(c.ctaCalc)}</a>
+        <span>·</span>
+        <a href="${relHref('tools/mcr-fan-quiz', lang, rootRel)}">${esc(c.ctaQuiz)}</a>
+        <span>·</span>
+        <a href="${relHref('mcr-mahjong-81-fans', lang, rootRel)}">${esc(pick(TOPICS.find(t => t.slug === 'mcr-mahjong-81-fans').nav, lang))}</a>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <div id="toolRoot" data-tool="mcr-eff" data-lang="${lang}" data-root-rel="${rootRel}">
+        <noscript><p class="noscript-banner">${esc(c.noscript)}</p></noscript>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.routesTitle)}</h2>
+      <div class="sp-quick-table-wrap">
+        <table class="sp-quick-table">
+          <thead><tr>${c.routesCols.map(col => `<th>${esc(col)}</th>`).join('')}</tr></thead>
+          <tbody>${c.routesRows.map(row => `<tr><td><strong>${esc(row[0])}</strong></td><td>${esc(row[1])}</td><td>${esc(row[2])}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>${esc(c.faqTitle)}</h2>
+      <div class="seo-faq">
+        ${c.faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+      </div>
+    </section>
+    <section class="sp-banner">
+      <div><h2>${esc(c.bannerTitle)}</h2><p>${esc(c.bannerDesc)}</p></div>
+      <div class="sp-cta-row">
+        <a class="btn" href="${appHref(lang, 'play/mcr', rootRel)}">${esc(c.ctaTable)}</a>
+        <a class="btn alt" href="${relHref('tools/mcr-fan-quiz', lang, rootRel)}">${esc(c.ctaQuiz)}</a>
+      </div>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd('tools/mcr-efficiency-trainer', lang, c.crumb),
+      {
+        '@type': 'WebApplication',
+        name: c.crumb,
+        url: absUrl('tools/mcr-efficiency-trainer', lang),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (Web Browser)',
+        inLanguage: ui.htmlLang,
+        image: ogImageFor(lang).url,
+        description: c.desc,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: c.faqs.map(([q, a]) => ({
+          '@type': 'Question',
+          name: q,
+          acceptedAnswer: { '@type': 'Answer', text: a }
+        }))
+      }
+    ]
+  };
+
+  return wrapPage({
+    slug: 'tools/mcr-efficiency-trainer',
+    lang,
+    title: c.title,
+    desc: c.desc,
+    keywords: c.keywords,
+    jsonLd,
+    bodyHtml,
+    extraStyles: ['tools/tools.css'],
+    extraScripts: ['tile-art.js', 'tile-utils.js', 'playground/efficiency.js', 'tools/mcr-efficiency-trainer.js']
+  });
+}
+
 const BUILDERS = {
   guide: buildGuidePage,
   'daily-mahjong-puzzle': buildDailyPuzzlePage,
@@ -2624,7 +3361,10 @@ const BUILDERS = {
   'tools/hk-faan-calculator': buildHKFaanCalculatorPage,
   'tools/weekend-table': buildWeekendTablePage,
   'tools/sichuan-fan-calculator': buildSichuanFanCalculatorPage,
-  'tools/american-charleston-trainer': buildAmericanTrainerPage
+  'tools/american-charleston-trainer': buildAmericanTrainerPage,
+  'tools/mcr-fan-calculator': buildMCRFanCalculatorPage,
+  'tools/mcr-fan-quiz': buildMCRFanQuizPage,
+  'tools/mcr-efficiency-trainer': buildMCREfficiencyTrainerPage
 };
 
 function writeOut(relPath, content) {

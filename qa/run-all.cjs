@@ -10,6 +10,7 @@ const suites = [
   'course/test-engine.cjs',
   'course/test-hk-rules.cjs',
   'course/test-mcr-fans.cjs',
+  'tests/mcr-score.test.cjs',
   'course/test-round.cjs',
   'course/test-sichuan-content.cjs',
   'course/test-sichuan-round.cjs',
@@ -44,7 +45,8 @@ const suites = [
   'qa/seed-share-check.cjs',
   'qa/daily-puzzle-check.cjs',
   'qa/tools-check.cjs',
-  'qa/v2-growth-check.cjs'
+  'qa/v2-growth-check.cjs',
+  'qa/v5-mcr-tools-check.cjs'
 ];
 
 let passed = 0;

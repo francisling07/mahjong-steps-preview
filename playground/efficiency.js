@@ -598,6 +598,222 @@
     return missingStraight + extraSh;
   }
 
+  const SUIT_PERMS = [
+    ['m', 'p', 's'], ['m', 's', 'p'], ['p', 'm', 's'],
+    ['p', 's', 'm'], ['s', 'm', 'p'], ['s', 'p', 'm']
+  ];
+
+  // Mixed Straight (花龙, MCR 8 pts): 123 in suit A, 456 in suit B, 789 in suit C + 1 extra meld + 1 pair.
+  function mixedStraightShanten(counts34, melds) {
+    const ms = melds || [];
+    let best = 99;
+    for (let p = 0; p < SUIT_PERMS.length; p++) {
+      const [s1, s2, s3] = SUIT_PERMS[p];
+      const targets = [[s1, 1], [s2, 4], [s3, 7]];
+      const covered = [false, false, false];
+      let otherMelds = 0;
+      for (let i = 0; i < ms.length; i++) {
+        const m = ms[i];
+        let matched = false;
+        if (m.type === 'chow' && m.tiles && m.tiles.length === 3) {
+          const ts = m.tiles.slice().sort();
+          const st = ts[0][0];
+          const lo = Number(ts[0][1]);
+          for (let g = 0; g < 3; g++) {
+            if (!covered[g] && targets[g][0] === st && targets[g][1] === lo) {
+              covered[g] = true;
+              matched = true;
+              break;
+            }
+          }
+        }
+        if (!matched) otherMelds++;
+      }
+      if (otherMelds > 1) continue;
+      const rem = new Int8Array(counts34);
+      let missing = 0;
+      for (let g = 0; g < 3; g++) {
+        if (covered[g]) continue;
+        const base = SUIT_OFFSET[targets[g][0]] + (targets[g][1] - 1);
+        for (let d = 0; d < 3; d++) {
+          if (rem[base + d] > 0) rem[base + d]--;
+          else missing++;
+        }
+      }
+      const sh = missing + standardShanten(rem, 3 + otherMelds, -1);
+      if (sh < best) best = sh;
+    }
+    return best;
+  }
+
+  // Mixed Shifted Chows (三色三步高, MCR 6 pts + composite >= 8): n..n+2, n+1..n+3, n+2..n+4 across 3 suits.
+  function mixedShiftedChowsShanten(counts34, melds) {
+    const ms = melds || [];
+    let best = 99;
+    for (let start = 1; start <= 5; start++) {
+      for (let p = 0; p < SUIT_PERMS.length; p++) {
+        const [s1, s2, s3] = SUIT_PERMS[p];
+        const targets = [[s1, start], [s2, start + 1], [s3, start + 2]];
+        const covered = [false, false, false];
+        let otherMelds = 0;
+        for (let i = 0; i < ms.length; i++) {
+          const m = ms[i];
+          let matched = false;
+          if (m.type === 'chow' && m.tiles && m.tiles.length === 3) {
+            const ts = m.tiles.slice().sort();
+            const st = ts[0][0];
+            const lo = Number(ts[0][1]);
+            for (let g = 0; g < 3; g++) {
+              if (!covered[g] && targets[g][0] === st && targets[g][1] === lo) {
+                covered[g] = true;
+                matched = true;
+                break;
+              }
+            }
+          }
+          if (!matched) otherMelds++;
+        }
+        if (otherMelds > 1) continue;
+        const rem = new Int8Array(counts34);
+        let missing = 0;
+        for (let g = 0; g < 3; g++) {
+          if (covered[g]) continue;
+          const base = SUIT_OFFSET[targets[g][0]] + (targets[g][1] - 1);
+          for (let d = 0; d < 3; d++) {
+            if (rem[base + d] > 0) rem[base + d]--;
+            else missing++;
+          }
+        }
+        const sh = missing + standardShanten(rem, 3 + otherMelds, -1);
+        if (sh < best) best = sh;
+      }
+    }
+    return best;
+  }
+
+  // Knitted Straight (组合龙, MCR 12 pts): 147a + 258b + 369c + 1 extra meld + 1 pair (melds <= 1).
+  function knittedStraightShanten(counts34, melds) {
+    const ms = melds || [];
+    if (ms.length > 1) return 99;
+    let best = 99;
+    for (let p = 0; p < SUIT_PERMS.length; p++) {
+      const [s1, s2, s3] = SUIT_PERMS[p];
+      const rem = new Int8Array(counts34);
+      let missing = 0;
+      const offsets = [
+        [SUIT_OFFSET[s1], [0, 3, 6]],
+        [SUIT_OFFSET[s2], [1, 4, 7]],
+        [SUIT_OFFSET[s3], [2, 5, 8]]
+      ];
+      for (let g = 0; g < 3; g++) {
+        const off = offsets[g][0];
+        const ds = offsets[g][1];
+        for (let k = 0; k < 3; k++) {
+          if (rem[off + ds[k]] > 0) rem[off + ds[k]]--;
+          else missing++;
+        }
+      }
+      const sh = missing + standardShanten(rem, 3 + ms.length, -1);
+      if (sh < best) best = sh;
+    }
+    return best;
+  }
+
+  // Lesser/Greater Honors & Knitted Tiles (全不靠 / 七星不靠, MCR 12/24 pts, melds === 0).
+  function lesserKnittedShanten(counts34) {
+    let best = 13;
+    let honorUnique = 0;
+    for (let i = 27; i < 34; i++) if (counts34[i] > 0) honorUnique++;
+    for (let p = 0; p < SUIT_PERMS.length; p++) {
+      const [s1, s2, s3] = SUIT_PERMS[p];
+      let suitedUnique = 0;
+      const offsets = [
+        [SUIT_OFFSET[s1], [0, 3, 6]],
+        [SUIT_OFFSET[s2], [1, 4, 7]],
+        [SUIT_OFFSET[s3], [2, 5, 8]]
+      ];
+      for (let g = 0; g < 3; g++) {
+        const off = offsets[g][0];
+        const ds = offsets[g][1];
+        for (let k = 0; k < 3; k++) if (counts34[off + ds[k]] > 0) suitedUnique++;
+      }
+      const total = Math.min(14, honorUnique + suitedUnique);
+      const sh = 13 - total;
+      if (sh < best) best = sh;
+    }
+    return best;
+  }
+
+  // All Types (五门齐, MCR 6 pts + composite >= 8): m + p + s + wind + dragon all represented in 5 blocks.
+  function allTypesShanten(counts34, melds) {
+    const ms = melds || [];
+    const hasCat = [false, false, false, false, false]; // m, p, s, wind, dragon
+    for (let i = 0; i < ms.length; i++) {
+      const t = ms[i].tiles && ms[i].tiles[0];
+      if (!t) continue;
+      if (t[0] === 'm') hasCat[0] = true;
+      else if (t[0] === 'p') hasCat[1] = true;
+      else if (t[0] === 's') hasCat[2] = true;
+      else if (/^z[1-4]$/.test(t)) hasCat[3] = true;
+      else if (/^z[5-7]$/.test(t)) hasCat[4] = true;
+    }
+    const baseSh = standardShanten(counts34, ms.length, -1);
+    let penalty = 0;
+    const ranges = [[0, 9], [9, 18], [18, 27], [27, 31], [31, 34]];
+    for (let c = 0; c < 5; c++) {
+      if (hasCat[c]) continue;
+      const [lo, hi] = ranges[c];
+      let maxCopy = 0;
+      let totalCopy = 0;
+      for (let i = lo; i < hi; i++) {
+        if (counts34[i] > maxCopy) maxCopy = counts34[i];
+        totalCopy += counts34[i];
+      }
+      if (c >= 3) {
+        // Winds / Dragons need at least a pair or pung to be usable
+        if (maxCopy >= 2) penalty += 0;
+        else if (maxCopy === 1) penalty += 1;
+        else penalty += 2;
+      } else {
+        if (totalCopy >= 2) penalty += 0;
+        else if (totalCopy === 1) penalty += 1;
+        else penalty += 2;
+      }
+    }
+    return baseSh + penalty;
+  }
+
+  // All Simples + Chows (断幺 + 平和 + 门清/一般高 >= 8): tiles restricted to 2..8.
+  function allSimplesChowsShanten(counts34, melds) {
+    const ms = melds || [];
+    for (let i = 0; i < ms.length; i++) {
+      const ts = ms[i].tiles || [];
+      if (ms[i].type !== 'chow' || ts.some(t => t[0] === 'z' || t[1] === '1' || t[1] === '9')) return 99;
+    }
+    const filtered = new Int8Array(34);
+    for (let s = 0; s < 3; s++) {
+      const base = s * 9;
+      for (let d = 1; d <= 7; d++) filtered[base + d] = counts34[base + d];
+    }
+    return allSequencesShanten(filtered, ms, false);
+  }
+
+  // Outside Hand (全带幺, MCR 4 pts + composite >= 8): every meld & pair contains 1/9 or honor.
+  function outsideHandShanten(counts34, melds) {
+    const ms = melds || [];
+    for (let i = 0; i < ms.length; i++) {
+      const ts = ms[i].tiles || [];
+      if (!ts.some(t => t[0] === 'z' || t[1] === '1' || t[1] === '9')) return 99;
+    }
+    const filtered = new Int8Array(34);
+    for (let s = 0; s < 3; s++) {
+      const base = s * 9;
+      for (const d of [0, 1, 2, 6, 7, 8]) filtered[base + d] = counts34[base + d];
+    }
+    for (let i = 27; i < 34; i++) filtered[i] = counts34[i];
+    return standardShanten(filtered, ms.length, -1);
+  }
+
   const ROUTE_LABELS = {
     halfFlush: { zh: '混一色', tw: '混一色', en: 'Half Flush' },
     fullFlush: { zh: '清一色', tw: '清一色', en: 'Full Flush' },
@@ -608,6 +824,13 @@
     sevenPairs: { zh: '七对子', tw: '七對子', en: 'Seven Pairs' },
     orphans: { zh: '十三幺', tw: '十三么', en: 'Thirteen Orphans' },
     pureStraight: { zh: '清龙', tw: '清龍', en: 'Pure Straight' },
+    mixedStraight: { zh: '花龙', tw: '花龍', en: 'Mixed Straight' },
+    mixedShiftedChows: { zh: '三色三步高', tw: '三色三步高', en: 'Mixed Shifted Chows' },
+    allTypes: { zh: '五门齐', tw: '五門齊', en: 'All Types' },
+    allSimplesChows: { zh: '断幺平和组合', tw: '斷么平和組合', en: 'All Simples + Chows' },
+    outsideHand: { zh: '全带幺组合', tw: '全帶么組合', en: 'Outside Hand combo' },
+    knittedStraight: { zh: '组合龙', tw: '組合龍', en: 'Knitted Straight' },
+    lesserKnitted: { zh: '全不靠 / 七星不靠', tw: '全不靠 / 七星不靠', en: 'Knitted Honors' },
     mcrConcealed: { zh: '门清 / 不求人组合', tw: '門清 / 不求人組合', en: 'Concealed / Self-Draw combo' },
     standard: { zh: '快速听牌', tw: '快速聽牌', en: 'Fast Tenpai' }
   };
@@ -814,15 +1037,75 @@
       const triSh = allTripletsShanten(counts34, ms);
       if (triSh < 90) {
         routes.push({
-          id: 'mcrTriplets', suit: null, shanten: triSh, priority: 24,
+          id: 'mcrTriplets', suit: null, shanten: triSh, priority: 24, estFan: 8,
           label: routeNameObj('mcrTriplets', null, { zh: '6 分+复合≥8 分', tw: '6 分+複合≥8 分', en: '8+ pts' }),
           evalShanten: c34 => allTripletsShanten(c34, ms)
+        });
+      }
+      const msSh = mixedStraightShanten(counts34, ms);
+      if (msSh < 90) {
+        routes.push({
+          id: 'mixedStraight', suit: null, shanten: msSh, priority: 31, estFan: 8,
+          label: routeNameObj('mixedStraight', null, { zh: '8 分', tw: '8 分', en: '8 pts' }),
+          evalShanten: c34 => mixedStraightShanten(c34, ms)
+        });
+      }
+      const mscSh = mixedShiftedChowsShanten(counts34, ms);
+      if (mscSh < 90) {
+        routes.push({
+          id: 'mixedShiftedChows', suit: null, shanten: mscSh, priority: 25, estFan: 8,
+          label: routeNameObj('mixedShiftedChows', null, { zh: '6 分+平和/门清≥8 分', tw: '6 分+平和/門清≥8 分', en: '8+ pts' }),
+          evalShanten: c34 => mixedShiftedChowsShanten(c34, ms)
+        });
+      }
+      const atSh = allTypesShanten(counts34, ms);
+      if (atSh < 90) {
+        routes.push({
+          id: 'allTypes', suit: null, shanten: atSh, priority: 23, estFan: 8,
+          label: routeNameObj('allTypes', null, { zh: '6 分+门清/箭刻≥8 分', tw: '6 分+門清/箭刻≥8 分', en: '8+ pts' }),
+          evalShanten: c34 => allTypesShanten(c34, ms)
+        });
+      }
+      if (ms.length <= 1) {
+        const ksSh = knittedStraightShanten(counts34, ms);
+        if (ksSh <= 4) {
+          routes.push({
+            id: 'knittedStraight', suit: null, shanten: ksSh, priority: 33, estFan: 12,
+            label: routeNameObj('knittedStraight', null, { zh: '12 分', tw: '12 分', en: '12 pts' }),
+            evalShanten: c34 => knittedStraightShanten(c34, ms)
+          });
+        }
+      }
+      if (ms.length === 0) {
+        const lkSh = lesserKnittedShanten(counts34);
+        if (lkSh <= 4) {
+          routes.push({
+            id: 'lesserKnitted', suit: null, shanten: lkSh, priority: 29, estFan: 12,
+            label: routeNameObj('lesserKnitted', null, { zh: '12/24 分', tw: '12/24 分', en: '12/24 pts' }),
+            evalShanten: c34 => lesserKnittedShanten(c34)
+          });
+        }
+        const asSh = allSimplesChowsShanten(counts34, ms);
+        if (asSh < 90) {
+          routes.push({
+            id: 'allSimplesChows', suit: null, shanten: asSh, priority: 21, estFan: 8,
+            label: routeNameObj('allSimplesChows', null, { zh: '断幺+平和+门清≥8 分', tw: '斷么+平和+門清≥8 分', en: '8+ pts' }),
+            evalShanten: c34 => allSimplesChowsShanten(c34, ms)
+          });
+        }
+      }
+      const ohSh = outsideHandShanten(counts34, ms);
+      if (ohSh <= 3) {
+        routes.push({
+          id: 'outsideHand', suit: null, shanten: ohSh, priority: 19, estFan: 8,
+          label: routeNameObj('outsideHand', null, { zh: '全带幺+复合≥8 分', tw: '全帶么+複合≥8 分', en: '8+ pts' }),
+          evalShanten: c34 => outsideHandShanten(c34, ms)
         });
       }
       const vhSh = valueHonorShanten(counts34, ms, vhIndices);
       if (vhSh < 90) {
         routes.push({
-          id: 'valueHonor', suit: null, shanten: vhSh, priority: 18,
+          id: 'valueHonor', suit: null, shanten: vhSh, priority: 18, estFan: 8,
           label: routeNameObj('valueHonor', null, { zh: '番牌+门清/复合≥8 分', tw: '番牌+門清/複合≥8 分', en: '8+ pts' }),
           evalShanten: c34 => valueHonorShanten(c34, ms, vhIndices)
         });
@@ -831,7 +1114,7 @@
         const seqSh = allSequencesShanten(counts34, ms, false);
         if (seqSh < 90) {
           routes.push({
-            id: 'mcrConcealed', suit: null, shanten: seqSh, priority: 15,
+            id: 'mcrConcealed', suit: null, shanten: seqSh, priority: 15, estFan: 8,
             label: routeNameObj('mcrConcealed', null, { zh: '不求人+平和等≥8 分', tw: '不求人+平和等≥8 分', en: '8+ pts' }),
             evalShanten: c34 => allSequencesShanten(c34, ms, false)
           });
@@ -877,6 +1160,74 @@
     return { shanten: baseShanten, ukeire: total, tiles };
   }
 
+  // Dedicated MCR 8-Point Opening & Discard Analyzer with Low-Fan Dead-Hand Trap Detection.
+  // Evaluates every unique discard in a 14-tile hand on BOTH pure basic shanten and best >=8-pt route shanten.
+  function analyzeMcrDiscards(hand14, melds, visible34, opts) {
+    const ms = melds || [];
+    const o = Object.assign({ allowSevenPairs: true, allowOrphans: true, allowHonors: true }, opts || {});
+    const counts34 = to34(hand14);
+    const vis = visible34 || new Int8Array(34);
+    const seen = new Set();
+    const candidates = [];
+
+    for (let i = 0; i < hand14.length; i++) {
+      const tile = hand14[i];
+      if (seen.has(tile)) continue;
+      seen.add(tile);
+      const idx = TILE_TO_IDX[tile];
+      if (idx === undefined || counts34[idx] <= 0) continue;
+
+      counts34[idx]--;
+      const baseSh = calculateShanten(counts34, ms.length, o);
+      const baseUk = calculateUkeire(counts34, ms.length, vis, o, baseSh);
+      const routes = evaluateRoutes(counts34, ms, 'mcr', o);
+      // Prefer concrete 8-point target routes (exclude generic fallback 'standard' & 'mcrConcealed' if better concrete route exists)
+      const concrete = routes.filter(r => r.id !== 'standard' && r.id !== 'mcrConcealed');
+      const primary = concrete[0] || routes[0];
+      const routeUk = primary ? calculateRouteUkeire(counts34, vis, o, primary) : { shanten: baseSh, ukeire: baseUk.ukeire, tiles: baseUk.tiles };
+      counts34[idx]++;
+
+      candidates.push({
+        tile,
+        baseShanten: baseSh,
+        baseUkeire: baseUk.ukeire,
+        baseDraws: baseUk.tiles,
+        bestRoute: primary,
+        routeShanten: primary ? primary.shanten : baseSh,
+        routeUkeire: routeUk.ukeire,
+        routeDraws: routeUk.tiles,
+        topRoutes: routes.slice(0, 3).map(r => ({
+          id: r.id,
+          suit: r.suit,
+          shanten: r.shanten,
+          priority: r.priority,
+          label: r.label
+        }))
+      });
+    }
+
+    if (!candidates.length) return [];
+    const minRouteSh = Math.min(...candidates.map(c => c.routeShanten));
+    const minBaseSh = Math.min(...candidates.map(c => c.baseShanten));
+
+    for (const c of candidates) {
+      const routeGap = c.routeShanten - minRouteSh;
+      const deadHandSpread = c.routeShanten - c.baseShanten;
+      if (routeGap >= 2 || (c.baseShanten === minBaseSh && routeGap >= 1 && deadHandSpread >= 2)) {
+        c.deadHandTrap = true;
+        c.trapLevel = routeGap >= 2 ? 'high' : 'medium';
+      } else {
+        c.deadHandTrap = false;
+        c.trapLevel = 'none';
+      }
+      // Composite MCR score: lower routeShanten is king, then higher routeUkeire, then lower baseShanten, then baseUkeire
+      c.mcrScore = -c.routeShanten * 1000 + c.routeUkeire * 12 - c.baseShanten * 40 + c.baseUkeire * 2 + (c.bestRoute ? c.bestRoute.priority : 0);
+    }
+
+    candidates.sort((a, b) => b.mcrScore - a.mcrScore);
+    return candidates;
+  }
+
   const api = {
     IDX_TO_TILE,
     TILE_TO_IDX,
@@ -889,8 +1240,16 @@
     flushShanten,
     valueHonorShanten,
     pureStraightShanten,
+    mixedStraightShanten,
+    mixedShiftedChowsShanten,
+    knittedStraightShanten,
+    lesserKnittedShanten,
+    allTypesShanten,
+    allSimplesChowsShanten,
+    outsideHandShanten,
     evaluateRoutes,
     calculateRouteUkeire,
+    analyzeMcrDiscards,
     rankDiscards,
     evaluateClaim,
     modeOptions

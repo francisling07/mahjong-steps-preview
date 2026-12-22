@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>國標麻將算番器（81番全量自動計分與不重複校驗）｜雀步</title>
+  <meta name="description" content="免費線上中國國標麻將（MCR / EMA）81 番自動算番器，免登入免下載：支援吃碰槓副露、指定和牌張、五原則不重複排除明細、8 番起和與詐和校驗及一鍵分享驗牌。">
+  <meta name="keywords" content="國標麻將算番器,國標81番計算器,MCR算番器,不重複原則,8番起和">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#06493e">
+  <link rel="canonical" href="https://mahjongsteps.com/tw/tools/mcr-fan-calculator/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://mahjongsteps.com/tools/mcr-fan-calculator/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://mahjongsteps.com/tw/tools/mcr-fan-calculator/">
+  <link rel="alternate" hreflang="en" href="https://mahjongsteps.com/en/tools/mcr-fan-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://mahjongsteps.com/en/tools/mcr-fan-calculator/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="apple-touch-icon" href="../../../assets/og-cover.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="雀步 · Mahjong Steps">
+  <meta property="og:url" content="https://mahjongsteps.com/tw/tools/mcr-fan-calculator/">
+  <meta property="og:title" content="國標麻將算番器（81番全量自動計分與不重複校驗）｜雀步">
+  <meta property="og:description" content="免費線上中國國標麻將（MCR / EMA）81 番自動算番器，免登入免下載：支援吃碰槓副露、指定和牌張、五原則不重複排除明細、8 番起和與詐和校驗及一鍵分享驗牌。">
+  <meta property="og:image" content="https://mahjongsteps.com/assets/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="zh_TW">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="國標麻將算番器（81番全量自動計分與不重複校驗）｜雀步">
+  <meta name="twitter:description" content="免費線上中國國標麻將（MCR / EMA）81 番自動算番器，免登入免下載：支援吃碰槓副露、指定和牌張、五原則不重複排除明細、8 番起和與詐和校驗及一鍵分享驗牌。">
+  <meta name="twitter:image" content="https://mahjongsteps.com/assets/og-cover.png">
+  <link rel="stylesheet" href="../../../style.css">
+  <link rel="stylesheet" href="../../../seo-pages.css">
+  <link rel="stylesheet" href="../../../tools/tools.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://mahjongsteps.com/tw/"},{"@type":"ListItem","position":2,"name":"國標 81 番算番器","item":"https://mahjongsteps.com/tw/tools/mcr-fan-calculator/"}]},{"@type":"WebApplication","name":"國標 81 番算番器","url":"https://mahjongsteps.com/tw/tools/mcr-fan-calculator/","applicationCategory":"GameApplication","operatingSystem":"Any (Web Browser)","inLanguage":"zh-Hant","image":"https://mahjongsteps.com/assets/og-cover.png","description":"免費線上中國國標麻將（MCR / EMA）81 番自動算番器，免登入免下載：支援吃碰槓副露、指定和牌張、五原則不重複排除明細、8 番起和與詐和校驗及一鍵分享驗牌。","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"花牌可以算進國標麻將 8 番起和門檻嗎？","acceptedAnswer":{"@type":"Answer","text":"絕對不可以！基礎番數必須至少達到 8 番才能合法和牌，達標後每張花牌再額外加 +1 分。"}},{"@type":"Question","name":"為什麼滿足「無字」卻被標紅排除？","acceptedAnswer":{"@type":"Answer","text":"觸發了「不重複原則」（例如清一色或斷么本身必無字），算番器會於紅框標明排除原因。"}},{"@type":"Question","name":"國標底分 8 分制如何結算？","acceptedAnswer":{"@type":"Answer","text":"點炮時點炮者付「番數 + 8」，另兩家各付 8；自摸時三家各付「番數 + 8」。"}},{"@type":"Question","name":"可以把爭議牌局連結分享給牌友覆核嗎？","acceptedAnswer":{"@type":"Answer","text":"點擊「複製驗牌分享連結」即可產生帶參數連結，打開即 100% 還原完整牌面與紅綠算番明細。"}}]}]}</script>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="../../../tw/" aria-label="雀步 · Mahjong Steps">
+        <span class="brandmark">雀</span>
+        <span>雀步 <small>MAHJONG STEPS</small></span>
+      </a>
+      <nav class="sp-nav" aria-label="主導覽">
+        <a href="../../../tw/">首頁</a><a href="../../../tw/guide/">5 分鐘入門</a><a href="../../../tw/play/">線上牌桌</a><a href="../../../tw/daily-mahjong-puzzle/">每日 5 題</a><a href="../../../tw/tools/weekend-table/">Mahjong Night</a><a href="../../../tw/hong-kong-mahjong/">香港麻雀</a><a href="../../../tw/mcr-mahjong-81-fans/">國標 81 番</a>
+      </nav>
+      <label class="language">
+        <span class="sr">Language</span>
+        <select id="spLangSelect" name="lang" aria-label="Language" onchange="if(this.value){var u=this.value,s=location.search||'',h=location.hash||'';location.href=(u.indexOf('?')>=0&amp;&amp;s?u+'&amp;'+s.slice(1):u+s)+h}">
+          <option value="../../../tools/mcr-fan-calculator/">简体中文</option><option value="../../../tw/tools/mcr-fan-calculator/" selected>繁體中文</option><option value="../../../en/tools/mcr-fan-calculator/">English</option>
+        </select>
+      </label>
+    </header>
+    <main>
+      
+    <nav class="sp-crumb" aria-label="Breadcrumb"><a href="../../../tw/">首頁</a><span>/</span><span>國標 81 番算番器</span></nav>
+    <section class="sp-hero">
+      <div class="eyebrow">CHINESE OFFICIAL MAHJONG (MCR) · 81-FAN CALCULATOR</div>
+      <h1>中國國標麻將（MCR）全量 81 番自動算番器</h1>
+      <p class="sp-lead">內建世界麻將組織（WMO / EMA）完整 81 番引擎與五項計分原則（不重複、不拆移、不得相同、套算一次、就高不就低）。點選暗牌、明吃/明碰/明暗槓與和牌張，即時區分綠色有效番與紅色「被排除項」，花牌嚴格不計入 8 番起和門檻。</p>
+      <div class="sp-inline-links">
+        <a href="../../../tw/mcr-mahjong-81-fans/">查看全部 81 番圖文速查表 →</a>
+        <span>·</span>
+        <a href="../../../tw/tools/mcr-fan-quiz/">國標算番挑戰</a>
+        <span>·</span>
+        <a href="../../../tw/tools/mcr-efficiency-trainer/">國標湊 8 番何切</a>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <div id="toolRoot" data-tool="mcr-calc" data-lang="tw" data-root-rel="../../../">
+        <noscript><p class="noscript-banner">請啟用瀏覽器 JavaScript 以使用互動國標麻將 81 番算番器。</p></noscript>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>世界麻將組織（WMO / EMA）國標算番五大原則速查</h2>
+      <div class="sp-quick-table-wrap">
+        <table class="sp-quick-table">
+          <thead><tr><th>計分原則</th><th>核心判定規則與常見誤區</th></tr></thead>
+          <tbody><tr><td><strong>1. 不重複原則</strong></td><td>凡已在某高番種中必然包含的低番種一律不再重複計分（例如清一色不計無字、斷么不計無字、七對不計門前清與單調將）。</td></tr><tr><td><strong>2. 不拆移原則</strong></td><td>確定一種牌型拆法後，不得將已成組的牌拆開重組去湊另一番種。</td></tr><tr><td><strong>3. 不得相同原則</strong></td><td>已組合過某番種的牌不可再以完全相同組合重複計分。</td></tr><tr><td><strong>4. 套算一次原則</strong></td><td>已與其他牌組套算過的面子，最多只能再與未組合的牌組套算一次。</td></tr><tr><td><strong>5. 就高不就低 &amp; 8 番起和</strong></td><td>多種合法拆法自動取最高分；基礎有效番必須 ≥ 8 番方可和牌，花牌僅於達標後加分。</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sp-sec">
+      <h2>國標麻將 81 番算番器常見問題</h2>
+      <div class="seo-faq">
+        <details open><summary>花牌可以算進國標麻將 8 番起和門檻嗎？</summary><p>絕對不可以！基礎番數必須至少達到 8 番才能合法和牌，達標後每張花牌再額外加 +1 分。</p></details><details open><summary>為什麼滿足「無字」卻被標紅排除？</summary><p>觸發了「不重複原則」（例如清一色或斷么本身必無字），算番器會於紅框標明排除原因。</p></details><details open><summary>國標底分 8 分制如何結算？</summary><p>點炮時點炮者付「番數 + 8」，另兩家各付 8；自摸時三家各付「番數 + 8」。</p></details><details open><summary>可以把爭議牌局連結分享給牌友覆核嗎？</summary><p>點擊「複製驗牌分享連結」即可產生帶參數連結，打開即 100% 還原完整牌面與紅綠算番明細。</p></details>
+      </div>
+    </section>
+    <section class="sp-banner">
+      <div><h2>驗完牌想練眼力？挑戰今日國標算番 5 題！</h2><p>每天 5 道由同一套 81 番引擎即時驗題的算番挑戰，專治不重複陷阱與詐和。</p></div>
+      <div class="sp-cta-row">
+        <a class="btn" href="../../../tw/tools/mcr-fan-quiz/">去國標算番挑戰測測眼力 →</a>
+        <a class="btn alt" href="../../../tw/#play/mcr">去免費國標 MCR 牌桌實戰 →</a>
+      </div>
+    </section>
+      <nav class="seo-links" aria-label="麻雀學習與實戰專題導覽">
+    <div class="seo-links-title">麻雀學習與實戰專題導覽</div>
+    <div class="seo-links-grid"><a href="../../../tw/guide/">5 分鐘學會麻雀入門指南</a><a href="../../../tw/play/">免費線上麻雀網頁版牌桌</a><a href="../../../tw/daily-mahjong-puzzle/">每日 5 題：何切牌效與算番快練</a><a href="../../../tw/hong-kong-mahjong/">香港麻雀規則與 30 組番數表</a><a href="../../../tw/mcr-mahjong-81-fans/">中國國標麻將 MCR 81 番圖解</a><a href="../../../tw/sichuan-mahjong/">四川麻將血戰到底規則與算番</a><a href="../../../tw/american-mahjong/">美式麻將 Charleston 與 Joker 指南</a><a href="../../../tw/mahjong-tiles/">麻雀牌圖鑑大全（144張/43種名稱）</a><a href="../../../tw/tools/wait-calculator/">麻雀聽牌與何切牌效計算器</a><a href="../../../tw/tools/hk-faan-calculator/">香港麻雀計番器（自動拆牌計分）</a><a href="../../../tw/tools/weekend-table/">Mahjong Night：4 人麻雀組局邀請 &amp; 60 秒同桌挑戰</a><a href="../../../tw/tools/sichuan-fan-calculator/">四川血戰到底算番器（定缺校驗/帶根/封頂）</a><a href="../../../tw/tools/american-charleston-trainer/">美式麻將 Charleston 換牌 &amp; Joker 規則訓練器</a><a href="../../../tw/tools/mcr-fan-calculator/">中國國標麻將 MCR 81 番自動算番器（五原則不重複校驗）</a><a href="../../../tw/tools/mcr-fan-quiz/">國標麻將算番挑戰 &amp; 每日 5 題（詐和陷阱/錯題本）</a><a href="../../../tw/tools/mcr-efficiency-trainer/">國標麻將湊 8 番何切與做牌效率訓練器（死手預警）</a><a href="../../../tw/#vault">免費盲盒與 SSR 閃卡 →</a></div>
+    <div class="seo-links-langs">
+      <span>切換語言：</span>
+      <a href="../../../tools/mcr-fan-calculator/" hreflang="zh-Hans" onclick="if(location.search||location.hash){this.href=this.getAttribute('href').split('?')[0]+(location.search||'')+(location.hash||'');}">简体中文</a>
+      <a href="../../../tw/tools/mcr-fan-calculator/" hreflang="zh-Hant" aria-current="true" onclick="if(location.search||location.hash){this.href=this.getAttribute('href').split('?')[0]+(location.search||'')+(location.hash||'');}">繁體中文</a>
+      <a href="../../../en/tools/mcr-fan-calculator/" hreflang="en" onclick="if(location.search||location.hash){this.href=this.getAttribute('href').split('?')[0]+(location.search||'')+(location.hash||'');}">English</a>
+    </div>
+  </nav>
+    </main>
+    <footer>
+      <span>雀步 · MAHJONG STEPS — 免下載、免註冊的免費線上麻雀網頁版與教學練習場</span>
+    </footer>
+  </div>
+  <script>window.MAHJONG_ASSET_BASE='../../../';</script>
+  <script src="../../../meld.js" defer></script>
+  <script src="../../../tile-art.js" defer></script>
+  <script src="../../../tile-utils.js" defer></script>
+  <script src="../../../course/hk-rules.js" defer></script>
+  <script src="../../../course/mcr-fans.js" defer></script>
+  <script src="../../../course/mcr-score.js" defer></script>
+  <script src="../../../tools/mcr-fan-calculator.js" defer></script>
+</body>
+</html>
